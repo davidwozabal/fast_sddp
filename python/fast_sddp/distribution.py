@@ -144,7 +144,8 @@ class ProbabilityDist:
         Examples
         --------
         >>> from fast_sddp import NormalDist, ProbabilityDist, UniformDist
-        >>> both = ProbabilityDist.combine(NormalDist(mean=0.0, std=1.0), UniformDist(low=0.0, high=1.0))
+        >>> both = ProbabilityDist.combine(NormalDist(mean=0.0, std=1.0),
+        ...                                UniformDist(low=0.0, high=1.0))
         >>> both.dim, both.mean.tolist()
         (2, [0.0, 0.5])
         """
@@ -315,9 +316,11 @@ class NormalDist(ProbabilityDist):
     >>> from fast_sddp import NormalDist
     >>> NormalDist(mean=20.0, std=4.0).cov.tolist()                  # variance 16
     [[16.0]]
-    >>> NormalDist(mean=[0.0, 1.0], std=[1.0, 3.0]).cov.tolist()     # independent components
+    >>> # independent components
+    >>> NormalDist(mean=[0.0, 1.0], std=[1.0, 3.0]).cov.tolist()
     [[1.0, 0.0], [0.0, 9.0]]
-    >>> d = NormalDist(mean=[1.0, 2.0], std=0.5, correlation=[[1.0, 0.8], [0.8, 1.0]])
+    >>> d = NormalDist(mean=[1.0, 2.0], std=0.5,
+    ...                correlation=[[1.0, 0.8], [0.8, 1.0]])
     >>> d.dim, d.mean.tolist(), d.cov.tolist()
     (2, [1.0, 2.0], [[0.25, 0.2], [0.2, 0.25]])
     >>> NormalDist(mean=[0.0, 0.0], cov=[[0.01, 0.01], [0.01, 0.04]]).dim
@@ -375,7 +378,8 @@ class LognormalDist(ProbabilityDist):
     >>> import math
     >>> from fast_sddp import LognormalDist
     >>> e = LognormalDist(log_mean=-0.02, log_std=0.2)
-    >>> round(float(e.mean[0]), 6)                                  # exp(-0.02 + 0.2^2 / 2)
+    >>> # exp(-0.02 + 0.2^2 / 2)
+    >>> round(float(e.mean[0]), 6)
     1.0
     >>> d = LognormalDist(log_mean=3.0, log_std=0.2)
     >>> round(float(d.mean[0]), 4) == round(math.exp(3.0 + 0.2 ** 2 / 2), 4)
@@ -565,14 +569,18 @@ class EmpiricalDist(ProbabilityDist):
     >>> e = EmpiricalDist([[1.0, 10.0], [2.0, 20.0], [3.0, 30.0]], bootstrap=False)
     >>> e.size, e.mean.tolist()
     (3, [2.0, 20.0])
-    >>> sorted(e.sample(3, seed=1)[:, 0].tolist())       # without replacement: each row once
+    >>> # without replacement: each row once
+    >>> sorted(e.sample(3, seed=1)[:, 0].tolist())
     [1.0, 2.0, 3.0]
 
     Observed demands as the stage distribution of a stagewise independent process:
 
     >>> from fast_sddp import IndependentProcess
-    >>> demand = IndependentProcess("D", distribution=EmpiricalDist([18.0, 22.0, 25.0, 19.0]), initial_state=20.0)
-    >>> sorted(set(demand.simulate(200, num_stages=5, seed=1).values[:, 1:, 0].ravel().tolist()))
+    >>> demand = IndependentProcess(
+    ...     "D", distribution=EmpiricalDist([18.0, 22.0, 25.0, 19.0]),
+    ...     initial_state=20.0)
+    >>> sorted(set(demand.simulate(200, num_stages=5, seed=1)
+    ...            .values[:, 1:, 0].ravel().tolist()))
     [18.0, 19.0, 22.0, 25.0]
     """
 
@@ -659,16 +667,19 @@ class StudentTDist(ProbabilityDist):
     Examples
     --------
     >>> from fast_sddp import StudentTDist
-    >>> t = StudentTDist(location=[0.0, 0.0], scale=1.0, correlation=[[1.0, 0.8], [0.8, 1.0]],
+    >>> t = StudentTDist(location=[0.0, 0.0], scale=1.0,
+    ...                  correlation=[[1.0, 0.8], [0.8, 1.0]],
     ...                  degrees_of_freedom=[4, 8])
     >>> t.dim, t.mean.tolist(), t.sample(1000, seed=1).shape
     (2, [0.0, 0.0], (1000, 2))
-    >>> StudentTDist(location=[0.0, 1.0], scale=[1.0, 2.0], degrees_of_freedom=5).mean.tolist()
+    >>> StudentTDist(location=[0.0, 1.0], scale=[1.0, 2.0],
+    ...              degrees_of_freedom=5).mean.tolist()
     [0.0, 1.0]
 
     One heavy-tailed factor moving three prices together:
 
-    >>> t = StudentTDist(location=0.0, loadings=[[1.0], [1.0], [1.0]], degrees_of_freedom=4)
+    >>> t = StudentTDist(location=0.0, loadings=[[1.0], [1.0], [1.0]],
+    ...                  degrees_of_freedom=4)
     >>> draws = t.sample(5, seed=1)
     >>> t.dim, bool((draws[:, 0] == draws[:, 2]).all())
     (3, True)
@@ -750,9 +761,11 @@ class GaussianCopula(ProbabilityDist):
     >>> draws = g.sample(200000, seed=2)
     >>> bool(np.isin(draws[:, 1], data[:, 1]).all())    # observed values only
     True
-    >>> (np.bincount(draws[:, 0].astype(int), minlength=10) / len(draws)).round(2).tolist()
+    >>> (np.bincount(draws[:, 0].astype(int), minlength=10)
+    ...  / len(draws)).round(2).tolist()
     [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
-    >>> bool(np.allclose(draws.mean(axis=0), g.mean, atol=0.2))   # the mean of the draws
+    >>> # the mean of the draws
+    >>> bool(np.allclose(draws.mean(axis=0), g.mean, atol=0.2))
     True
     """
 
@@ -788,7 +801,8 @@ class CombinedDist(ProbabilityDist):
     Examples
     --------
     >>> from fast_sddp import CombinedDist, LognormalDist, NormalDist
-    >>> c = CombinedDist([NormalDist(mean=20.0, std=4.0), LognormalDist(log_mean=[3.0, 2.0], log_std=0.1)])
+    >>> c = CombinedDist([NormalDist(mean=20.0, std=4.0),
+    ...                   LognormalDist(log_mean=[3.0, 2.0], log_std=0.1)])
     >>> c.dim, len(c.distributions), c.sample(4, seed=1).shape
     (3, 2, (4, 3))
     """

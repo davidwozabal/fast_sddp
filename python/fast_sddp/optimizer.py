@@ -694,7 +694,8 @@ class DynamicOptimizer:
     An inventory problem: buy ``b`` at 0.9, sell ``s`` at 1.1 up to the random demand, carry the
     inventory ``I`` to the next stage.
 
-    >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+    >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+    ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem()
     >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
     >>> for t in range(1, 6):
@@ -704,9 +705,11 @@ class DynamicOptimizer:
     ...     c1 = I == I_prev + b - s
     ...     c2 = s <= I_prev
     ...     I_prev = I
-    >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+    >>> demand = IndependentProcess("demand",
+    ...                             distribution=NormalDist(mean=20.0, std=4.0),
     ...                             initial_state=20.0)
-    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=20, seed=7, max_iterations=50)
+    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=20, seed=7,
+    ...                        max_iterations=50)
     >>> opt.solve() in ("BOUNDS_CONVERGED", "ITERATION_LIMIT")
     True
     >>> list(opt.summary.columns)[:3]
@@ -723,8 +726,9 @@ class DynamicOptimizer:
     apply), on the lattice of the first run; given a lattice alone, the optimizer has no process
     attached:
 
-    >>> risky = DynamicOptimizer(m, opt.lattice, risk_measure="nested_cvar", cvar_alpha=0.1,
-    ...                          cvar_lambda=0.5, min_iterations=30, max_iterations=30, seed=1)
+    >>> risky = DynamicOptimizer(m, opt.lattice, risk_measure="nested_cvar",
+    ...                          cvar_alpha=0.1, cvar_lambda=0.5,
+    ...                          min_iterations=30, max_iterations=30, seed=1)
     >>> risky.solve()
     'ITERATION_LIMIT'
     >>> opt.process is demand, risky.process is None
@@ -733,7 +737,8 @@ class DynamicOptimizer:
     The process together with a given lattice: the optimizer trains on the lattice and keeps the
     process attached, here to sample the forward paths from the process:
 
-    >>> on_process = DynamicOptimizer(m, demand, lattice=opt.lattice, forward_on_process=True,
+    >>> on_process = DynamicOptimizer(m, demand, lattice=opt.lattice,
+    ...                               forward_on_process=True,
     ...                               min_iterations=30, max_iterations=30, seed=1)
     >>> on_process.solve()
     'ITERATION_LIMIT'
@@ -743,9 +748,9 @@ class DynamicOptimizer:
     setting that tightened the bound in the benchmarks; the replay solves are part of
     ``num_solves``:
 
-    >>> replay = DynamicOptimizer(m, opt.lattice, replay_interval=20, replay_batch_size=50,
-    ...                           replay_selection="worst", min_iterations=40, max_iterations=40,
-    ...                           seed=1)
+    >>> replay = DynamicOptimizer(m, opt.lattice, replay_interval=20,
+    ...                           replay_batch_size=50, replay_selection="worst",
+    ...                           min_iterations=40, max_iterations=40, seed=1)
     >>> replay.solve()
     'ITERATION_LIMIT'
     >>> bool(0 < replay.num_replay_solves < replay.summary["num_solves"].iloc[-1])
@@ -1015,7 +1020,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1025,10 +1031,12 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
         >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7)
-        >>> for _ in range(4):                     # 4 x 10 iterations, inspecting the last row
+        >>> # 4 x 10 iterations, inspecting the last row
+        >>> for _ in range(4):
         ...     row = opt.iterate(10)
         >>> row["iteration"], len(opt.summary)
         (40, 40)
@@ -1126,7 +1134,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1136,9 +1145,11 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=30)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=30)
         >>> opt.solve() in ("BOUNDS_CONVERGED", "ITERATION_LIMIT")
         True
         >>> opt.status == opt.summary["status"].iloc[-1]
@@ -1323,7 +1334,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1333,15 +1345,16 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, min_iterations=20,
-        ...                        max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        min_iterations=20, max_iterations=20)
         >>> opt.solve()
         'ITERATION_LIMIT'
         >>> opt.summary.index.tolist() == list(range(1, 21))
         True
-        >>> opt.summary[["num_cuts", "status"]].tail(1).values.tolist()  # doctest: +SKIP
+        >>> opt.summary[["num_cuts", "status"]].tail(1).values.tolist() # doctest: +SKIP
         [[22, 'ITERATION_LIMIT']]
         """
         import pandas as pd
@@ -1374,7 +1387,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1384,9 +1398,11 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=10)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=10)
         >>> opt.solve()
         'ITERATION_LIMIT'
         >>> table = opt.summary_to_polars()
@@ -1443,7 +1459,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1453,7 +1470,8 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
         >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7)
         >>> opt.solve()
@@ -1580,7 +1598,8 @@ class DynamicOptimizer:
             ax = opt.plot_convergence()
             ax.figure.savefig("convergence.pdf", bbox_inches="tight")
 
-            # the training next to the cumulative profit of the policy on 10,000 paths of the process
+            # the training next to the cumulative profit of the policy
+            # on 10,000 paths of the process
             import matplotlib.pyplot as plt
             sim = opt.policy.simulate(10000, process=demand, seed=2)
             fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
@@ -1653,7 +1672,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1663,12 +1683,15 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> bound = opt.optimistic_bound()
-        >>> bool(abs(bound - opt.summary["optimistic_bound"].iloc[-1]) < 1e-9 * abs(bound))
+        >>> bool(abs(bound - opt.summary["optimistic_bound"].iloc[-1])
+        ...      < 1e-9 * abs(bound))
         True
         """
         with self._lock:
@@ -1825,7 +1848,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1835,10 +1859,11 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, replay_interval=4,
-        ...                        replay_batch_size=3)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        replay_interval=4, replay_batch_size=3)
         >>> row = opt.iterate(3)               # iterations 1-3: no replay yet
         >>> opt.num_replay_solves
         0
@@ -1875,7 +1900,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -1885,7 +1911,8 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
         >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7)
         >>> opt.resource_names(0), opt.resource_names(3)
@@ -1918,7 +1945,8 @@ class DynamicOptimizer:
         >>> m = DecisionProblem()
         >>> x = m.add_variable(0, "x", ub=1, obj=1.0)
         >>> lattice = Lattice.from_arrays("D", values=[[0.0]], transitions=[])
-        >>> opt = DynamicOptimizer(m, lattice, cut_selection="DOMINANCE", max_iterations=10)
+        >>> opt = DynamicOptimizer(m, lattice, cut_selection="DOMINANCE",
+        ...                        max_iterations=10)
         >>> o = opt.options
         >>> o["cut_selection"], o["max_iterations"], o["time_limit"], o["seed"]
         ('dominance', 10, None, None)
@@ -2000,7 +2028,8 @@ class DynamicOptimizer:
         Examples
         --------
         >>> import json
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -2010,9 +2039,11 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> text = opt.export_value_function()
         >>> sorted(json.loads(text)["0"][0])
@@ -2251,8 +2282,8 @@ class DynamicOptimizer:
         Examples
         --------
         >>> import os, tempfile
-        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer, IndependentProcess, Lattice,
-        ...                        NormalDist, rand)
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, Lattice, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -2262,9 +2293,11 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> with tempfile.TemporaryDirectory() as d:
         ...     lattice_file = opt.lattice.save(os.path.join(d, "case.lattice"))
@@ -2278,9 +2311,11 @@ class DynamicOptimizer:
         True
         >>> a = opt.policy.simulate(200, seed=3).stage_objective
         >>> b = opt2.policy.simulate(200, seed=3).stage_objective
-        >>> bool((a == b).all())                                       # the same decisions
+        >>> # the same decisions
+        >>> bool((a == b).all())
         True
-        >>> opt2.iterate(10)["iteration"]                              # continue training
+        >>> # continue training
+        >>> opt2.iterate(10)["iteration"]
         10
         """
         path = os.fspath(path)
@@ -2343,9 +2378,10 @@ class DynamicOptimizer:
         (not executed here)::
 
             lattice = Lattice.load("case.lattice")
-            opt = DynamicOptimizer(problem, lattice, max_iterations=2000, time_limit=3600,
-                                   num_threads=16, seed=2)
-            info = opt.load_value_function("case.vf")   # continue the training from the file
+            opt = DynamicOptimizer(problem, lattice, max_iterations=2000,
+                                   time_limit=3600, num_threads=16, seed=2)
+            # continue the training from the file
+            info = opt.load_value_function("case.vf")
             print(info["num_cuts"], opt.optimistic_bound())
             opt.solve()
         """
@@ -2389,7 +2425,8 @@ class DynamicOptimizer:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -2399,14 +2436,17 @@ class DynamicOptimizer:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> vf = opt.get_value_function(1, {"demand": 22.0})
         >>> vf.resource_names
         ['I']
-        >>> bool(vf.get_value([30.0]) > vf.get_value([0.0]))   # stock left over is worth something
+        >>> # stock left over is worth something
+        >>> bool(vf.get_value([30.0]) > vf.get_value([0.0]))
         True
         """
         node = self._lattice.nearest_node(stage, state)
@@ -2473,7 +2513,8 @@ class ValueFunction:
 
     Examples
     --------
-    >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+    >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+    ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
     >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
     >>> for t in range(1, 4):
@@ -2483,15 +2524,18 @@ class ValueFunction:
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
-    >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+    >>> demand = IndependentProcess("demand",
+    ...                             distribution=NormalDist(mean=20.0, std=4.0),
     ...                             initial_state=20.0)
-    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+    ...                        max_iterations=20)
     >>> status = opt.solve()
     >>> vf = opt.get_value_function(0, {"demand": 20.0})
     >>> vf.resource_names, vf.size > 0, len(vf) == vf.size
     (['I'], True, True)
     >>> value, slope = vf.get_value([25.0]), vf.get_slope([25.0])
-    >>> # the cuts are an upper bound (maximisation): the tangent at 25 lies above the function
+    >>> # the cuts are an upper bound (maximisation):
+    >>> # the tangent at 25 lies above the function
     >>> bool(vf.get_value([30.0]) <= value + 5.0 * slope[0] + 1e-9)
     True
     """
@@ -2654,7 +2698,8 @@ class Solution:
 
     Examples
     --------
-    >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+    >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+    ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
     >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
     >>> for t in range(1, 4):
@@ -2664,9 +2709,11 @@ class Solution:
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
-    >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+    >>> demand = IndependentProcess("demand",
+    ...                             distribution=NormalDist(mean=20.0, std=4.0),
     ...                             initial_state=20.0)
-    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+    ...                        max_iterations=20)
     >>> status = opt.solve()
     >>> first = opt.policy.get_first_stage_solution()
     >>> list(first.decisions), list(first.shadow_prices), first.stage
@@ -2676,7 +2723,8 @@ class Solution:
     (['I', 'b', 's'], ['balance'])
     >>> second.decisions["s"]                    # sells the whole demand
     25.0
-    >>> future = opt.get_value_function(1, second.state).get_value(list(second.resources.values()))
+    >>> future = (opt.get_value_function(1, second.state)
+    ...           .get_value(list(second.resources.values())))
     >>> bool(abs(second.objective - second.stage_objective - future) < 1e-6)
     True
     """
@@ -2823,7 +2871,8 @@ class Policy:
     --------
     Training and an in-sample and out-of-sample evaluation:
 
-    >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+    >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+    ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
     >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
     >>> for t in range(1, 4):
@@ -2833,16 +2882,20 @@ class Policy:
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
-    >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+    >>> demand = IndependentProcess("demand",
+    ...                             distribution=NormalDist(mean=20.0, std=4.0),
     ...                             initial_state=20.0)
-    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+    ...                        max_iterations=20)
     >>> status = opt.solve()
     >>> policy = opt.policy
-    >>> in_sample = policy.simulate(1000, seed=1)                        # lattice paths
+    >>> # lattice paths
+    >>> in_sample = policy.simulate(1000, seed=1)
     >>> out_of_sample = policy.simulate(1000, process=demand, seed=1)
     >>> in_sample.stage_objective.shape, out_of_sample.stage_objective.shape
     ((1000, 4), (1000, 4))
-    >>> gap = in_sample.total_objective.mean() - out_of_sample.total_objective.mean()
+    >>> gap = (in_sample.total_objective.mean()
+    ...        - out_of_sample.total_objective.mean())
 
     Implementing the policy along observed demands:
 
@@ -2897,7 +2950,8 @@ class Policy:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -2907,9 +2961,11 @@ class Policy:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> first = opt.policy.get_first_stage_solution()
         >>> first.state.to_dict(), round(first.decisions["I"], 1)   # doctest: +SKIP
@@ -2967,7 +3023,8 @@ class Policy:
         --------
         Rolling the policy forward along a given path of states:
 
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -2977,9 +3034,11 @@ class Policy:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> policy = opt.policy
         >>> observed = [20.0, 15.0, 30.0, 22.0]
@@ -2991,7 +3050,8 @@ class Policy:
 
         Incoming resources given as a dict (what-if analysis):
 
-        >>> policy.get_solution(2, {"demand": 20.0}, resources={"I": 0.0}).decisions["s"]
+        >>> policy.get_solution(2, {"demand": 20.0},
+        ...                     resources={"I": 0.0}).decisions["s"]
         0.0
         """
         stage = check_int(stage, "stage", 0, self._num_stages - 1)
@@ -3081,7 +3141,8 @@ class Policy:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -3091,11 +3152,14 @@ class Policy:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
-        >>> sim = opt.policy.simulate(1000, seed=1)                 # in sample (lattice)
+        >>> # in sample (lattice)
+        >>> sim = opt.policy.simulate(1000, seed=1)
         >>> sim.sample_size, sim.num_stages
         (1000, 4)
         >>> bound = opt.optimistic_bound()
@@ -3105,7 +3169,8 @@ class Policy:
         >>> oos.state["demand"].shape
         (1000, 4)
         >>> same = opt.policy.simulate(1000, process=demand, seed=1, num_threads=1)
-        >>> bool((same.stage_objective == oos.stage_objective).all())   # thread-count independent
+        >>> # thread-count independent
+        >>> bool((same.stage_objective == oos.stage_objective).all())
         True
         """
         n = check_int(sample_size, "sample_size", 1)
@@ -3179,7 +3244,8 @@ class Policy:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -3189,15 +3255,18 @@ class Policy:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> paths = demand.simulate(500, num_stages=4, seed=11)   # shared paths
         >>> sim = opt.policy.simulate_paths(paths)
         >>> bool((sim.state["demand"] == paths.values[:, :, 0]).all())
         True
-        >>> history = [[20.0, 17.0, 26.0, 19.0]]                 # one observed series, (1, T)
+        >>> # one observed series, (1, T)
+        >>> history = [[20.0, 17.0, 26.0, 19.0]]
         >>> one = opt.policy.simulate_paths(history)
         >>> one.sample_size, one.num_stages, one.state["demand"][0].tolist()
         (1, 4, [20.0, 17.0, 26.0, 19.0])
@@ -3257,7 +3326,8 @@ class Simulation:
 
     Examples
     --------
-    >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+    >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+    ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
     >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
     >>> for t in range(1, 4):
@@ -3267,24 +3337,30 @@ class Simulation:
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
-    >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+    >>> demand = IndependentProcess("demand",
+    ...                             distribution=NormalDist(mean=20.0, std=4.0),
     ...                             initial_state=20.0)
-    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+    >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+    ...                        max_iterations=20)
     >>> status = opt.solve()
     >>> sim = opt.policy.simulate(500, seed=3)
     >>> sim.stage_objective.shape
     (500, 4)
-    >>> mean_stock = sim.decisions["I"].mean(axis=0)          # mean inventory per stage
+    >>> # mean inventory per stage
+    >>> mean_stock = sim.decisions["I"].mean(axis=0)
     >>> list(sim.df.columns.levels[0])
     ['decisions', 'duals', 'shadow_prices', 'stage_objective', 'state']
-    >>> row = sim.df.loc[(0, 2)]                               # everything of path 0 at stage 2
+    >>> # everything of path 0 at stage 2
+    >>> row = sim.df.loc[(0, 2)]
     >>> import numpy as np
-    >>> bool(np.isnan(sim.shadow_prices["I"][:, -1]).all())  # no future after the last stage
+    >>> # no future after the last stage
+    >>> bool(np.isnan(sim.shadow_prices["I"][:, -1]).all())
     True
 
     Not executed here (polars and matplotlib)::
 
-        sim.to_polars()                      # polars DataFrame, one column per quantity
+        # polars DataFrame, one column per quantity
+        sim.to_polars()
         sim.plot_decision("I", kind="fanchart")
     """
 
@@ -3423,7 +3499,8 @@ class Simulation:
         --------
         ::
 
-            sim.set_date_range("2025-01-01", freq="MS")   # monthly stages starting in January
+            # monthly stages starting in January
+            sim.set_date_range("2025-01-01", freq="MS")
             sim.df.xs("2025-03-01", level="datetime")   # all paths in March
         """
         import pandas as pd
@@ -3448,7 +3525,8 @@ class Simulation:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -3458,15 +3536,18 @@ class Simulation:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> sim = opt.policy.simulate(500, seed=3)
         >>> df = sim.df
         >>> df.shape
         (2000, 7)
-        >>> df.stage_objective.groupby(level="path").sum().shape     # total objective per path
+        >>> # total objective per path
+        >>> df.stage_objective.groupby(level="path").sum().shape
         (500, 1)
         >>> df.decisions.columns.tolist()
         ['I', 'b', 's']
@@ -3521,7 +3602,8 @@ class Simulation:
 
         Examples
         --------
-        >>> from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist, rand
+        >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
+        ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
         >>> for t in range(1, 4):
@@ -3531,20 +3613,24 @@ class Simulation:
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=NormalDist(mean=20.0, std=4.0),
         ...                             initial_state=20.0)
-        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7, max_iterations=20)
+        >>> opt = DynamicOptimizer(m, demand, nodes_per_stage=10, seed=7,
+        ...                        max_iterations=20)
         >>> status = opt.solve()
         >>> sim = opt.policy.simulate(500, seed=3)
         >>> import polars as pl
         >>> wide = sim.to_polars()
         >>> wide.columns[:4], wide.height
         (['path', 'stage', 'stage_objective', 'decisions.I'], 2000)
-        >>> per_stage = wide.group_by("stage").agg(pl.col("decisions.I").mean()).sort("stage")
+        >>> per_stage = (wide.group_by("stage").agg(pl.col("decisions.I").mean())
+        ...              .sort("stage"))
         >>> tidy = sim.to_polars(long=True, kinds=["decisions"])
         >>> tidy.columns
         ['path', 'stage', 'kind', 'name', 'value']
-        >>> tidy.filter(pl.col("name") == "s").height              # s exists at stages 1..3
+        >>> # s exists at stages 1..3
+        >>> tidy.filter(pl.col("name") == "s").height
         1500
         """
         import polars as pl
@@ -3648,7 +3734,8 @@ class Simulation:
         --------
         Not executed here (needs matplotlib and a display or a file)::
 
-            ax = sim.plot_stage_objective(kind="spaghetti", cumsum=True)   # cumulative per path
+            # cumulative per path
+            ax = sim.plot_stage_objective(kind="spaghetti", cumsum=True)
             ax.figure.savefig("objective.png")
         """
         return self._plot(self._stage_objective, kind=kind, cumsum=cumsum, ax=ax, figsize=figsize, showmeans=showmeans,
@@ -3894,8 +3981,9 @@ class Averager:
     For a minimisation the benchmarks line up as (the first inequality under the conditions
     above)::
 
-        EV  <=  clairvoyant mean  <=  optimal expected cost  <=  expected cost of any policy
-                                                                 (SDDP policy, lookahead policy)
+        EV  <=  clairvoyant mean  <=  optimal expected cost
+            <=  expected cost of any policy
+                (SDDP policy, lookahead policy)
 
     and an SDDP run adds its optimistic bound (a lower bound) and its simulated policy (an upper
     bound): the optimum lies between ``max(SDDP bound, clairvoyant mean)`` and the cheaper of
@@ -4005,8 +4093,9 @@ class Averager:
     The demand is autoregressive. On a lattice, an SDDP run on the same lattice fits between the
     benchmarks:
 
-    >>> from fast_sddp import (AutoregressiveModel, Averager, Clairvoyant, DecisionProblem,
-    ...                       DynamicOptimizer, Lattice, NormalDist, rand)
+    >>> from fast_sddp import (AutoregressiveModel, Averager, Clairvoyant,
+    ...                        DecisionProblem, DynamicOptimizer, Lattice,
+    ...                        NormalDist, rand)
     >>> m = DecisionProblem("inventory")
     >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
     >>> for t in range(1, 6):
@@ -4016,18 +4105,22 @@ class Averager:
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
-    >>> demand = AutoregressiveModel("demand", initial_state=20.0, lag_coefficients=0.6,
+    >>> demand = AutoregressiveModel("demand", initial_state=20.0,
+    ...                              lag_coefficients=0.6,
     ...                              error=NormalDist(mean=8.0, std=2.0))
-    >>> lattice = Lattice.from_process(demand, num_stages=6, nodes_per_stage=10, placement_sample_size=5000,
+    >>> lattice = Lattice.from_process(demand, num_stages=6, nodes_per_stage=10,
+    ...                                placement_sample_size=5000,
     ...                                transition_sample_size=5000, seed=1)
     >>> averager = Averager(m, lattice)
     >>> ev = averager.solve().total_objective[0]
     >>> lookahead = averager.policy.simulate(2000, seed=1).total_objective.mean()
-    >>> clairvoyant = Clairvoyant(m, lattice).simulate(2000, seed=1).total_objective.mean()
+    >>> clairvoyant = (Clairvoyant(m, lattice).simulate(2000, seed=1)
+    ...                .total_objective.mean())
     >>> opt = DynamicOptimizer(m, lattice, seed=1, max_iterations=60)
     >>> status = opt.solve()
     >>> bound = opt.optimistic_bound()
-    >>> sddp = opt.policy.simulate(2000, seed=1).total_objective.mean()     # the same 2000 paths
+    >>> # the same 2000 paths
+    >>> sddp = opt.policy.simulate(2000, seed=1).total_objective.mean()
 
     Maximisation: the clairvoyant mean and the SDDP bound are upper bounds of the optimal expected
     reward, the two simulated policies lower bounds (up to sampling error); with random data in
@@ -4118,18 +4211,23 @@ class Averager:
 
         Examples
         --------
-        >>> from fast_sddp import (Averager, Clairvoyant, DecisionProblem, IndependentProcess,
-        ...                        UniformDist, rand)
+        >>> from fast_sddp import (Averager, Clairvoyant, DecisionProblem,
+        ...                        IndependentProcess, UniformDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+        >>> # stock bought at stage 0
+        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+        ...     # stock kept, holding cost
+        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
         ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+        ...     # sales up to the demand
+        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-        ...     sold = s <= I_prev                                     # sold from the previous stock
+        ...     # sold from the previous stock
+        ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=UniformDist(low=5.0, high=35.0),
         ...                             initial_state=20.0)
         >>> ev = Averager(m, demand).solve()
         >>> ev.state["demand"][0].tolist()          # the expected demand of every stage
@@ -4228,17 +4326,23 @@ class Clairvoyant:
 
     Examples
     --------
-    >>> from fast_sddp import Clairvoyant, DecisionProblem, IndependentProcess, UniformDist, rand
+    >>> from fast_sddp import (Clairvoyant, DecisionProblem, IndependentProcess,
+    ...                        UniformDist, rand)
     >>> m = DecisionProblem("inventory")
-    >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+    >>> # stock bought at stage 0
+    >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
     >>> for t in range(1, 4):
-    ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+    ...     # stock kept, holding cost
+    ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
     ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+    ...     # sales up to the demand
+    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-    ...     sold = s <= I_prev                                     # sold from the previous stock
+    ...     # sold from the previous stock
+    ...     sold = s <= I_prev
     ...     I_prev = I
-    >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+    >>> demand = IndependentProcess("demand",
+    ...                             distribution=UniformDist(low=5.0, high=35.0),
     ...                             initial_state=20.0)
     >>> ws = Clairvoyant(m, demand).simulate(1000, seed=1)
     >>> ws.sample_size, ws.num_stages
@@ -4318,17 +4422,23 @@ class Clairvoyant:
 
         Examples
         --------
-        >>> from fast_sddp import Clairvoyant, DecisionProblem, IndependentProcess, UniformDist, rand
+        >>> from fast_sddp import (Clairvoyant, DecisionProblem, IndependentProcess,
+        ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+        >>> # stock bought at stage 0
+        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+        ...     # stock kept, holding cost
+        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
         ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+        ...     # sales up to the demand
+        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-        ...     sold = s <= I_prev                                     # sold from the previous stock
+        ...     # sold from the previous stock
+        ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=UniformDist(low=5.0, high=35.0),
         ...                             initial_state=20.0)
         >>> ws = Clairvoyant(m, demand).simulate(1000, seed=1)
 
@@ -4382,20 +4492,28 @@ class Clairvoyant:
 
         Examples
         --------
-        >>> from fast_sddp import Clairvoyant, DecisionProblem, IndependentProcess, UniformDist, rand
+        >>> from fast_sddp import (Clairvoyant, DecisionProblem, IndependentProcess,
+        ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+        >>> # stock bought at stage 0
+        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+        ...     # stock kept, holding cost
+        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
         ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+        ...     # sales up to the demand
+        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-        ...     sold = s <= I_prev                                     # sold from the previous stock
+        ...     # sold from the previous stock
+        ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=UniformDist(low=5.0, high=35.0),
         ...                             initial_state=20.0)
-        >>> history = [[20.0, 17.0, 26.0, 19.0], [20.0, 23.0, 21.0, 8.0]]   # observed demands
-        >>> Clairvoyant(m, demand).simulate_paths(history).total_objective.round(2).tolist()
+        >>> # observed demands
+        >>> history = [[20.0, 17.0, 26.0, 19.0], [20.0, 23.0, 21.0, 8.0]]
+        >>> (Clairvoyant(m, demand).simulate_paths(history)
+        ...  .total_objective.round(2).tolist())
         [9.25, 8.2]
         """
         data = self._h.paths(paths)
@@ -4448,7 +4566,8 @@ class LookaheadPolicy:
 
     Examples
     --------
-    >>> from fast_sddp import AutoregressiveModel, Averager, DecisionProblem, NormalDist, rand
+    >>> from fast_sddp import (AutoregressiveModel, Averager, DecisionProblem,
+    ...                        NormalDist, rand)
     >>> m = DecisionProblem("inventory")
     >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
     >>> for t in range(1, 6):
@@ -4458,13 +4577,16 @@ class LookaheadPolicy:
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
-    >>> demand = AutoregressiveModel("demand", initial_state=20.0, lag_coefficients=0.6,
+    >>> demand = AutoregressiveModel("demand", initial_state=20.0,
+    ...                              lag_coefficients=0.6,
     ...                              error=NormalDist(mean=8.0, std=2.0))
-    >>> mpc = Averager(m, demand).policy                              # re-forecasts every stage
+    >>> # re-forecasts every stage
+    >>> mpc = Averager(m, demand).policy
     >>> fixed = Averager(m, demand, update_expectations=False).policy
     >>> a = mpc.simulate(2000, seed=4).total_objective
     >>> b = fixed.simulate(2000, seed=4).total_objective          # the same paths
-    >>> bool(a.mean() > b.mean())       # updated forecasts pay off with autocorrelated demand
+    >>> # updated forecasts pay off with autocorrelated demand
+    >>> bool(a.mean() > b.mean())
     True
 
     One stage at a time, as data arrive:
@@ -4473,7 +4595,8 @@ class LookaheadPolicy:
     >>> sol.decisions["I"]
     20.0
     >>> sol = mpc.get_solution(1, {"demand": 25.0}, resources=sol)
-    >>> sol.decisions["s"], sol.decisions["b"]   # sells its stock of 20, buys 20 for stage 2
+    >>> # sells its stock of 20, buys 20 for stage 2
+    >>> sol.decisions["s"], sol.decisions["b"]
     (20.0, 20.0)
     """
 
@@ -4514,20 +4637,27 @@ class LookaheadPolicy:
 
         Examples
         --------
-        >>> from fast_sddp import Averager, DecisionProblem, IndependentProcess, UniformDist, rand
+        >>> from fast_sddp import (Averager, DecisionProblem, IndependentProcess,
+        ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+        >>> # stock bought at stage 0
+        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+        ...     # stock kept, holding cost
+        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
         ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+        ...     # sales up to the demand
+        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-        ...     sold = s <= I_prev                                     # sold from the previous stock
+        ...     # sold from the previous stock
+        ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=UniformDist(low=5.0, high=35.0),
         ...                             initial_state=20.0)
         >>> first = Averager(m, demand).policy.get_first_stage_solution()
-        >>> first.decisions["I"], round(first.objective, 6)    # stock for the expected demand of 20
+        >>> # stock for the expected demand of 20
+        >>> first.decisions["I"], round(first.objective, 6)
         (20.0, 10.0)
         """
         if state is None:
@@ -4581,21 +4711,28 @@ class LookaheadPolicy:
 
         Examples
         --------
-        >>> from fast_sddp import Averager, DecisionProblem, IndependentProcess, UniformDist, rand
+        >>> from fast_sddp import (Averager, DecisionProblem, IndependentProcess,
+        ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+        >>> # stock bought at stage 0
+        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+        ...     # stock kept, holding cost
+        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
         ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+        ...     # sales up to the demand
+        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-        ...     sold = s <= I_prev                                     # sold from the previous stock
+        ...     # sold from the previous stock
+        ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=UniformDist(low=5.0, high=35.0),
         ...                             initial_state=20.0)
         >>> policy = Averager(m, demand).policy
         >>> sol = policy.get_solution(1, {"demand": 15.0}, resources={"I": 20.0})
-        >>> sol.decisions["s"], sol.decisions["b"], sol.decisions["I"]   # sells 15, restocks to 20
+        >>> # sells 15, restocks to 20
+        >>> sol.decisions["s"], sol.decisions["b"], sol.decisions["I"]
         (15.0, 15.0, 20.0)
 
         One more unit carried into stage 2 saves buying one (0.9) and keeping it (0.05):
@@ -4674,24 +4811,31 @@ class LookaheadPolicy:
 
         Examples
         --------
-        >>> from fast_sddp import (Averager, Clairvoyant, DecisionProblem, IndependentProcess,
-        ...                        UniformDist, rand)
+        >>> from fast_sddp import (Averager, Clairvoyant, DecisionProblem,
+        ...                        IndependentProcess, UniformDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+        >>> # stock bought at stage 0
+        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+        ...     # stock kept, holding cost
+        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
         ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+        ...     # sales up to the demand
+        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-        ...     sold = s <= I_prev                                     # sold from the previous stock
+        ...     # sold from the previous stock
+        ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=UniformDist(low=5.0, high=35.0),
         ...                             initial_state=20.0)
         >>> sim = Averager(m, demand).policy.simulate(1000, seed=1)
         >>> sim.stage_objective.shape
         (1000, 4)
-        >>> ws = Clairvoyant(m, demand).simulate(1000, seed=1)       # the same 1000 paths
-        >>> bool((ws.total_objective >= sim.total_objective - 1e-9).all())   # foresight never loses
+        >>> # the same 1000 paths
+        >>> ws = Clairvoyant(m, demand).simulate(1000, seed=1)
+        >>> # foresight never loses
+        >>> bool((ws.total_objective >= sim.total_objective - 1e-9).all())
         True
         """
         n = check_int(sample_size, "sample_size", 1)
@@ -4754,21 +4898,28 @@ class LookaheadPolicy:
 
         Examples
         --------
-        >>> from fast_sddp import Averager, DecisionProblem, IndependentProcess, UniformDist, rand
+        >>> from fast_sddp import (Averager, DecisionProblem, IndependentProcess,
+        ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)            # stock bought at stage 0
+        >>> # stock bought at stage 0
+        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)           # stock kept, holding cost
+        ...     # stock kept, holding cost
+        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
         ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))   # sales up to the demand
+        ...     # sales up to the demand
+        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
-        ...     sold = s <= I_prev                                     # sold from the previous stock
+        ...     # sold from the previous stock
+        ...     sold = s <= I_prev
         ...     I_prev = I
-        >>> demand = IndependentProcess("demand", distribution=UniformDist(low=5.0, high=35.0),
+        >>> demand = IndependentProcess("demand",
+        ...                             distribution=UniformDist(low=5.0, high=35.0),
         ...                             initial_state=20.0)
         >>> policy = Averager(m, demand).policy
         >>> sim = policy.simulate_paths([[20.0, 17.0, 26.0, 19.0]])
-        >>> sim.decisions["s"][0].tolist()          # sales are limited by the stock of 20
+        >>> # sales are limited by the stock of 20
+        >>> sim.decisions["s"][0].tolist()
         [nan, 17.0, 20.0, 19.0]
         """
         data = _paths_array(paths, self._h.names)

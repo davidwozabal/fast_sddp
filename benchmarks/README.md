@@ -232,7 +232,9 @@ Per case this writes `data/<case>.fsl` (fast_sddp),
 `<case>_paths.npy` (the 2000 evaluation paths), `<case>_meta.json`, `<case>.sddpjl.json` (SDDP.jl,
 MSPPy, StOpt) and `<case>.variants.json`; each lattice takes seconds. The lattices and paths use
 fixed seeds. `portfolio100` builds its market lattice from 200,010 simulated paths of 2 variables
-(under a second); `brazil_k1000` has 119,001 nodes and an SDDP.jl export of several hundred MB.
+(under a second); `brazil_k1000` has 118,973 nodes (fewer than
+1 + 119 x 1,000, since the construction drops nodes that cannot be reached or have no successor)
+and an SDDP.jl export of several hundred MB.
 
 The case name `brazil50_k<K>` is `brazil50` with `K` nodes per stage (same problem, variants and
 lattice construction; `harness/common.py`, `load_case`), for the scaling runs:

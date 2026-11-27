@@ -19,9 +19,12 @@ the one to keep next to a saved value function; JSON and CSV are for exchange an
 Examples
 --------
 >>> from fast_sddp import IndependentProcess, Lattice, NormalDist
->>> process = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0), initial_state=20.0)
+>>> process = IndependentProcess("demand",
+...                              distribution=NormalDist(mean=20.0, std=4.0),
+...                              initial_state=20.0)
 >>> lattice = Lattice.from_process(process, num_stages=6, nodes_per_stage=10,
-...                                placement_sample_size=5000, transition_sample_size=5000, seed=1)
+...                                placement_sample_size=5000,
+...                                transition_sample_size=5000, seed=1)
 >>> lattice.nodes_per_stage
 [1, 10, 10, 10, 10, 10]
 >>> root = lattice.root_nodes[0]
@@ -108,14 +111,16 @@ class Node(State):
     Examples
     --------
     >>> from fast_sddp import Lattice
-    >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
-    ...                               transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
+    >>> lattice = Lattice.from_arrays(
+    ...     "demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
+    ...     transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
     >>> node = lattice.get_nodes(1)[1]
     >>> node.index, node.local_index, node["demand"]
     (2, 1, 25.0)
     >>> [n["demand"] for n in node.successors]
     [20.0, 30.0]
-    >>> node.get_transition_probability(lattice.get_nodes(2)[2]), node.unconditional_probability
+    >>> (node.get_transition_probability(lattice.get_nodes(2)[2]),
+    ...  node.unconditional_probability)
     (0.5, 0.5)
     >>> node.expected_state(stages_ahead=1).to_dict()
     {'demand': 25.0}
@@ -295,10 +300,12 @@ class Lattice(MarkovProcess):
     Examples
     --------
     >>> from fast_sddp import IndependentProcess, Lattice, NormalDist
-    >>> process = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0),
+    >>> process = IndependentProcess("demand",
+    ...                              distribution=NormalDist(mean=20.0, std=4.0),
     ...                              initial_state=20.0)
     >>> lattice = Lattice.from_process(process, num_stages=4, nodes_per_stage=5,
-    ...                                placement_sample_size=2000, transition_sample_size=2000, seed=1)
+    ...                                placement_sample_size=2000,
+    ...                                transition_sample_size=2000, seed=1)
     >>> lattice.nodes_per_stage, lattice.names
     ([1, 5, 5, 5], ['demand'])
     >>> lattice.simulate(3, seed=2).values.shape          # paths of node values
@@ -401,8 +408,11 @@ class Lattice(MarkovProcess):
         transition_sample_size : int, default 100000
             Number of sample paths of the transition phase.
         distance_measure : {"squared", "fourth"}, default "squared"
-            Distance minimised by the node placement (case-insensitive): squared (weighted)
-            Euclidean distance, or the sum of fourth powers of the coordinate differences.
+            How a node moves towards the sample values assigned to it in the placement
+            (case-insensitive): to their running mean ("squared"), or by Newton steps towards
+            the point that minimises the sum of the fourth powers of the coordinate differences
+            ("fourth"). A value is always assigned to the nearest node by the weighted squared
+            distance.
         distance_weights : array_like, optional
             One weight per state variable for the distance (default: all 1). Use them to balance
             variables of different scale.
@@ -432,11 +442,14 @@ class Lattice(MarkovProcess):
         --------
         >>> import math
         >>> from fast_sddp import AutoregressiveModel, Lattice, NormalDist
-        >>> inflow = AutoregressiveModel("inflow", initial_state=600.0, lag_coefficients=0.5,
-        ...                              intercept=0.5 * math.log(600.0), error=NormalDist(std=0.3),
+        >>> inflow = AutoregressiveModel("inflow", initial_state=600.0,
+        ...                              lag_coefficients=0.5,
+        ...                              intercept=0.5 * math.log(600.0),
+        ...                              error=NormalDist(std=0.3),
         ...                              kind="log")          # ln x' = a + 0.5 ln x + e
         >>> lattice = Lattice.from_process(inflow, num_stages=12, nodes_per_stage=20,
-        ...                                placement_sample_size=20000, transition_sample_size=20000, seed=4)
+        ...                                placement_sample_size=20000,
+        ...                                transition_sample_size=20000, seed=4)
         >>> lattice.num_nodes                  # 1 + 11 * 20 nodes in all
         221
         """
@@ -496,7 +509,8 @@ class Lattice(MarkovProcess):
         Examples
         --------
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]], transitions=[[[0.5, 0.5]]])
+        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]],
+        ...                               transitions=[[[0.5, 0.5]]])
         >>> [n["demand"] for n in lattice.get_nodes(1)]
         [15.0, 25.0]
         """
@@ -573,14 +587,18 @@ class Lattice(MarkovProcess):
         Examples
         --------
         >>> from fast_sddp import Lattice
-        >>> demand = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]], transitions=[[[0.5, 0.5]]])
-        >>> price = Lattice.from_arrays("price", values=[[3.0], [2.0, 4.0]], transitions=[[[0.2, 0.8]]])
+        >>> demand = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]],
+        ...                              transitions=[[[0.5, 0.5]]])
+        >>> price = Lattice.from_arrays("price", values=[[3.0], [2.0, 4.0]],
+        ...                             transitions=[[[0.2, 0.8]]])
         >>> both = Lattice.combine(demand, price)
         >>> both.names, both.nodes_per_stage
         (['demand', 'price'], [1, 4])
-        >>> [(n["demand"], n["price"], round(n.unconditional_probability, 12)) for n in both.get_nodes(1)]
+        >>> [(n["demand"], n["price"], round(n.unconditional_probability, 12))
+        ...  for n in both.get_nodes(1)]
         [(15.0, 2.0, 0.1), (15.0, 4.0, 0.4), (25.0, 2.0, 0.1), (25.0, 4.0, 0.4)]
-        >>> both.nearest_node(1, {"demand": 24.0, "price": 2.5}).local_index      # (25, 2)
+        >>> # (25, 2)
+        >>> both.nearest_node(1, {"demand": 24.0, "price": 2.5}).local_index
         2
         """
         if len(lattices) == 1 and not isinstance(lattices[0], MarkovProcess):
@@ -662,7 +680,8 @@ class Lattice(MarkovProcess):
         Examples
         --------
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]], transitions=[[[0.5, 0.5]]])
+        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]],
+        ...                               transitions=[[[0.5, 0.5]]])
         >>> [(n.index, n["demand"]) for n in lattice.get_nodes(1)]
         [(1, 15.0), (2, 25.0)]
         >>> lattice.get_node_by_index(2) == lattice.get_nodes(1)[1]
@@ -698,8 +717,9 @@ class Lattice(MarkovProcess):
         Examples
         --------
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
-        ...                               transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
+        >>> lattice = Lattice.from_arrays(
+        ...     "demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
+        ...     transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
         >>> lattice.nearest_node(2, {"demand": 26.0})["demand"]
         30.0
         """
@@ -771,8 +791,9 @@ class Lattice(MarkovProcess):
         Examples
         --------
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
-        ...                               transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
+        >>> lattice = Lattice.from_arrays(
+        ...     "demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
+        ...     transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
         >>> paths = lattice.simulate(1000, seed=1)
         >>> paths.values.shape
         (1000, 3, 1)
@@ -812,7 +833,8 @@ class Lattice(MarkovProcess):
         --------
         >>> import os, tempfile
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]], transitions=[[[0.5, 0.5]]])
+        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]],
+        ...                               transitions=[[[0.5, 0.5]]])
         >>> with tempfile.TemporaryDirectory() as d:
         ...     path = lattice.to_json(os.path.join(d, "demand"))
         ...     back = Lattice.from_json(path)
@@ -944,7 +966,8 @@ class Lattice(MarkovProcess):
         --------
         >>> import os, tempfile
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]], transitions=[[[0.3, 0.7]]])
+        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]],
+        ...                               transitions=[[[0.3, 0.7]]])
         >>> with tempfile.TemporaryDirectory() as d:
         ...     same = Lattice.load(lattice.save(os.path.join(d, "demand.lattice")))
         >>> same.get_nodes(0)[0].get_transition_probability(same.get_nodes(1)[1])
@@ -1062,10 +1085,12 @@ class Lattice(MarkovProcess):
         --------
         >>> import os, tempfile
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]], transitions=[[[0.3, 0.7]]])
+        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0]],
+        ...                               transitions=[[[0.3, 0.7]]])
         >>> with tempfile.TemporaryDirectory() as d:
         ...     back = Lattice.from_csv(lattice.to_csv(os.path.join(d, "demand")))
-        >>> back.nodes_per_stage, [n.unconditional_probability for n in back.get_nodes(1)]
+        >>> back.nodes_per_stage, [n.unconditional_probability
+        ...                        for n in back.get_nodes(1)]
         ([1, 2], [0.3, 0.7])
         """
         import pandas as pd
@@ -1126,8 +1151,9 @@ class Lattice(MarkovProcess):
         Examples
         --------
         >>> from fast_sddp import Lattice
-        >>> lattice = Lattice.from_arrays("demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
-        ...                               transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
+        >>> lattice = Lattice.from_arrays(
+        ...     "demand", values=[[20.0], [15.0, 25.0], [10.0, 20.0, 30.0]],
+        ...     transitions=[[[0.5, 0.5]], [[0.5, 0.5, 0.0], [0.0, 0.5, 0.5]]])
         >>> nodes = lattice.to_polars()
         >>> nodes.columns, nodes.height
         (['stage', 'node', 'index', 'probability', 'demand'], 6)

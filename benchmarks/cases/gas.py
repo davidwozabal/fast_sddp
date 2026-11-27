@@ -1,7 +1,7 @@
 """Spot-based gas storage valuation.
 
 Two-factor Schwartz-Smith spot price (hidden AR(1) factors s0 (mean reverting) and s1 (random walk
-with drift), price = exp(s0 + s1)), 12 monthly stages (30 days each), a lattice on the exposed
+with drift), price = exp(s0 + s1) from stage 1 on, 27 at stage 0), 12 monthly stages (30 days each), a lattice on the exposed
 hidden states (distance weights 1, 1, 0, fourth-power distance) with 100 nodes per stage, and a
 storage that buys at (1 + spread/2) * price and sells at (1 - spread/2) * price, maximising the
 expected (undiscounted) trading profit.

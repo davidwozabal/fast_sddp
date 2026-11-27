@@ -1,8 +1,9 @@
 """Battery storage arbitrage.
 
 12 five-minute stages (one hour), one battery with storage capacity K=100, power capacity C=25 for
-both charging and releasing, 10 % charging loss (s_t = s_{t-1} + 0.9 c_t - r_t), initial storage
-s_0 = 25, reward sum_t price_t (r_t - c_t), maximised. Nothing is valued at the end of the horizon.
+both charging and releasing, 10 % charging loss (s_t = s_{t-1} + 0.9 c_t - r_t), storage 25 before
+stage 0 (s_t is the level after the trades of stage t, t = 0, ..., 11), reward
+sum_t price_t (r_t - c_t), maximised. Nothing is valued at the end of the horizon.
 
 Price: univariate linear AR(1) p_t = 0.9 p_{t-1} + e_t, e_t ~ N(2, 2^2) (mean 2, standard
 deviation 2), p_0 = 20 (deterministic first stage). The lattice has 100 nodes per stage (stage 0:

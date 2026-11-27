@@ -34,10 +34,11 @@ Decision problems
 .. code-block:: python
 
    path = problem.save("inventory")               # writes inventory.problem.json
-   problem = DecisionProblem.load("inventory")    # .problem.json is appended if needed
+   # .problem.json is appended if needed
+   problem = DecisionProblem.load("inventory")
 
 The file holds :meth:`DecisionProblem.to_dict`, format version ``"2.0"``: the variables (stage,
-name, bounds, objective coefficients, the ``report`` flag), the constraints (terms, sense,
+name, bounds, objective coefficients, the :paramref:`~fast_sddp.DecisionProblem.add_variable.params.report` flag), the constraints (terms, sense,
 right-hand side, name, ``report``) and the objective sense; random coefficients are stored as
 expression trees. Data of another format version are rejected with :class:`ValueError`.
 
@@ -51,7 +52,8 @@ Lattices
 
    lattice.to_json("case")                        # case.lattice.json
    lattice = Lattice.from_json("case")
-   lattice.to_csv("case")                         # case_stages.csv, case_nodes.csv, case_transitions.csv
+   # case_stages.csv, case_nodes.csv, case_transitions.csv
+   lattice.to_csv("case")
 
 The binary format stores the node values and probabilities as raw arrays and reproduces the
 lattice exactly. JSON and CSV write decimal text, so the probabilities of a lattice read back
@@ -65,7 +67,7 @@ Value functions
 ---------------
 
 Binary files store the complete state of the cut pools: every active cut (and, with
-``include_archive=True``, the archived ones) with exact coefficients, the trial points and, for
+:paramref:`include_archive=True <fast_sddp.DynamicOptimizer.save_value_function.params.include_archive>`, the archived ones) with exact coefficients, the trial points and, for
 ``"level1"``, the best cut at every stored point. They also store the state of the stage LPs that
 decides which of several optimal solutions the simplex method returns (the LP row of every cut
 and the basis of every node), so that a policy loaded into a fresh optimizer makes exactly the
@@ -78,7 +80,8 @@ same decisions as the saving optimizer, bit for bit, for the same paths and numb
 
    # later, possibly in another process
    lattice = Lattice.load("case.lattice")
-   opt = DynamicOptimizer(problem, lattice, seed=2)   # or (problem, process, lattice=lattice)
+   # or (problem, process, lattice=lattice)
+   opt = DynamicOptimizer(problem, lattice, seed=2)
    info = opt.load_value_function("case.vf")     # same bound as before
    opt.solve()                                    # continue training
 
@@ -96,7 +99,8 @@ JSON export and import go through :meth:`DynamicOptimizer.export_value_function`
 
    text = opt.export_value_function()             # JSON text
    other = DynamicOptimizer(problem, opt.lattice)
-   other.import_value_function(text)              # import (text or the parsed dict)
+   # import (text or the parsed dict)
+   other.import_value_function(text)
 
 The JSON object maps every non-leaf node (running index) to its active cuts, oldest first, each
 as ``{"objval": value at the trial point, "decision": {resource: trial point}, "gradient":

@@ -41,7 +41,8 @@ Examples
 
     # two policies in one figure, on the same axes
     ax = sim_a.plot_stage_objective(cumsum=True, color="blue", showmeans=False)
-    sim_b.plot_stage_objective(cumsum=True, color="orange", showmeans=False, ax=ax)
+    sim_b.plot_stage_objective(cumsum=True, color="orange", showmeans=False,
+                               ax=ax)
 
     # training progress and the inventory of the policy side by side
     import matplotlib.pyplot as plt

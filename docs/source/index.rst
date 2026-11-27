@@ -14,22 +14,27 @@ provides the modelling layer:
 
 .. code-block:: python
 
-   from fast_sddp import AutoregressiveModel, DecisionProblem, DynamicOptimizer, NormalDist, rand
+   from fast_sddp import (AutoregressiveModel, DecisionProblem,
+                          DynamicOptimizer, NormalDist, rand)
 
-   model = DecisionProblem()                       # maximisation by default
+   model = DecisionProblem()                 # maximisation by default
    stock = model.add_variable(0, "I", ub=100, obj=-0.9)
    for t in range(1, 12):
        I = model.add_variable(t, "I", ub=100)
        buy = model.add_variable(t, "b", obj=-0.9)
-       sell = model.add_variable(t, "s", obj=1.1, ub=rand("D"))   # at most the demand D
-       I == stock + buy - sell                     # inventory balance couples the stages
+       # at most the demand D
+       sell = model.add_variable(t, "s", obj=1.1, ub=rand("D"))
+       # inventory balance couples the stages
+       I == stock + buy - sell
        sell <= stock
        stock = I
 
-   # demand: geometric random walk ln D_t = ln D_{t-1} + e_t, e_t ~ N(-0.02, 0.2^2), D_0 = 20
+   # demand: geometric random walk ln D_t = ln D_{t-1} + e_t,
+   # e_t ~ N(-0.02, 0.2^2), D_0 = 20
    demand = AutoregressiveModel("D", initial_state=20.0, lag_coefficients=1.0,
                                 error=NormalDist(mean=-0.02, std=0.2), kind="log")
-   opt = DynamicOptimizer(model, demand, nodes_per_stage=50, seed=1, gap_tolerance=0.01)
+   opt = DynamicOptimizer(model, demand, nodes_per_stage=50, seed=1,
+                          gap_tolerance=0.01)
    opt.solve()
    simulation = opt.policy.simulate(1000, process=demand, seed=2)   # out of sample
 
@@ -41,7 +46,7 @@ provides the modelling layer:
    quickstart
    user_guide/index
    tutorials/index
-   examples
+   examples/index
    api
 
 Indices

@@ -88,12 +88,15 @@ DATA_DIR = HERE / "data"
 REGIONS = ["SE", "S", "NE", "N"]
 NODES = REGIONS + ["IM"]
 INFLOW_NAMES = ["inflow_%s" % r for r in REGIONS]
-TS_NOISE_NAMES = ["noise_%s" % r for r in REGIONS]       # the TS model's process (exp(eta))
+# the TS model's process (exp(eta))
+TS_NOISE_NAMES = ["noise_%s" % r for r in REGIONS]
 MODELS = ("mc", "ts")                                     # run.py --model
 NUM_STAGES = 120
-SPILL_COST = 0.001          # MSPPy's cost of spillage (a constant of its model, not a data file)
-# MSPPy's monthly discount factor (``MSLP(..., discount=0.9906)`` in the code of its hydro-thermal
-# examples, a constant of its model, not a data file): stage t is weighted by DISCOUNT_FACTOR**t.
+# MSPPy's cost of spillage (a constant of its model, not a data file)
+SPILL_COST = 0.001
+# MSPPy's monthly discount factor (``MSLP(..., discount=0.9906)`` in the
+# code of its hydro-thermal examples, a constant of its model, not a data
+# file): stage t is weighted by DISCOUNT_FACTOR**t.
 DISCOUNT_FACTOR = 0.9906
 MONTH_COLUMNS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
@@ -339,18 +342,25 @@ def _build_problem(num_stages: int, ts: bool):
             gh[r] = p.add_variable(t, "gh_" + r, ub=float(D["hydro_ub"][i]))
             sp[r] = p.add_variable(t, "sp_" + r, obj=SPILL_COST)
         for i, r in enumerate(REGIONS):
-            gt[r] = [p.add_variable(t, "gt_%s_%d" % (r, k), lb=float(lb), ub=float(ub), obj=float(cost))
+            gt[r] = [p.add_variable(t, "gt_%s_%d" % (r, k), lb=float(lb),
+                                    ub=float(ub), obj=float(cost))
                      for k, (lb, ub, cost) in enumerate(D["thermal"][i])]
         for i, r in enumerate(REGIONS):
             dem = float(D["demand"][t % 12, i])
-            df[r] = [p.add_variable(t, "df_%s_%d" % (r, j + 1), ub=float(depth) * dem, obj=float(cost))
-                     for j, (depth, cost) in enumerate(zip(D["deficit_depth"], D["deficit_cost"]))]
-        f = [p.add_variable(t, "f_%s_%s" % (NODES[a], NODES[b]), ub=cap, obj=cost) for a, b, cap, cost in D["arcs"]]
+            df[r] = [p.add_variable(t, "df_%s_%d" % (r, j + 1),
+                                    ub=float(depth) * dem, obj=float(cost))
+                     for j, (depth, cost) in enumerate(
+                         zip(D["deficit_depth"], D["deficit_cost"]))]
+        f = [p.add_variable(t, "f_%s_%s" % (NODES[a], NODES[b]),
+                            ub=cap, obj=cost)
+             for a, b, cap, cost in D["arcs"]]
         if ts:
-            a_ = {r: p.add_variable(t, "a_" + r) for r in REGIONS}        # TS: the inflow of the month
+            # TS: the inflow of the month
+            a_ = {r: p.add_variable(t, "a_" + r) for r in REGIONS}
 
-        # water balance: v + gh + sp - v_prev = inflow (v_prev = initial storage at t = 0); the
-        # inflow is rand("inflow_<r>") (MC) or the inflow state a_<r> (TS)
+        # water balance: v + gh + sp - v_prev = inflow (v_prev = initial
+        # storage at t = 0); the inflow is rand("inflow_<r>") (MC) or the
+        # inflow state a_<r> (TS)
         for i, r in enumerate(REGIONS):
             lhs = v[r] + gh[r] + sp[r]
             rhs = a_[r] if ts else rand("inflow_" + r)
@@ -360,18 +370,21 @@ def _build_problem(num_stages: int, ts: bool):
                 lhs = lhs - v_prev[r]
             p.add_constraint(lhs == rhs, "water_" + r)
 
-        # load balance per region (imports - exports from the arcs) and transshipment balance at IM
+        # load balance per region (imports - exports from the arcs) and
+        # transshipment balance at IM
         for n, name in enumerate(NODES):
             lhs = None
             if name != "IM":
-                lhs = gh[name] + sum(gt[name][1:], gt[name][0]) + sum(df[name][1:], df[name][0])
+                lhs = (gh[name] + sum(gt[name][1:], gt[name][0])
+                       + sum(df[name][1:], df[name][0]))
             for (a, b, _, _), fa in zip(D["arcs"], f):
                 if b == n:
                     lhs = fa if lhs is None else lhs + fa
                 if a == n:
                     lhs = -fa if lhs is None else lhs - fa
             if name != "IM":
-                p.add_constraint(lhs == float(D["demand"][t % 12, n]), "load_" + name)
+                p.add_constraint(lhs == float(D["demand"][t % 12, n]),
+                                 "load_" + name)
             else:
                 p.add_constraint(lhs == 0.0, "transship_IM")
 
@@ -380,10 +393,14 @@ def _build_problem(num_stages: int, ts: bool):
             for i, r in enumerate(REGIONS):
                 noise = rand(TS_NOISE_NAMES[i])
                 if t == 0:
-                    p.add_constraint(a_[r] - noise * float(D["initial_inflow"][i]) == 0.0, "ts_" + r)
+                    p.add_constraint(
+                        a_[r] - noise * float(D["initial_inflow"][i]) == 0.0,
+                        "ts_" + r)
                 else:
                     c, rhs = ts_coefficients(t)
-                    p.add_constraint(a_[r] - (noise * float(c[i])) * a_prev[r] == noise * float(rhs[i]), "ts_" + r)
+                    p.add_constraint(
+                        a_[r] - (noise * float(c[i])) * a_prev[r]
+                        == noise * float(rhs[i]), "ts_" + r)
             a_prev = a_
         v_prev = v
     return p
@@ -397,18 +414,23 @@ def build_process(num_stages: int = NUM_STAGES, diagonal: bool = True):
     produce the inflows of calendar month m (0 = January) from those of the month before; stage 0
     is January (season 0) with the initial inflow of ``hydro.csv``."""
     X, _ = load_history()
-    return AutoregressiveModel.fit_periodic(X, INFLOW_NAMES, period=12, kind="log", cross_lags=not diagonal,
-                                            initial_season=0, initial_state=list(DATA["initial_inflow"]),
-                                            num_stages=num_stages)
+    return AutoregressiveModel.fit_periodic(
+        X, INFLOW_NAMES, period=12, kind="log", cross_lags=not diagonal,
+        initial_season=0, initial_state=list(DATA["initial_inflow"]),
+        num_stages=num_stages)
 
 
-def build_lattice(process, nodes_per_stage: int = 100, seed: int = 1, num_stages: int = NUM_STAGES,
-                  lattice_paths: int = 100000, num_threads: int | None = None):
+def build_lattice(process, nodes_per_stage: int = 100, seed: int = 1,
+                  num_stages: int = NUM_STAGES, lattice_paths: int = 100000,
+                  num_threads: int | None = None):
     """Lattice with nodes_per_stage nodes per stage (one root), lattice_paths (100 000) placement
     and as many transition paths, squared Euclidean distance on inflow levels."""
-    return Lattice.from_process(process, num_stages=num_stages, nodes_per_stage=nodes_per_stage,
-                                placement_sample_size=lattice_paths, transition_sample_size=lattice_paths,
-                                distance_measure="squared", seed=seed, num_threads=num_threads)
+    return Lattice.from_process(process, num_stages=num_stages,
+                                nodes_per_stage=nodes_per_stage,
+                                placement_sample_size=lattice_paths,
+                                transition_sample_size=lattice_paths,
+                                distance_measure="squared", seed=seed,
+                                num_threads=num_threads)
 
 
 def build_ts_process(num_stages: int = NUM_STAGES):

@@ -40,9 +40,12 @@ inventory ``I`` to the next stage.
 >>> for t in range(1, 3):
 ...     I = model.add_variable(t, "I", ub=100)
 ...     b = model.add_variable(t, "b", obj=-0.9)        # purchase cost
-...     s = model.add_variable(t, "s", obj=1.1, ub=rand("D"))   # sales up to the demand
-...     balance = I == I_prev + b - s                    # a constraint (registered at once)
-...     sold = model.add_constraint(s <= I_prev, "sold") # named: its dual is reported
+...     # sales up to the demand
+...     s = model.add_variable(t, "s", obj=1.1, ub=rand("D"))
+...     # a constraint (registered at once)
+...     balance = I == I_prev + b - s
+...     # named: its dual is reported
+...     sold = model.add_constraint(s <= I_prev, "sold")
 ...     I_prev = I
 >>> model.num_stages
 3
@@ -1150,7 +1153,8 @@ class DecisionVector:
     --------
     >>> from fast_sddp import DecisionProblem
     >>> m = DecisionProblem()
-    >>> gen = m.add_variables(0, prefix="gen", size=3, ub=[10, 20, 30], obj=[-1.0, -2.0, -3.0])
+    >>> gen = m.add_variables(0, prefix="gen", size=3, ub=[10, 20, 30],
+    ...                       obj=[-1.0, -2.0, -3.0])
     >>> [v.name for v in gen]
     ['gen_0', 'gen_1', 'gen_2']
     >>> demand = gen.sum() == 25           # a constraint over the vector
@@ -1517,7 +1521,8 @@ class DecisionProblem:
     >>> x = m.add_variable(0, "x", ub=100)
     >>> s = m.add_variable(1, "sales")
     >>> m.obj = -1.0 * x + 3.0 * s
-    >>> c1 = s <= x                  # constraint of stage 1 (x is the state variable)
+    >>> # constraint of stage 1 (x is the state variable)
+    >>> c1 = s <= x
     >>> s <= rand("D")               # random upper bound
     DecisionVariable(sales(t=1))
     >>> print(m)
@@ -1885,15 +1890,16 @@ class DecisionProblem:
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem()
         >>> x = m.add_variables(0, prefix="x", size=3, ub=10)
-        >>> rows = m.add_constraints(x, np.array([[1.0, 1.0, 0.0], [0.0, 2.0, -1.0]]), "<=",
-        ...                          [5.0, "D"], names=["cap", None])
+        >>> rows = m.add_constraints(x, np.array([[1.0, 1.0, 0.0], [0.0, 2.0, -1.0]]),
+        ...                          "<=", [5.0, "D"], names=["cap", None])
         >>> [str(c) for c in rows]
         ['x_0(t=0) + x_1(t=0) <= 5.0', '2.0 x_1(t=0) - x_2(t=0) <= rand(D)']
 
         A sparse matrix (scipy) with one sense per row:
 
         >>> from scipy import sparse
-        >>> A = sparse.csr_array(([1.0, -1.0, 1.0], ([0, 0, 1], [0, 2, 1])), shape=(2, 3))
+        >>> A = sparse.csr_array(([1.0, -1.0, 1.0], ([0, 0, 1], [0, 2, 1])),
+        ...                      shape=(2, 3))
         >>> rows = m.add_constraints(x, A, ["==", ">="], [0.0, 1.0])
         >>> [str(c) for c in rows]
         ['x_0(t=0) - x_2(t=0) = 0.0', 'x_1(t=0) >= 1.0']
@@ -2119,10 +2125,13 @@ class DecisionProblem:
 
         Examples
         --------
-        >>> from fast_sddp import ConstantDist, DecisionProblem, IndependentProcess, rand
+        >>> from fast_sddp import (ConstantDist, DecisionProblem, IndependentProcess,
+        ...                        rand)
         >>> m = DecisionProblem()
         >>> x = m.add_variable(1, "x", ub=rand("D"), obj=1.0)
-        >>> print(m.to_lp(process=IndependentProcess("D", distribution=ConstantDist(7.0)), seed=1))
+        >>> print(m.to_lp(
+        ...     process=IndependentProcess("D", distribution=ConstantDist(7.0)),
+        ...     seed=1))
         Maximize
         obj: x(t=1)
         Subject To

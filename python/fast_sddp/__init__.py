@@ -34,11 +34,12 @@ Examples
 --------
 An inventory problem with an autoregressive demand, ``D_t = 10 + 0.5 D_{t-1} + e_t``:
 
->>> from fast_sddp import (AutoregressiveModel, DecisionProblem, DynamicOptimizer, Lattice,
-...                       NormalDist, rand)
->>> demand = AutoregressiveModel("D", initial_state=20.0, lag_coefficients=0.5, intercept=10.0,
-...                              error=NormalDist(std=3.0))
->>> lattice = Lattice.from_process(demand, num_stages=4, nodes_per_stage=10, placement_sample_size=5000,
+>>> from fast_sddp import (AutoregressiveModel, DecisionProblem,
+...                        DynamicOptimizer, Lattice, NormalDist, rand)
+>>> demand = AutoregressiveModel("D", initial_state=20.0, lag_coefficients=0.5,
+...                              intercept=10.0, error=NormalDist(std=3.0))
+>>> lattice = Lattice.from_process(demand, num_stages=4, nodes_per_stage=10,
+...                                placement_sample_size=5000,
 ...                                transition_sample_size=5000, seed=1)
 >>> m = DecisionProblem("inventory")
 >>> stock = m.add_variable(0, "I", ub=100, obj=-0.9)
@@ -49,7 +50,8 @@ An inventory problem with an autoregressive demand, ``D_t = 10 + 0.5 D_{t-1} + e
 ...     balance = I == stock + buy - sell
 ...     limit = sell <= stock
 ...     stock = I
->>> opt = DynamicOptimizer(m, demand, lattice=lattice, seed=1, max_iterations=30)
+>>> opt = DynamicOptimizer(m, demand, lattice=lattice, seed=1,
+...                        max_iterations=30)
 >>> opt.solve() in ("BOUNDS_CONVERGED", "ITERATION_LIMIT")
 True
 >>> out_of_sample = opt.policy.simulate(1000, process=demand, seed=2)
@@ -110,7 +112,8 @@ def set_log_level(level):
     >>> root = logging.getLogger()
     >>> saved = root.level, list(root.handlers)
     >>> logging.basicConfig(level=logging.INFO)   # show information messages
-    >>> fast_sddp.set_log_level(0)                 # the core writes warnings only from now on
+    >>> # the core writes warnings only from now on
+    >>> fast_sddp.set_log_level(0)
     >>> fast_sddp.set_log_level(1)                 # back to the default
     >>> root.setLevel(saved[0])
     >>> for handler in root.handlers[len(saved[1]):]:

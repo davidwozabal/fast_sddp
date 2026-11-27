@@ -34,6 +34,9 @@ extensions = [
     "sphinx.ext.intersphinx",
     "sphinx.ext.mathjax",
     "myst_nb",
+    # Anchors for the parameters of every documented function and class, so that the text can
+    # link a parameter: :paramref:`~fast_sddp.DynamicOptimizer.params.window_size`.
+    "sphinx_paramlinks",
 ]
 templates_path = ["_templates"]
 exclude_patterns = ["_build", "**.ipynb_checkpoints"]
@@ -41,7 +44,20 @@ exclude_patterns = ["_build", "**.ipynb_checkpoints"]
 # Tutorials are Jupyter notebooks stored with their outputs (myst-nb renders them as they are, so
 # the documentation build needs neither a kernel nor the compiled extension).
 nb_execution_mode = "off"
-myst_enable_extensions = ["dollarmath"]
+myst_enable_extensions = ["dollarmath", "amsmath"]
+
+# The macros of the paper (main.tex), so that formulas read the same in both: \Ed expectation,
+# \Pd probability, \Rd the reals, \xib the random process.
+mathjax3_config = {
+    "tex": {
+        "macros": {
+            "Ed": r"\mathbb{E}",
+            "Pd": r"\mathbb{P}",
+            "Rd": r"\mathbb{R}",
+            "xib": r"\boldsymbol{\xi}",
+        }
+    }
+}
 nitpicky = False
 
 # The compiled core is not needed to document the Python layer.
@@ -88,6 +104,8 @@ intersphinx_timeout = 30
 html_theme = "furo"
 html_title = "fast_sddp %s" % release
 html_static_path = ["_static"]
+# Tables in the style of LaTeX booktabs, code blocks without horizontal scrolling (see the file).
+html_css_files = ["custom.css"]
 html_theme_options = {
     "navigation_with_keys": True,
 }

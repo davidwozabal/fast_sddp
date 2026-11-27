@@ -317,6 +317,15 @@ default `.coin` is relative).
 ### Python extension (setup.py)
 
 ```bash
+python3 -m pip install -e ".[test]"   # editable: the extension lands in python/fast_sddp/
+python3 -m unittest discover -s tests/python
+```
+
+The editable install runs `setup.py build_ext` and puts the compiled extension next to the
+package's sources, so Python uses the source tree. Without an install, build in place and tell
+Python where the package is, since it lives in `python/` and not at the repository root:
+
+```bash
 python3 setup.py build_ext --inplace                 # the fastest build (section 1), profile made once
 FSDDP_PGO=off python3 setup.py build_ext --inplace   # quick development build without PGO
 PYTHONPATH=python python3 -m unittest discover -s tests/python

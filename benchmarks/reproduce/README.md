@@ -13,8 +13,9 @@ and compares the new runs with the stored ones in `../results_m1/`.
    differences can reach later digits.
 2. The stored runs were made from 2026-10-20 to 2026-11-18, each with the version of the library of its day (the
    commit is in its `provenance`). In tests with the current library, most runs of the small cases and the runs of the
-   convergence check came out bit for bit the same. On the Brazilian cases the bound of an iteration differed from the
-   stored one by at most about 4e-15 (relative), since a later version rounds some sums differently.
+   convergence check came out bit for bit the same. On the Brazilian cases the bounds differed from the stored ones by
+   up to about 2e-14 (relative) and the mean cost of the policy on the common paths by about 1e-7, since later
+   versions round some sums differently.
 3. MSPPy runs serially and repeats with a seed and the same version of Gurobi.
 4. Not repeated:
    1. times, which depend on the machine and its load

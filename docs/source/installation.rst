@@ -67,15 +67,17 @@ In short, on macOS and Linux:
 
    pip shows the progress of the Coin-OR build with ``pip install -v .``.
 
-2. Or, for development, build the extension module in place and run the tests:
+2. Or, for development, install the package editable and run the tests:
 
    .. code-block:: bash
 
-      python3 -m pip install numpy pandas matplotlib pybind11 setuptools
-      python3 setup.py build_ext --inplace
-      PYTHONPATH=python python3 -m unittest discover -s tests/python
+      python3 -m pip install -e ".[test]"
+      python3 -m unittest discover -s tests/python
 
-   The package is then importable with ``PYTHONPATH=python``.
+   The editable install compiles the extension into the source tree (``python/fast_sddp/``), so
+   Python uses the code of the repository as it is. After a change of the C++ code, run the
+   install again. ``FSDDP_PGO=off`` in front of it skips the profile-guided build, which makes a
+   build about a minute long instead of a few minutes.
 
 3. Optionally, build and run the C++ tests: ``make test``.
 
@@ -119,12 +121,15 @@ Checking the installation
    import fast_sddp
    print(fast_sddp.__version__)
 
-   from fast_sddp import DecisionProblem, DynamicOptimizer, IndependentProcess, NormalDist
+   from fast_sddp import (DecisionProblem, DynamicOptimizer,
+                          IndependentProcess, NormalDist)
    m = DecisionProblem()
    x = m.add_variable(0, "x", ub=10, obj=1.0)
    y = m.add_variable(1, "y", ub="D", obj=1.0)
    y <= x
-   demand = IndependentProcess("D", distribution=NormalDist(mean=5.0, std=1.0), initial_state=5.0)
+   demand = IndependentProcess("D",
+                               distribution=NormalDist(mean=5.0, std=1.0),
+                               initial_state=5.0)
    opt = DynamicOptimizer(m, demand, nodes_per_stage=5, max_iterations=10)
    print(opt.solve(), opt.optimistic_bound())
 
@@ -132,7 +137,7 @@ Logging
 -------
 
 The core reports its progress (lattice construction, one line per summary row that
-``log_interval`` selects) and warnings to the standard :mod:`logging` logger ``"fast_sddp"``.
+:paramref:`~fast_sddp.DynamicOptimizer.params.log_interval` selects) and warnings to the standard :mod:`logging` logger ``"fast_sddp"``.
 Nothing is shown until logging is configured:
 
 .. code-block:: python

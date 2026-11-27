@@ -4,4 +4,6 @@
 sphinx>=7.2
 furo>=2024.1.29
 myst-nb>=1.1
+# Links to the parameters of the API reference (:paramref:)
+sphinx-paramlinks>=0.6
 numpy

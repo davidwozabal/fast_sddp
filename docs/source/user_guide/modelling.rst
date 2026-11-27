@@ -7,12 +7,45 @@ A :class:`DecisionProblem` is a multistage linear program: decision variables ar
 stages ``t = 0, 1, ..., T-1``, constraints are linear, and every coefficient may depend on random
 data. The problem is written once for all stages, usually in a loop over ``t``.
 
+In the notation of the paper, :math:`x_t \in \Rd^{M_t}` are the decisions of stage :math:`t` and
+:math:`\xi_t` the random data of stage :math:`t`. The data of stage 0 are known. The problem is
+
+.. math::
+
+   \begin{array}{lll}
+     \underset{x_0, \ldots, x_{T-1}}{\max} &
+       \Ed\Bigl[\, \sum_{t=0}^{T-1} c_t(\xi_t)^\top x_t \Bigr] & \\[1ex]
+     \text{s.t.} & A_t(\xi_t)\, x_t + B_t(\xi_t)\, x_{t-1} \sim b_t(\xi_t),
+       & t = 0, \ldots, T-1, \\
+     & l_t(\xi_t) \le x_t \le u_t(\xi_t), & t = 0, \ldots, T-1, \\
+     & x_t \triangleleft \mathcal{F}_t, & t = 0, \ldots, T-1.
+   \end{array}
+
+The symbols:
+
+1. :math:`c_t` are the objective coefficients of stage :math:`t`: rewards per unit, or costs per
+   unit for a minimisation (``model.maximize = False``, then :math:`\min` instead of
+   :math:`\max`).
+2. Each row of :math:`A_t x_t + B_t x_{t-1} \sim b_t` is an equation or an inequality
+   (:math:`\sim` stands for :math:`=`, :math:`\le` or :math:`\ge`, row by row). :math:`B_t`
+   couples stage :math:`t` to the decisions of stage :math:`t-1`. In stage 0 there is no
+   :math:`B_0`.
+3. :math:`l_t` and :math:`u_t` are the bounds of the variables, by default :math:`0` and
+   :math:`\infty`.
+4. :math:`\mathcal{F}_t` is the information of the data :math:`\xi_0, \ldots, \xi_t`. The last
+   row says that the decisions of stage :math:`t` depend only on it (nonanticipativity).
+
+Every coefficient, right-hand side and bound may depend on :math:`\xi_t`. A constraint of stage
+:math:`t` may also use decisions of an earlier stage than :math:`t-1`. fast_sddp then carries
+them through the stages in between as part of the state, the *resources* that SDDP values.
+
 .. code-block:: python
 
    from fast_sddp import *          # the complete modelling vocabulary
 
    model = DecisionProblem("hydro")
-   model.maximize = False          # minimise costs (the default is to maximise rewards)
+   # minimise costs (the default is to maximise rewards)
+   model.maximize = False
 
 Stages and variables
 --------------------
@@ -26,19 +59,19 @@ Stages and variables
    thermal = model.add_variable(t, "thermal", obj=40.0)    # cost 40 per unit
    price_hedge = model.add_variable(t, "hedge", free=True) # unbounded
 
-* Bounds default to ``[0, inf)``; ``free=True`` gives ``(-inf, inf)``. Bounds may be numbers,
-  random coefficients (``ub=rand("capacity")``) or the name of a random variable as a string
-  (``ub="capacity"``).
-* ``obj`` is the objective coefficient: a reward per unit for a maximisation problem, a cost per
+* Bounds default to ``[0, inf)``; :paramref:`free=True <fast_sddp.DecisionProblem.add_variable.params.free>` gives ``(-inf, inf)``. Bounds may be numbers,
+  random coefficients (:paramref:`ub=rand("capacity") <fast_sddp.DecisionProblem.add_variable.params.ub>`) or the name of a random variable as a string
+  (:paramref:`ub="capacity" <fast_sddp.DecisionProblem.add_variable.params.ub>`).
+* :paramref:`~fast_sddp.DecisionProblem.add_variable.params.obj` is the objective coefficient: a reward per unit for a maximisation problem, a cost per
   unit for a minimisation problem.
 * Names must be unique within a stage. The same name at different stages is the normal way to
   write a quantity over time; solutions and simulations report values by name.
 * Unnamed variables are called ``x_<k>`` and are not reported in solutions and simulations
-  (``report=False``); auxiliary variables can stay unnamed.
+  (:paramref:`report=False <fast_sddp.DecisionProblem.add_variable.params.report>`); auxiliary variables can stay unnamed.
 * The number of stages of the problem is the latest stage of a variable plus one
   (:attr:`DecisionProblem.num_stages`).
 * :meth:`DecisionProblem.add_variables` creates a :class:`DecisionVector` of several variables of
-  one stage (from a list of names, or ``prefix="x", size=3`` for the names ``x_0``, ``x_1``,
+  one stage (from a list of names, or :paramref:`prefix="x", size=3 <fast_sddp.DecisionProblem.add_variables.params.prefix>` for the names ``x_0``, ``x_1``,
   ``x_2``), with bounds and costs given per element or broadcast; ``vector.ub = [10, 20, 30]``
   sets them later, and ``vector.sum()`` and ``vector * coefficients`` build expressions.
 
@@ -54,7 +87,8 @@ the problem immediately; keeping the returned object is optional:
 .. code-block:: python
 
    level == previous_level - release - spill + rand("inflow")   # equality
-   release + thermal >= demand                                   # demand is a number
+   # demand is a number
+   release + thermal >= demand
    sum(flows) <= capacity
 
 Comparing a single variable with a number, a string or a :class:`RandomVariable` does not
@@ -94,15 +128,16 @@ Expressions are convenient but cost a few microseconds of Python work per term. 
 two bulk methods hand whole blocks to the compiled core in one call:
 
 * :meth:`DecisionProblem.add_variables` adds many variables of a stage at once, with one name
-  per variable (a list) or a prefix and a number (``prefix="x", size=1000`` gives ``x_0, x_1,
+  per variable (a list) or a prefix and a number (:paramref:`prefix="x", size=1000 <fast_sddp.DecisionProblem.add_variables.params.prefix>` gives ``x_0, x_1,
   ...``), and bounds and costs given as one value or one value per variable.
 * :meth:`DecisionProblem.add_constraints` adds the rows ``A @ x (sense) rhs`` of a dense
-  array or a scipy sparse matrix ``A``; the right-hand sides may be random.
+  array or a scipy sparse matrix :paramref:`~fast_sddp.DecisionProblem.add_constraints.params.A`; the right-hand sides may be random.
 
 .. code-block:: python
 
    import numpy as np
-   gen = model.add_variables(t, ["hydro", "gas", "coal"], ub=[50.0, 30.0, 20.0], obj=[0.0, 40.0, 25.0])
+   gen = model.add_variables(t, ["hydro", "gas", "coal"],
+                             ub=[50.0, 30.0, 20.0], obj=[0.0, 40.0, 25.0])
    A = np.array([[1.0, 1.0, 1.0]])
    model.add_constraints(gen, A, ">=", [rand("demand")], names=["load"])
 
@@ -114,7 +149,7 @@ a shared 4-vCPU cloud VM; ``cases/brazil/bench_channels.py``, channels ``model``
 The objective
 -------------
 
-The objective is either given per variable (``obj=...``) or as an expression:
+The objective is either given per variable (:paramref:`obj=... <fast_sddp.DecisionProblem.add_variables.params.obj>`) or as an expression:
 
 .. code-block:: python
 
@@ -167,7 +202,7 @@ State variables and time coupling
 
 A constraint belongs to the latest stage of its variables. When it also contains variables of
 earlier stages, those variables couple the stages: the value chosen at stage ``s`` is fixed when
-the stage-``r`` problem is solved. Such variables are the **resources** (state variables) of the
+the stage-:paramref:`~fast_sddp.exp.params.r` problem is solved. Such variables are the **resources** (state variables) of the
 problem:
 
 .. code-block:: python
@@ -189,7 +224,7 @@ solutions and simulations.
 
 Bounded resources keep the stage LPs bounded. In the first iterations, before the value
 functions bound the future, an LP with an unbounded resource can be unbounded; the optimizer then
-boxes such resources at ``+/-99999`` for that solve and logs a warning (``lp_options`` option
+boxes such resources at ``+/-99999`` for that solve and logs a warning (:paramref:`~fast_sddp.DynamicOptimizer.params.lp_options` option
 ``artificial_bounds``). Give resources natural bounds where the model has them.
 
 Inspecting a problem

@@ -14,10 +14,12 @@ Solutions
 .. code-block:: python
 
    policy = opt.policy
-   first = policy.get_first_stage_solution()            # stage 0 at the (most probable) root
+   # stage 0 at the (most probable) root
+   first = policy.get_first_stage_solution()
    first.decisions        # {"I": 22.0}: values of the named variables of the stage
    first.duals            # {"load": ...}: duals of the named constraints
-   first.shadow_prices    # {"I": 1.002}: marginal value of each resource leaving the stage
+   # {"I": 1.002}: marginal value of each resource leaving the stage
+   first.shadow_prices
    first.stage_objective  # immediate objective of the stage (here a reward)
    first.objective        # stage objective plus discounted future value
 
@@ -37,7 +39,7 @@ To roll the policy forward along observed data, pass each stage's solution to th
        sol = policy.get_solution(t, {"D": observed_demand[t]}, resources=sol)
 
 Instead of a solution, the incoming resources can be given as a dict of resource values
-(``resources={"I": 10.0}``; :meth:`DynamicOptimizer.resource_names` lists their names).
+(:paramref:`resources={"I": 10.0} <fast_sddp.Policy.get_solution.params.resources>`; :meth:`DynamicOptimizer.resource_names` lists their names).
 
 Simulations
 -----------
@@ -50,18 +52,18 @@ Simulations
    sim = policy.simulate(1000, process=process, seed=1)    # paths of the process
    sim = policy.simulate_paths(historical)                 # given paths
 
-All arguments after the sample size (``num_stages``, ``seed``, ``process``, ``num_threads``)
+All arguments after the sample size (:paramref:`~fast_sddp.Policy.simulate.params.num_stages`, :paramref:`~fast_sddp.Policy.simulate.params.seed`, :paramref:`~fast_sddp.Policy.simulate.params.process`, :paramref:`~fast_sddp.Policy.simulate.params.num_threads`)
 are keyword-only.
 
 * On the lattice the paths follow the transition probabilities and use the node values.
-* With ``process`` the paths are sampled from the continuous process
+* With :paramref:`~fast_sddp.Policy.simulate.params.process` the paths are sampled from the continuous process
   (out-of-sample evaluation): the coefficients take the sampled values, the value functions are
   those of the nearest nodes.
 * :meth:`Policy.simulate_paths` evaluates given paths, an array ``(n, T, dim)`` in the order of
   the lattice's state variables or a :class:`TimeSeriesSample` (matched by name), for example
   historical data or paths shared by several policies to compare them.
 
-The result is a :class:`Simulation` of ``sample_size`` paths with arrays of shape
+The result is a :class:`Simulation` of :paramref:`~fast_sddp.Policy.simulate.params.sample_size` paths with arrays of shape
 ``(sample_size, num_stages)``:
 
 ==========================  ============================================================
@@ -104,13 +106,13 @@ columns ``(kind, name)`` with the kinds ``stage_objective``, ``decisions``, ``du
    df.stage_objective.groupby(level="path").sum()
    df.to_csv("simulation.csv")
 
-The data frame is built on the first access of ``df`` and wraps the simulation's block without
+The data frame is built on the first access of :paramref:`~fast_sddp.TimeSeriesSample.from_df.params.df` and wraps the simulation's block without
 copying it.
 
 With the optional package `polars <https://pola.rs>`_ installed, :meth:`Simulation.to_polars`
 returns the results as a ``polars.DataFrame``: in the wide form one row per path and stage with
 the columns ``path``, ``stage``, ``stage_objective`` and ``"<kind>.<name>"`` (sharing the
-simulation's memory), in the long form (``long=True``) one row per path, stage and quantity with
+simulation's memory), in the long form (:paramref:`long=True <fast_sddp.Simulation.to_polars.params.long>`) one row per path, stage and quantity with
 the columns ``path``, ``stage``, ``kind``, ``name`` and ``value``:
 
 .. code-block:: python
@@ -136,7 +138,7 @@ spaghetti plots or box plots over the stages (see :mod:`fast_sddp.plotting`):
    sim.plot_decision("I", kind="fanchart")
    sim.plot_stage_objective(kind="spaghetti", cumsum=True)
 
-They draw on new axes or on the axes given as ``ax``, label empty axis labels (the name of
+They draw on new axes or on the axes given as :paramref:`~fast_sddp.Simulation.plot_decision.params.ax`, label empty axis labels (the name of
 :attr:`Simulation.index` and the plotted quantity), show dates on the x axis after
 :meth:`~Simulation.set_date_range`, and give the axes a light style
 (:func:`fast_sddp.plotting.style_axes`); the default colours are the blue and orange of
@@ -153,5 +155,6 @@ evaluate it at a resource level (in the order of :attr:`ValueFunction.resource_n
 
    vf = opt.get_value_function(0, {"D": 20.0})
    vf.resource_names         # ["I"]
-   vf.get_value([25.0])      # expected objective of stages 1 .. T-1 with 25 units in stock
+   # expected objective of stages 1 .. T-1 with 25 units in stock
+   vf.get_value([25.0])
    vf.get_slope([25.0])      # its derivative

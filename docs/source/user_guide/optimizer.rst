@@ -7,25 +7,26 @@ The optimizer
 
 .. code-block:: python
 
-   opt = DynamicOptimizer(problem, process, seed=1)     # or a lattice instead of a process
+   # or a lattice instead of a process
+   opt = DynamicOptimizer(problem, process, seed=1)
    status = opt.solve()
    print(opt.summary.tail())
 
 The constructor compiles one LP template per stage and checks all options; every option is a
 keyword argument, documented in the :class:`API reference <DynamicOptimizer>`, and an unknown
-keyword raises :class:`TypeError`. Option values such as ``cut_selection="level1"`` are
+keyword raises :class:`TypeError`. Option values such as :paramref:`cut_selection="level1" <fast_sddp.DynamicOptimizer.params.cut_selection>` are
 lower-case strings; they are accepted in any case and reported in lower case. Status strings such
 as ``"ITERATION_LIMIT"`` are upper case.
 
 **Process and lattice.** The second argument is the uncertainty model, a process or a
 :class:`Lattice`. A lattice is trained on as it is, and no process is attached
 (:attr:`DynamicOptimizer.process` is ``None``). Any other process is attached to the optimizer,
-which trains on ``lattice=...`` when one is given and otherwise builds one with
+which trains on :paramref:`lattice=... <fast_sddp.DynamicOptimizer.params.lattice>` when one is given and otherwise builds one with
 ``Lattice.from_process(process, num_stages=T, nodes_per_stage=nodes_per_stage, seed=seed)``
-(``nodes_per_stage`` defaults to 100). The attached process provides the forward paths of
-``forward_on_process=True`` (see `Forward passes`_) and the conditional expectations of
+(:paramref:`~fast_sddp.DynamicOptimizer.params.nodes_per_stage` defaults to 100). The attached process provides the forward paths of
+:paramref:`forward_on_process=True <fast_sddp.DynamicOptimizer.params.forward_on_process>` (see `Forward passes`_) and the conditional expectations of
 ``avg()`` coefficients at states that are not lattice nodes, as in simulations on the process.
-A lattice as the second argument together with ``lattice=``, or ``nodes_per_stage`` together with
+A lattice as the second argument together with :paramref:`lattice= <fast_sddp.DynamicOptimizer.params.lattice>`, or :paramref:`~fast_sddp.DynamicOptimizer.params.nodes_per_stage` together with
 a lattice, raises :class:`ValueError`.
 
 **Objectives.** Every number the optimizer reports is in the sense of the decision problem: for a
@@ -67,7 +68,7 @@ iteration:
 =====================  ====================================================================
 ``optimistic_bound``   the bound
 ``policy_value``       mean of the forward objectives (one per iteration) of the last
-                       ``window_size`` iterations, the *window*, in every row: an estimate of
+                       :paramref:`~fast_sddp.DynamicOptimizer.params.window_size` iterations, the *window*, in every row: an estimate of
                        the policy's value (with the control variate, the default, of the
                        adjusted objectives, below)
 ``std_error``          its standard error; ``sample_size`` is the number of these values
@@ -76,7 +77,7 @@ iteration:
                        window holds raw objectives
 ``seconds``            cumulative training time
 ``num_cuts``           active cuts (rows in the stage LPs) over all value functions (a stage
-                       whose nodes share one, ``share_cuts``, counts it once); ``num_archived``:
+                       whose nodes share one, :paramref:`~fast_sddp.DynamicOptimizer.params.share_cuts`, counts it once); ``num_archived``:
                        archived cuts
 ``num_solves``         LP solves since the start of the training; ``num_replay_solves``: of
                        these, the solves of experience replay (below)
@@ -103,7 +104,7 @@ outcome.
 upper and lower):
 
 * *Upper bound*: ``optimistic_bound``.
-* *Lower bound*: ``policy_value`` of every row, the mean objective of the last ``window_size``
+* *Lower bound*: ``policy_value`` of every row, the mean objective of the last :paramref:`~fast_sddp.DynamicOptimizer.params.window_size`
   iterations (the window that the screen checks), a statistical bound of the optimum from the
   other side.
   With a risk measure it is the mean objective, not a bound of the risk-adjusted objective: the
@@ -114,23 +115,23 @@ upper and lower):
   stays visible (clipped at the top and the bottom of the axes but not at the sides, so that the
   dot at the last iteration is complete).
 * *Confidence band* (γ): ``policy_value ± z * std_error`` from the first full window on. The ends of
-  the band are one-sided normal confidence bounds at the level γ = ``confidence`` (default
-  ``confidence_level``, the level of the screen: z = 1.645 for γ = 0.95), so that the end on the
+  the band are one-sided normal confidence bounds at the level γ = :paramref:`~fast_sddp.DynamicOptimizer.plot_convergence.params.confidence` (default
+  :paramref:`~fast_sddp.DynamicOptimizer.params.confidence_level`, the level of the screen: z = 1.645 for γ = 0.95), so that the end on the
   side worse for the policy is the bound that the screen compares with the target. The interval of
   test :math:`j` is :math:`\bar{x} \pm h_j(x)` of the check below, at the level
   :math:`\gamma_j` of the test (with the control variate higher for every later test, in the classic
   check :math:`\gamma`), so that
   its end on the side worse for the policy is the bound that the test compared with the target; a
-  given ``confidence`` draws the intervals of the tests at that level instead.
+  given :paramref:`~fast_sddp.DynamicOptimizer.plot_convergence.params.confidence` draws the intervals of the tests at that level instead.
 * *Tolerance*: the band of width ``gap_tolerance * |bound|`` below the bound (above it for a
-  minimisation), drawn where a check can run (``bound_test``, no risk measure and
-  ``max(window_size, min_iterations)`` below ``max_iterations``). The screen passes when the
+  minimisation), drawn where a check can run (:paramref:`~fast_sddp.DynamicOptimizer.params.bound_test`, no risk measure and
+  ``max(window_size, min_iterations)`` below :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations`). The screen passes when the
   lower end of the band lies inside it, and a test stops the run when the lower end of its
   interval does.
 
-``x="seconds"`` plots against the training time. ``ylim`` chooses between the frame of the training
+``x="seconds"`` plots against the training time. :paramref:`~fast_sddp.DynamicOptimizer.plot_convergence.params.ylim` chooses between the frame of the training
 (``"auto"``), all values (``None``) and fixed limits. With :math:`K` the last iteration and
-:math:`w` = ``window_size``, the frame covers the bound and the policy estimates of the iterations
+:math:`w` = :paramref:`~fast_sddp.DynamicOptimizer.params.window_size`, the frame covers the bound and the policy estimates of the iterations
 from :math:`\max(w, \min(\lceil K / 10 \rceil + w, \lceil K / 2 \rceil))` on (from
 :math:`\lceil K / 2 \rceil` while :math:`K < w`), with 6 % of their span added below and above.
 :math:`\lceil K / 10 \rceil + w` is the first iteration whose window of the last :math:`w` forward
@@ -150,7 +151,8 @@ profit of a simulation, and every tutorial uses it for its training:
 
    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.6), layout="constrained")
    opt.plot_convergence(ax=ax1)
-   opt.policy.simulate(sample_size=10000, seed=2).plot_stage_objective(cumsum=True, ax=ax2)
+   sim = opt.policy.simulate(sample_size=10000, seed=2)
+   sim.plot_stage_objective(cumsum=True, ax=ax2)
 
 Stopping rules
 --------------
@@ -163,46 +165,50 @@ After every iteration :math:`k` the optimizer appends a *summary row* to
 above) and checks the rules of Algorithm 1 on it. ``solve()`` repeats iterations until a rule
 fires; :meth:`~DynamicOptimizer.iterate` runs the iterations it is given and checks the rules
 after each of them as well (the rows' ``status``), but runs all its iterations unless a stop is
-requested, which ends it after the running iteration. The log shows every ``log_interval``-th row
+requested, which ends it after the running iteration. The log shows every :paramref:`~fast_sddp.DynamicOptimizer.params.log_interval`-th row
 (default 5), the rows at which a test of the convergence check ran (with a line that names the
 trigger, screen or schedule, the number and the level of the test, the sample size, the
 half-width, the certified gap and the outcome), and every row with a final status.
 
-With :math:`K_{\min}` = ``min_iterations`` (default 5), :math:`K_{\max}` = ``max_iterations``,
-:math:`\tau_{\max}` = ``time_limit``, :math:`w` = ``window_size`` (default 20), :math:`g` =
-``bound_test_spacing`` (default 0.1) and :math:`s_1` = ``bound_test_schedule`` (default 50):
+With :math:`K_{\min}` = :paramref:`~fast_sddp.DynamicOptimizer.params.min_iterations` (default 5), :math:`K_{\max}` = :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations`,
+:math:`\tau_{\max}` = :paramref:`~fast_sddp.DynamicOptimizer.params.time_limit`, :math:`w` = :paramref:`~fast_sddp.DynamicOptimizer.params.window_size` (default 20), :math:`g` =
+:paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_spacing` (default 0.1) and :math:`s_1` = :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_schedule` (default 50):
 
-.. admonition:: Algorithm 1: training with stopping rules (``solve()``)
+.. admonition:: Algorithm 1: training with stopping rules (:meth:`~fast_sddp.DynamicOptimizer.solve`)
 
    .. math::
       :nowrap:
 
       \[
       \begin{array}{rl}
-      1: & \textbf{if } k \ge K_{\max} \textbf{ then return } \text{ITERATION_LIMIT}
-           \qquad (k \text{ and } k' \text{ start at } 0 \text{ and persist across calls}) \\
+      1: & \textbf{if } k \ge K_{\max} \textbf{ then return } \mathtt{ITERATION\_LIMIT} \\
       2: & \textbf{loop} \\
       3: & \quad k \gets k + 1;\ \text{run iteration } k \text{ (forward and backward pass)} \\
       4: & \quad \text{compute the bound } \underline{v}_k \text{ and append summary row } k \\
-      5: & \quad \textbf{if } \text{a stop was requested } \textbf{then return } \text{INTERRUPTED} \\
-      6: & \quad \textbf{if } \text{training time} > \tau_{\max} \textbf{ then return } \text{TIME_LIMIT} \\
+      5: & \quad \textbf{if } \text{a stop was requested } \textbf{then return } \mathtt{INTERRUPTED} \\
+      6: & \quad \textbf{if } \text{training time} > \tau_{\max}
+           \textbf{ then return } \mathtt{TIME\_LIMIT} \\
       7: & \quad \textbf{if } k < \min(K_{\min}, K_{\max}) \textbf{ then continue} \\
-      8: & \quad \textbf{if } k \ge K_{\max} \textbf{ then return } \text{ITERATION_LIMIT} \\
-      9: & \quad \textbf{if } \text{bound_test} \textbf{ and } \text{risk neutral} \textbf{ and } k \ge w \textbf{ and } k - k' \ge w
-           \textbf{ and } (k' = 0 \textbf{ or } k \ge (1 + g) k') \textbf{ then} \\
-      10: & \qquad \textbf{if } \text{Algorithm 2 at } k \text{ returns converged } \textbf{then return } \text{BOUNDS_CONVERGED} \\
+      8: & \quad \textbf{if } k \ge K_{\max} \textbf{ then return } \mathtt{ITERATION\_LIMIT} \\
+      9: & \quad \textbf{if } \mathtt{bound\_test} \textbf{ and } \text{risk neutral}
+           \textbf{ and } k \ge w \textbf{ and } k - k' \ge w \\
+         & \qquad \textbf{and } (k' = 0 \textbf{ or } k \ge (1 + g)\, k') \textbf{ then} \\
+      10: & \qquad \textbf{if } \text{Algorithm 2 at } k \text{ returns converged} \\
+          & \qquad\quad \textbf{then return } \mathtt{BOUNDS\_CONVERGED} \\
       11: & \textbf{end loop}
       \end{array}
       \]
 
+   Both :math:`k` and :math:`k'` start at 0 and persist across calls.
+
 :math:`k` (the iterations run so far) and :math:`k'` (the iteration of the last test,
 set in line 3 of Algorithm 2) belong to the optimizer: they start at 0 and carry over from one
-``solve()`` or ``iterate()`` call to the next. ``max_iterations`` is a hard cap for ``solve()``
+``solve()`` or ``iterate()`` call to the next. :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations` is a hard cap for ``solve()``
 (line 1); an explicit ``iterate(n)`` runs its iterations also beyond it. Line 7 lets
-``min_iterations`` delay every rule except a stop request and the time limit (a value above
-``max_iterations`` counts as ``max_iterations``). The training time counts the passes, the bound
+:paramref:`~fast_sddp.DynamicOptimizer.params.min_iterations` delay every rule except a stop request and the time limit (a value above
+:paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations` counts as :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations`). The training time counts the passes, the bound
 computations and the convergence checks. Line 8 comes first, so no check runs at
-:math:`k = K_{\max}`: with ``window_size`` :math:`\ge` ``max_iterations`` there is no check at
+:math:`k = K_{\max}`: with :paramref:`~fast_sddp.DynamicOptimizer.params.window_size` :math:`\ge` :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations` there is no check at
 all.
 
 **Schedule.** Line 9 runs the convergence check after every iteration from
@@ -220,7 +226,7 @@ stopped the run starts the waiting period as well, for a later ``solve()`` or ``
 The *relative spacing* :math:`g` makes the number of tests grow with the logarithm of the
 iterations: with the default :math:`g = 0.1`, a run tests at most 25 times between iterations
 1,000 and 10,000 (:math:`1.1^{24} < 10 < 1.1^{25}`), whatever :math:`w`. This matters for the
-levels of the tests (below), which rise with their number. ``bound_test_spacing=0`` switches it
+levels of the tests (below), which rise with their number. :paramref:`bound_test_spacing=0 <fast_sddp.DynamicOptimizer.params.bound_test_spacing>` switches it
 off. In the comparison :math:`k \ge (1 + g) k'` the core allows a relative slack of
 :math:`10^{-12}` on :math:`g k'`, so that a product that is an integer in exact arithmetic but
 rounds above it (:math:`1.1 \cdot 100` as 110.00000000000001) allows that iteration.
@@ -230,21 +236,21 @@ and fewer tests run, but no test runs before iteration :math:`w`. :math:`w = 20`
 to a few hundred iterations, :math:`w = 100` runs of thousands: on the Brazilian case with 24
 stages, the control variate and :math:`\varepsilon = 1\,\%`, the tests up to the stop
 simulated a median of 32,000 test paths with :math:`w = 100` and 69,000 with :math:`w = 20` (12
-seeds, both with :math:`g = 0.1` and the levels of ``bound_test_spending``).
+seeds, both with :math:`g = 0.1` and the levels of :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_spending`).
 
 **Scheduled tests.** In addition to the screen, tests run on a doubling schedule:
-:math:`s_1` = ``bound_test_schedule`` and :math:`s_{j+1} = 2 s_j` (50, 100, 200, 400, ...). From
+:math:`s_1` = :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_schedule` and :math:`s_{j+1} = 2 s_j` (50, 100, 200, 400, ...). From
 iteration :math:`s_j` on a scheduled test is *due* until any test runs, triggered by
 the screen or by the schedule; a test at iteration :math:`k'` satisfies every :math:`s_j \le k'`
 (the next one due is the first :math:`s_j > k'`). At every iteration where line 9 lets the check
 run, a test runs if the screen passes or a scheduled test is due. A due test that falls
 into a waiting period therefore runs at its end, a test triggered by the screen at or after
 :math:`s_j` satisfies the scheduled one, and a first check after :math:`s_j` (a large
-``min_iterations``) runs it at once. The screen, the waiting period, the test paths and the
+:paramref:`~fast_sddp.DynamicOptimizer.params.min_iterations`) runs it at once. The screen, the waiting period, the test paths and the
 stopping criterion are the same for both triggers, and only tests can stop a run. The
 schedule catches a policy that is already good enough while the noisy screen of the training
 paths keeps failing; it adds at most :math:`\log_2(K / s_1) + 1` tests to a run of :math:`K`
-iterations. ``bound_test_schedule=0`` switches it off. The summary column ``fresh_test``,
+iterations. :paramref:`bound_test_schedule=0 <fast_sddp.DynamicOptimizer.params.bound_test_schedule>` switches it off. The summary column ``fresh_test``,
 :attr:`~DynamicOptimizer.convergence_tests` and the log show every test and its trigger.
 
 The convergence check
@@ -256,16 +262,16 @@ The check is stated for a **minimisation**. Let
   cost on the lattice;
 * :math:`y_j` be the forward objective of iteration :math:`j`
   (:attr:`~DynamicOptimizer.forward_objective`: the discounted cost of the iteration's forward
-  path, or with ``forward_pass="all_nodes"`` the probability-weighted cost of all nodes), and
+  path, or with :paramref:`forward_pass="all_nodes" <fast_sddp.DynamicOptimizer.params.forward_pass>` the probability-weighted cost of all nodes), and
   :math:`W_k = (y_{k-w+1}, \dots, y_k)` the window of the last :math:`w` of them; with
-  ``control_variate=True``, :math:`y_j` is the adjusted forward objective where it applies
+  :paramref:`control_variate=True <fast_sddp.DynamicOptimizer.params.control_variate>`, :math:`y_j` is the adjusted forward objective where it applies
   (:attr:`~DynamicOptimizer.adjusted_forward_objective`, see "The control variate" below);
-* :math:`\varepsilon` = ``gap_tolerance`` (0.05), :math:`\gamma` = ``confidence_level`` (0.95),
-  :math:`\gamma_f` = ``bound_test_fail_level`` (0.999), :math:`r` = ``bound_test_precision``
-  (0.25), :math:`n_0` = ``bound_test_initial_sample_size`` (1000) and :math:`N` =
-  ``bound_test_max_sample_size`` (100 000);
+* :math:`\varepsilon` = :paramref:`~fast_sddp.DynamicOptimizer.params.gap_tolerance` (0.05), :math:`\gamma` = :paramref:`~fast_sddp.DynamicOptimizer.params.confidence_level` (0.95),
+  :math:`\gamma_f` = :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_fail_level` (0.999), :math:`r` = :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_precision`
+  (0.25), :math:`n_0` = :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_initial_sample_size` (1000) and :math:`N` =
+  :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_max_sample_size` (100 000);
 * :math:`\gamma_j` be the level of test :math:`j` of the run (:math:`j = 1, 2, \dots`, in the
-  order of the tests): with spending (``bound_test_spending=True``, the default with the control
+  order of the tests): with spending (:paramref:`bound_test_spending=True <fast_sddp.DynamicOptimizer.params.bound_test_spending>`, the default with the control
   variate)
 
   .. math::
@@ -273,7 +279,7 @@ The check is stated for a **minimisation**. Let
      \gamma_j = 1 - \frac{1 - \gamma}{j (j + 1)} ,
 
   97.5 %, 99.17 %, 99.58 % and 99.95 % for :math:`j = 1, 2, 3, 10` at :math:`\gamma = 0.95`, and
-  without (``bound_test_spending=False``, the default of the classic check)
+  without (:paramref:`bound_test_spending=False <fast_sddp.DynamicOptimizer.params.bound_test_spending>`, the default of the classic check)
   :math:`\gamma_j = \gamma` for every test ("A run tests many times" below says why).
 
 The policy counts as converged when its expected cost is at most the *target*
@@ -316,26 +322,34 @@ is sampled in advance or stored between tests.
       \[
       \begin{array}{rl}
       1: & \theta_k \gets \underline{v}_k + \varepsilon \, |\underline{v}_k| \\
-      2: & \textbf{if } U(W_k) > \theta_k \textbf{ and no scheduled test is due } \textbf{then return } \text{not converged}
-           \qquad \text{(screening, no LP solves)} \\
-      3: & k' \gets k, \quad x \gets ()
-           \qquad \text{(a test: the waiting period starts, the scheduled tests up to } k \text{ are satisfied)} \\
+      2: & \textbf{if } U(W_k) > \theta_k \textbf{ and no scheduled test is due} \\
+         & \quad \textbf{then return } \text{not converged} \\
+      3: & k' \gets k, \quad x \gets () \\
       4: & \textbf{loop} \\
-      5: & \quad b \gets \min\bigl(\max(n_0, |x|),\, N - |x|\bigr); \text{ simulate the current policy on test paths }
-           |x|, \dots, |x| + b - 1 \text{ and append their (adjusted) costs to } x \\
-      6: & \quad n \gets |x|, \quad
-           \text{the test columns of row } k \text{ report } \bar{x},\ \hat{\sigma}(x)/\sqrt{n},\ n \\
-      7: & \quad \textbf{if } L_f(x) > \theta_k \textbf{ then return } \text{not converged}
-           \qquad \text{(clearly worse than the target)} \\
-      8: & \quad \textbf{if } h_j(x) \le r \, \varepsilon \, |\underline{v}_k| \textbf{ or } n \ge N \textbf{ then}
-           \qquad (j \text{: the number of this test in the run}) \\
-      9: & \qquad \textbf{if } U_j(x) \le \theta_k \textbf{ then return } \text{converged }
-            \textbf{else return } \text{not converged} \\
+      5: & \quad b \gets \min\bigl(\max(n_0, |x|),\, N - |x|\bigr) \\
+         & \quad \text{simulate the policy on the test paths } |x|, \ldots, |x| + b - 1 \\
+         & \quad \text{and append their (adjusted) costs to } x \\
+      6: & \quad n \gets |x| \\
+      7: & \quad \textbf{if } L_f(x) > \theta_k \textbf{ then return } \text{not converged} \\
+      8: & \quad \textbf{if } h_j(x) \le r \, \varepsilon \, |\underline{v}_k|
+           \textbf{ or } n \ge N \textbf{ then} \\
+      9: & \qquad \textbf{if } U_j(x) \le \theta_k \textbf{ then return } \text{converged} \\
+         & \qquad \textbf{else return } \text{not converged} \\
       10: & \textbf{end loop}
       \end{array}
       \]
 
-With ``control_variate=False`` this is the classic check, the criterion of Shapiro (2011; see
+   Notes on the lines:
+
+   1. Line 2 is the screen. It needs no LP solves.
+   2. Line 3 starts a test. The waiting period starts, and the scheduled tests up to :math:`k`
+      count as done.
+   3. After line 6, the test columns of row :math:`k` of the summary report :math:`\bar{x}`,
+      :math:`\hat{\sigma}(x)/\sqrt{n}` and :math:`n`.
+   4. Line 7 stops when the policy is clearly worse than the target.
+   5. In line 8, :math:`j` is the number of this test in the run.
+
+With :paramref:`control_variate=False <fast_sddp.DynamicOptimizer.params.control_variate>` this is the classic check, the criterion of Shapiro (2011; see
 "Background" below). With the control variate, the default wherever a check can run on lattice
 paths, the window and the test paths of line 5 hold adjusted costs, where the control variate
 applies; the confidence bounds, the tolerances and the schedule are the same, and by default the
@@ -368,8 +382,8 @@ columns of its row (line 6), also a test that ends after its first batch at line
 :math:`n`, :math:`\bar{x}`, :math:`\hat{\sigma}(x)`, :math:`\gamma_j`, :math:`h_j(x)`, the
 *certified gap* :math:`(U_j(x) - \underline{v}_k) / |\underline{v}_k|` and whether it passed. A test passes exactly
 when its certified gap is at most :math:`\varepsilon`. The test paths are simulated on the
-lattice, or on the process with ``forward_on_process=True``; they add no cuts. With
-``forward_on_process=True`` the window and the test paths are costs on the process, while
+lattice, or on the process with :paramref:`forward_on_process=True <fast_sddp.DynamicOptimizer.params.forward_on_process>`; they add no cuts. With
+:paramref:`forward_on_process=True <fast_sddp.DynamicOptimizer.params.forward_on_process>` the window and the test paths are costs on the process, while
 :math:`\underline{v}_k` bounds the lattice problem, so the check then also absorbs the
 discretisation error.
 
@@ -425,19 +439,19 @@ independent tests). The tests then err together: paths that make the policy look
 do so in every test, and paths that do not give no later test a new chance. A run of the classic
 check therefore stops at a policy with :math:`G > \varepsilon` with a probability close to that of
 one test, about :math:`1 - \gamma`, and every test has the level :math:`\gamma`
-(``bound_test_spending=False``, its default). Spending would make the classic check much more
+(:paramref:`bound_test_spending=False <fast_sddp.DynamicOptimizer.params.bound_test_spending>`, its default). Spending would make the classic check much more
 expensive: its tests often decide at the cap :math:`N`, where the half-width :math:`h_j(x)` grows
 with :math:`z_j`, so a later test passes only at a smaller estimated gap. On the same case with
 :math:`\varepsilon = 1\,\%`, the classic check with spending stopped in none of ten runs within
 3,000 iterations.
 
 *The check with the control variate spends.* The tangents of the surrogates are replaced between
-tests (those of the last ``control_variate_size`` iterations), so the adjusted cost of the same test
+tests (those of the last :paramref:`~fast_sddp.DynamicOptimizer.params.control_variate_size` iterations), so the adjusted cost of the same test
 path changes from test to test, and every test draws a largely new error: on the same case the
 change was 0.85 to 0.88 times the standard deviation of the adjusted costs. If the errors of
 :math:`J` tests of policies with a gap of exactly :math:`\varepsilon` were independent, at least one
 of them would pass with the probability :math:`1 - \gamma^J` (64 % for :math:`\gamma = 0.95` and
-:math:`J = 20`). With spending (``bound_test_spending=True``, the default with the control variate)
+:math:`J = 20`). With spending (:paramref:`bound_test_spending=True <fast_sddp.DynamicOptimizer.params.bound_test_spending>`, the default with the control variate)
 the probabilities :math:`1 - \gamma_j = (1 - \gamma) / (j (j + 1))` of the tests sum to
 :math:`(1 - \gamma) \sum_{j \ge 1} (1 / j - 1 / (j + 1)) = 1 - \gamma`, so by the union bound the
 probability that any test of a run passes at a policy with :math:`G > \varepsilon`, and thus that
@@ -452,7 +466,7 @@ runs of the probability that the gap of its policy exceeds :math:`\varepsilon`),
 :math:`12 \cdot 0.05 = 0.6` for a check that holds its level for the run; with spending the
 estimate was between 0.2 and 1.0 for every window and spacing that was tried.
 
-``bound_test_spending=True`` or ``False`` forces either choice for both checks.
+:paramref:`bound_test_spending=True <fast_sddp.DynamicOptimizer.params.bound_test_spending>` or ``False`` forces either choice for both checks.
 
 **A bound at or near zero.** The tolerance :math:`\varepsilon |\underline{v}_k|` is relative to
 the bound. The closer :math:`\underline{v}_k` lies to zero, the more paths the precision of line 8
@@ -460,8 +474,8 @@ needs, until every test runs to :math:`N` paths, which bounds its cost. For
 :math:`\underline{v}_k = 0` the target is the bound itself, the precision holds only for a sample
 without spread, and the certified gap is undefined (``NaN`` in
 :attr:`~DynamicOptimizer.convergence_tests`); a test then passes only if :math:`U(x) \le 0`. A
-relative tolerance is not meaningful for such problems: stop them with ``max_iterations`` or
-``time_limit`` (``bound_test=False``).
+relative tolerance is not meaningful for such problems: stop them with :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations` or
+:paramref:`~fast_sddp.DynamicOptimizer.params.time_limit` (:paramref:`bound_test=False <fast_sddp.DynamicOptimizer.params.bound_test>`).
 
 For a **maximisation** everything is mirrored: with the upper bound :math:`\overline{v}_k` of the
 optimal expected reward, :math:`\theta_k = \overline{v}_k - \varepsilon |\overline{v}_k|`; the
@@ -475,19 +489,19 @@ Every row reports the window, also the row of a test: ``policy_value`` is the me
 :math:`\hat{\sigma}/\sqrt{n}` (:math:`\hat{\sigma}` with the divisor :math:`n - 1`, so NaN for
 :math:`n = 1`) and ``sample_size`` :math:`n`. The row of a test also reports the sample of the
 test, in ``test_value``, ``test_std_error``, ``test_sample_size`` and ``test_variance_ratio``
-(line 6). These columns are ``NaN`` and 0 in the rows without a test. The check is skipped when ``risk_measure`` is not ``"expectation"``
-(also for ``"nested_cvar"`` with ``cvar_lambda=0``), because the bound then refers to the
+(line 6). These columns are ``NaN`` and 0 in the rows without a test. The check is skipped when :paramref:`~fast_sddp.DynamicOptimizer.params.risk_measure` is not ``"expectation"``
+(also for ``"nested_cvar"`` with :paramref:`cvar_lambda=0 <fast_sddp.DynamicOptimizer.params.cvar_lambda>`), because the bound then refers to the
 risk-adjusted objective, not to the expected objective of the policy.
 
 The convergence checks do not change the training: the test paths use random streams of their
 own, the bound computations do not set the warm starts of the training solves, and the test paths
-record no cuts and no cut activity. With ``per_node_basis=True`` (the default) a run with or
+record no cuts and no cut activity. With :paramref:`per_node_basis=True <fast_sddp.DynamicOptimizer.params.per_node_basis>` (the default) a run with or
 without convergence checks follows the same iterations until it stops. Two exceptions: with
-``per_node_basis=False`` every solve starts from the basis that the thread's LP last held, which
+:paramref:`per_node_basis=False <fast_sddp.DynamicOptimizer.params.per_node_basis>` every solve starts from the basis that the thread's LP last held, which
 the test paths change (round-off differences, which degenerate problems can amplify); and with
-``forward_on_process=True`` on a process that hands out stored values in turn (a
-:class:`TimeSeriesSample` without ``bootstrap``, an :class:`EmpiricalDist` with
-``bootstrap=False``), the test paths take the next stored values, so the training paths continue
+:paramref:`forward_on_process=True <fast_sddp.DynamicOptimizer.params.forward_on_process>` on a process that hands out stored values in turn (a
+:class:`TimeSeriesSample` without :paramref:`~fast_sddp.TimeSeriesSample.params.bootstrap`, an :class:`EmpiricalDist` with
+:paramref:`bootstrap=False <fast_sddp.EmpiricalDist.params.bootstrap>`), the test paths take the next stored values, so the training paths continue
 from another position, the test paths of the tests differ, and a sample larger than the stored
 paths repeats them, which makes its confidence bound too narrow.
 
@@ -496,13 +510,13 @@ The control variate
 
 The costs of the paths vary with the outcomes of the random data. This spread does not vanish
 as the training converges, and it decides how many test paths a check needs. With
-``control_variate=True`` the check subtracts from every path cost a control with expectation
+:paramref:`control_variate=True <fast_sddp.DynamicOptimizer.params.control_variate>` the check subtracts from every path cost a control with expectation
 zero that removes most of this spread (an instance of the approximating martingales of Henderson
 and Glynn 2002).
 
-*Default.* ``control_variate`` defaults to ``True`` where a convergence check can run on lattice
-paths: ``bound_test`` on, risk neutral, :math:`\max(w, K_{\min}) < K_{\max}` and not
-``forward_on_process``. Elsewhere (``bound_test=False``, a risk measure, a fixed number of
+*Default.* :paramref:`~fast_sddp.DynamicOptimizer.params.control_variate` defaults to ``True`` where a convergence check can run on lattice
+paths: :paramref:`~fast_sddp.DynamicOptimizer.params.bound_test` on, risk neutral, :math:`\max(w, K_{\min}) < K_{\max}` and not
+:paramref:`~fast_sddp.DynamicOptimizer.params.forward_on_process`. Elsewhere (:paramref:`bound_test=False <fast_sddp.DynamicOptimizer.params.bound_test>`, a risk measure, a fixed number of
 iterations, paths on the process) it defaults to ``False``, so that these runs do not keep the
 tangent store and train as before; an explicit value is used as given, and
 :attr:`~DynamicOptimizer.options` shows the value in effect.
@@ -517,10 +531,10 @@ incoming resources at stage :math:`t` (the resources leaving stage :math:`t-1`),
 incoming resources :math:`x` with the node's current value function (the stage cost plus
 :math:`\gamma` times the value function). In iteration :math:`\kappa` the backward pass solves
 every node :math:`i` of stage :math:`t \ge 1` at an incoming trial state
-:math:`\hat{x}^\kappa_{ti}` (with ``forward_pass="single_path"`` the same for all nodes of the
+:math:`\hat{x}^\kappa_{ti}` (with :paramref:`forward_pass="single_path" <fast_sddp.DynamicOptimizer.params.forward_pass>` the same for all nodes of the
 stage); its objective :math:`v^\kappa_{ti}` and fixing duals :math:`g^\kappa_{ti}` give the
 tangent :math:`v^\kappa_{ti} + (g^\kappa_{ti})^\top (x - \hat{x}^\kappa_{ti})`. A node stores
-some of its tangents (``control_variate_cuts``, below) as the surrogate of its stage value,
+some of its tangents (:paramref:`~fast_sddp.DynamicOptimizer.params.control_variate_cuts`, below) as the surrogate of its stage value,
 
 .. math::
 
@@ -564,35 +578,35 @@ the test paths of a test, ``NaN`` for raw samples, for fewer than two values and
 for raw costs without spread. A standard deviation of the raw costs of at most :math:`10^{-9}`
 times the largest magnitude of the bound and the values counts as no spread: it is round-off.
 
-*The tangents a node stores* (``control_variate_cuts``), with :math:`K_t` nodes at stage
+*The tangents a node stores* (:paramref:`~fast_sddp.DynamicOptimizer.params.control_variate_cuts`), with :math:`K_t` nodes at stage
 :math:`t`, :math:`d` incoming resources and :math:`n` iterations:
 
-* ``"last"`` (default): the tangents of the last :math:`m` = ``control_variate_size``
+* ``"last"`` (default): the tangents of the last :math:`m` = :paramref:`~fast_sddp.DynamicOptimizer.params.control_variate_size`
   iterations (default 20). Memory :math:`K_t m (d + 1)` numbers per stage; a control evaluates
   the surrogates of the realised node and of the successors of the previous node, each over
   :math:`m` tangents.
-* ``"all"``: every tangent. As long as no cuts are removed (``cut_selection="off"``), every
+* ``"all"``: every tangent. As long as no cuts are removed (:paramref:`cut_selection="off" <fast_sddp.DynamicOptimizer.params.cut_selection>`), every
   further tangent can only reduce the errors, so this setting gives the most accurate
   surrogates. Memory and evaluation time grow with :math:`n`: :math:`K_t n (d + 1)` numbers per
   stage, about 480 MB for :math:`K_t = 100`, 120 stages, :math:`d = 4` and :math:`n = 1000`.
 * ``"level1"``: the Level 1 dominance rule. Every node keeps the incoming states of its own
-  trial solves (with ``forward_pass="single_path"`` the trial states of its stage) and, at each,
+  trial solves (with :paramref:`forward_pass="single_path" <fast_sddp.DynamicOptimizer.params.forward_pass>` the trial states of its stage) and, at each,
   the tangent with the highest value there; a new tangent takes over a state where it is higher
   by more than :math:`10^{-12}` relative, and a tangent is removed for good as soon as it is the
   highest at no stored state. The stored tangents are a subset of those of ``"all"``, so the
   surrogate is never above that of ``"all"``. As long as no cuts are removed
-  (``cut_selection="off"``), the two are equal at the stored states (within this tolerance):
+  (:paramref:`cut_selection="off" <fast_sddp.DynamicOptimizer.params.cut_selection>`), the two are equal at the stored states (within this tolerance):
   the tangent computed at a state is then at least as high there as every earlier one. Under cut
   selection the stage values can fall, so a tangent removed earlier can be the highest at a
   state stored later, and the surrogate can be lower there too. A node holds at most one tangent
   per stored state, plus per state an index pair and a value; adding a tangent costs
   :math:`O(\text{states} \times d)`, as for the cut selection ``"level1"``.
 
-*Raw costs.* The control needs lattice nodes along a path. With ``forward_on_process=True`` the
+*Raw costs.* The control needs lattice nodes along a path. With :paramref:`forward_on_process=True <fast_sddp.DynamicOptimizer.params.forward_on_process>` the
 window and the test paths stay raw (the default is then ``False``; an explicit
-``control_variate=True`` gives a warning at construction, and the nodes store their tangents, for
+:paramref:`control_variate=True <fast_sddp.DynamicOptimizer.params.control_variate>` gives a warning at construction, and the nodes store their tangents, for
 :meth:`~DynamicOptimizer.evaluate_control_variate`); with
-``forward_pass="all_nodes"`` the window stays raw (the forward objective is a weighted sum over
+:paramref:`forward_pass="all_nodes" <fast_sddp.DynamicOptimizer.params.forward_pass>` the window stays raw (the forward objective is a weighted sum over
 all nodes, not the cost of a path), while the test paths, which are lattice paths, are adjusted.
 In the first iteration nothing is stored yet, and the controls are 0. The surrogates are not
 saved with the value functions: :meth:`~DynamicOptimizer.load_value_function` clears those that
@@ -641,7 +655,7 @@ individual bounds at level :math:`1 - (1 - \gamma)/k` would be needed. The same 
 tests: a test at the level :math:`\gamma` repeated over many tests gives more chances to stop once
 on a lucky sample. Since the number of tests of a run is not known in advance, the check with the
 control variate spends the error probability over an unbounded sequence of tests instead of
-dividing it by a fixed :math:`k` (``bound_test_spending``, the levels :math:`\gamma_j` above). The
+dividing it by a fixed :math:`k` (:paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_spending`, the levels :math:`\gamma_j` above). The
 classic check needs no such correction: all tests of a run use the same test paths, on which its
 costs change little between tests, so its tests err together ("A run tests many times" above).
 Both checks let a test pass only once its sample is precise or :math:`N` paths have been simulated
@@ -669,16 +683,16 @@ References:
 Switching rules off
 ~~~~~~~~~~~~~~~~~~~
 
-To run a fixed number of iterations, set ``min_iterations`` and ``max_iterations`` to the same
-value. ``bound_test=False`` switches the convergence check off; ``max_iterations`` and
-``time_limit`` then stop the run. These values are part of :attr:`~DynamicOptimizer.options`,
+To run a fixed number of iterations, set :paramref:`~fast_sddp.DynamicOptimizer.params.min_iterations` and :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations` to the same
+value. :paramref:`bound_test=False <fast_sddp.DynamicOptimizer.params.bound_test>` switches the convergence check off; :paramref:`~fast_sddp.DynamicOptimizer.params.max_iterations` and
+:paramref:`~fast_sddp.DynamicOptimizer.params.time_limit` then stop the run. These values are part of :attr:`~DynamicOptimizer.options`,
 and an optimizer built from saved options inherits them.
 
 Cut selection
 -------------
 
 Every backward pass adds a cut to every node, so without selection the stage LPs grow with
-the number of iterations. ``cut_selection`` decides which cuts stay in the LPs. The value
+the number of iterations. :paramref:`~fast_sddp.DynamicOptimizer.params.cut_selection` decides which cuts stay in the LPs. The value
 function of a node is, at every point, its *tightest* cut there: the highest cut for a
 minimisation (the maximum of the cuts, a convex lower approximation of the future cost), the
 lowest cut for a maximisation (the minimum of the cuts, a concave upper approximation of the
@@ -701,24 +715,24 @@ future reward).
      - Cheapest. A removed cut may have been the tightest elsewhere, so the bound can become
        slightly more optimistic (lower for a minimisation, higher for a maximisation).
    * - ``"activity"``
-     - Cuts whose LP row was not binding in any solve of the node for ``activity_window``
+     - Cuts whose LP row was not binding in any solve of the node for :paramref:`~fast_sddp.DynamicOptimizer.params.activity_window`
        (50) iterations.
      - Smallest LPs and fastest bound progress, but clearly worse policies in our benchmarks.
    * - ``"off"``
      - Nothing.
      - Monotone bound; LPs keep growing.
 
-``"level1"`` and ``"activity"`` can keep removed cuts in an archive (``max_archived_cuts`` per
+``"level1"`` and ``"activity"`` can keep removed cuts in an archive (:paramref:`~fast_sddp.DynamicOptimizer.params.max_archived_cuts` per
 node; the default 0 frees them at once, -1 keeps all): an archived cut returns to the LP when it
 becomes the best cut at a new trial point.
 
 New cuts are added only if they improve the node's value function at their trial point (raise it
-for a minimisation, lower it for a maximisation) by more than ``cut_rejection_threshold`` (1e-9)
+for a minimisation, lower it for a maximisation) by more than :paramref:`~fast_sddp.DynamicOptimizer.params.cut_rejection_threshold` (1e-9)
 times the size of the cut's terms there, ``|intercept| + sum_j |slope_j x_j|``: the precision to
 which the cut's value is computed, so the threshold means the same for objectives of any
 magnitude. Every cut is **cleaned** before it is added: a coefficient whose largest effect over the
-bounds of its resource is negligible (``cut_impact_tolerance``, relative to the cut's value) or
-that is tiny next to the other coefficients (``cut_coef_tolerance``, relative to the largest) is
+bounds of its resource is negligible (:paramref:`~fast_sddp.DynamicOptimizer.params.cut_impact_tolerance`, relative to the cut's value) or
+that is tiny next to the other coefficients (:paramref:`~fast_sddp.DynamicOptimizer.params.cut_coef_tolerance`, relative to the largest) is
 set to zero, and the intercept is moved so that the cleaned cut stays valid (lowered for a
 minimisation, raised for a maximisation). This protects the LP numerics; both tolerances are
 1e-9 and 0 disables them.
@@ -726,13 +740,13 @@ minimisation, raised for a maximisation). This protects the LP numerics; both to
 Risk measures
 -------------
 
-The cut of a node combines the cuts of its successors. ``risk_measure`` decides the weights:
+The cut of a node combines the cuts of its successors. :paramref:`~fast_sddp.DynamicOptimizer.params.risk_measure` decides the weights:
 
 * ``"expectation"`` (default): the transition probabilities (risk-neutral).
 * ``"nested_cvar"``: :math:`(1 - \lambda)\,\mathbb{E} + \lambda\,\mathrm{CVaR}_\alpha`, the
   combination of the expectation and the conditional value-at-risk of the worst :math:`\alpha`
   fraction of outcomes, applied at every stage transition (a nested risk measure). Set
-  ``cvar_alpha`` (:math:`\alpha`) and ``cvar_lambda`` (:math:`\lambda`):
+  :paramref:`~fast_sddp.DynamicOptimizer.params.cvar_alpha` (:math:`\alpha`) and :paramref:`~fast_sddp.DynamicOptimizer.params.cvar_lambda` (:math:`\lambda`):
 
   .. code-block:: python
 
@@ -745,10 +759,10 @@ The cut of a node combines the cuts of its successors. ``risk_measure`` decides 
 Forward passes
 --------------
 
-``forward_pass="single_path"`` (default) samples one path per iteration and gives its trial
+:paramref:`forward_pass="single_path" <fast_sddp.DynamicOptimizer.params.forward_pass>` (default) samples one path per iteration and gives its trial
 points to all nodes of each stage, so every node gets a new cut in every iteration.
 
-``forward_pass="all_nodes"`` samples no path: every iteration solves every node of the lattice,
+:paramref:`forward_pass="all_nodes" <fast_sddp.DynamicOptimizer.params.forward_pass>` samples no path: every iteration solves every node of the lattice,
 stage by stage, the nodes of a stage in parallel. A node of stage ``t >= 1`` starts from the
 resources leaving one of its predecessors, drawn with the posterior probability
 :math:`P(m \mid i) = p(m)\,P(m \to i) / p(i)`, so each node gets a trial point of its own (a
@@ -778,10 +792,10 @@ forward pass     seconds  LP solves   bound        policy cost (1000 GPAR paths)
 (95 single-path iterations, about the same number of solves (237 595), reach the bound 3.28e8
 and the policy cost 5.30e8; one run each on a shared 4-vCPU cloud VM, so the seconds are
 rough.)
-``"all_nodes"`` cannot be combined with ``forward_on_process`` (its states are the lattice
+``"all_nodes"`` cannot be combined with :paramref:`~fast_sddp.DynamicOptimizer.params.forward_on_process` (its states are the lattice
 nodes); as with ``"single_path"``, its results do not depend on the number of threads.
 
-By default the forward paths are sampled from the lattice. With ``forward_on_process=True`` they
+By default the forward paths are sampled from the lattice. With :paramref:`forward_on_process=True <fast_sddp.DynamicOptimizer.params.forward_on_process>` they
 are sampled from the attached process (the optimizer was given a process, not a lattice): the
 stage problems use the sampled values of the random coefficients and the value function of the
 nearest lattice node. The trial points then cover the states of the real process, and
@@ -789,8 +803,10 @@ nearest lattice node. The trial points then cover the states of the real process
 
 .. code-block:: python
 
-   lattice = Lattice.from_process(process, num_stages=T, nodes_per_stage=100, seed=1)
-   opt = DynamicOptimizer(problem, process, lattice=lattice, forward_on_process=True, seed=1)
+   lattice = Lattice.from_process(process, num_stages=T,
+                                  nodes_per_stage=100, seed=1)
+   opt = DynamicOptimizer(problem, process, lattice=lattice,
+                          forward_on_process=True, seed=1)
 
 Experience replay
 -----------------
@@ -804,8 +820,8 @@ A. Papavasiliou and N. Löhndorf, "Batch Learning SDDP for Long-Term Hydrotherma
 *IEEE Transactions on Power Systems* 39(1), 2024, 614-625) revisits trial points of earlier
 iterations with the current value functions:
 
-* every ``replay_interval``-th iteration is a **replay iteration**;
-* its backward pass chooses, per stage, a **batch** of ``replay_batch_size`` stored trial points
+* every :paramref:`~fast_sddp.DynamicOptimizer.params.replay_interval`-th iteration is a **replay iteration**;
+* its backward pass chooses, per stage, a **batch** of :paramref:`~fast_sddp.DynamicOptimizer.params.replay_batch_size` stored trial points
   of earlier iterations (the *replay memory* is the stage's table of trial points; a point equal
   to an earlier one counts once, and points equal to the trial point of the current iteration
   are left to the ordinary part of the backward pass);
@@ -817,40 +833,50 @@ iterations with the current value functions:
 
 .. code-block:: python
 
-   opt = DynamicOptimizer(problem, lattice, replay_interval=5, replay_batch_size=20,
-                          replay_selection="cyclic", seed=1)
+   opt = DynamicOptimizer(problem, lattice, replay_interval=5,
+                          replay_batch_size=20, replay_selection="cyclic",
+                          seed=1)
    opt.solve()
-   print(opt.num_replay_solves,
-         opt.summary[["optimistic_bound", "num_solves", "num_replay_solves"]].tail())
+   columns = ["optimistic_bound", "num_solves", "num_replay_solves"]
+   print(opt.num_replay_solves, opt.summary[columns].tail())
 
-=====================  ============  ==============================================================
-keyword                default       meaning
-=====================  ============  ==============================================================
-``replay_interval``    0 (off)       every iteration whose number is a multiple of it replays
-``replay_batch_size``  20            trial points per stage and replay; ``None`` replays all
-                                     stored points (the full batch, see "Cost")
-``replay_selection``   ``"cyclic"``  how the batch is chosen (below)
-=====================  ============  ==============================================================
+.. list-table::
+   :header-rows: 1
+   :widths: 30 15 55
 
-Selection rules (``replay_selection``):
+   * - keyword
+     - default
+     - meaning
+   * - :paramref:`~fast_sddp.DynamicOptimizer.params.replay_interval`
+     - 0 (off)
+     - every iteration whose number is a multiple of it replays
+   * - :paramref:`~fast_sddp.DynamicOptimizer.params.replay_batch_size`
+     - 20
+     - trial points per stage and replay. ``None`` replays all stored points (the full batch,
+       see "Cost")
+   * - :paramref:`~fast_sddp.DynamicOptimizer.params.replay_selection`
+     - ``"cyclic"``
+     - how the batch is chosen (below)
+
+Selection rules (:paramref:`~fast_sddp.DynamicOptimizer.params.replay_selection`):
 
 * ``"cyclic"``: in insertion order, oldest first, continuing where the previous replay of the
   stage stopped and wrapping around, so that every stored point is refreshed in turn.
 * ``"random"``: uniformly without replacement, from a random stream of its own (reproducible
-  with ``seed``, independent of the thread count).
+  with :paramref:`~fast_sddp.DynamicOptimizer.params.seed`, independent of the thread count).
 * ``"recent"``: the most recently stored points.
 * ``"best"`` and ``"worst"``: the points whose most recent cut is closest to (best) or farthest
   below (worst) the current value function, measured by
   :math:`\delta_b = \sum_i p_i \,(V_i(x_b) - y_{i,b})` over the nodes :math:`i` of the stage
   (:math:`p_i` the node probability, :math:`V_i(x_b)` its value function at the point,
   :math:`y_{i,b}` the value there of the cut most recently merged for it at the point). They read
-  these values from the level-1 bookkeeping and need ``cut_selection="level1"``. The paper found
+  these values from the level-1 bookkeeping and need :paramref:`cut_selection="level1" <fast_sddp.DynamicOptimizer.params.cut_selection>`. The paper found
   its "best" rule ahead early in the training and like the full batch later.
 
 **Cost.** A replay iteration adds ``batch x (nodes per stage) x (stages - 1)`` LP solves, i.e.
-the work of ``batch`` ordinary backward passes; with ``replay_interval=Z`` an iteration costs on
+the work of ``batch`` ordinary backward passes; with :paramref:`replay_interval=Z <fast_sddp.DynamicOptimizer.params.replay_interval>` an iteration costs on
 average about ``1 + batch / Z`` ordinary iterations (``1 + 20 / Z`` with the default batch). The
-full batch (``replay_batch_size=None``) has no such bound: every iteration adds its distinct trial
+full batch (:paramref:`replay_batch_size=None <fast_sddp.DynamicOptimizer.params.replay_batch_size>`) has no such bound: every iteration adds its distinct trial
 points to the stage's table, one per stage with ``"single_path"`` and up to one per node with
 ``"all_nodes"``. With one point per iteration the replay at iteration ``p`` solves at about ``p``
 points per stage, and ``N`` iterations cost about ``N / (2 Z)`` times the ordinary training on top
@@ -884,11 +910,11 @@ rank unknown points as :math:`\delta = +\infty`).
 Threads and reproducibility
 ---------------------------
 
-``num_threads`` (default: all cores) sets the threads of the backward pass, the all-nodes forward
-pass and the test paths of convergence checks (simulations take their own ``num_threads``). With
-a seed (``seed=...``) and the default ``per_node_basis=True``, every solve of a node starts from
+:paramref:`~fast_sddp.DynamicOptimizer.params.num_threads` (default: all cores) sets the threads of the backward pass, the all-nodes forward
+pass and the test paths of convergence checks (simulations take their own :paramref:`~fast_sddp.DynamicOptimizer.params.num_threads`). With
+a seed (:paramref:`seed=... <fast_sddp.DynamicOptimizer.params.seed>`) and the default :paramref:`per_node_basis=True <fast_sddp.DynamicOptimizer.params.per_node_basis>`, every solve of a node starts from
 that node's own saved LP basis, so bounds, cuts, summaries and simulations are bit-identical for
-any number of threads. Without a seed each run draws a random seed. ``per_node_basis=False``
+any number of threads. Without a seed each run draws a random seed. :paramref:`per_node_basis=False <fast_sddp.DynamicOptimizer.params.per_node_basis>`
 saves memory for very large lattices; results may then differ between runs with several threads
 (on the gas storage benchmark, by up to 6 % in early iterations and by about 2e-6 at the end of
 200 iterations).
@@ -902,7 +928,7 @@ Long runs
   evaluated, starts no further path and raises :class:`KeyboardInterrupt` (there is no partial
   result); the optimizer and the policy stay usable.
 * A stage LP that cannot be solved raises :class:`RuntimeError` naming the stage, the node and an
-  MPS file of the LP in ``error_dir`` (default: the system temporary directory). Before that, a
+  MPS file of the LP in :paramref:`~fast_sddp.DynamicOptimizer.params.error_dir` (default: the system temporary directory). Before that, a
   recovery ladder retries the solve (re-solve, dual simplex with steepest-edge pricing, primal
   simplex from an all-slack basis, rebuild of the LP); it solves the feasible LPs on which the
   default dual simplex fails for round-off reasons, which happens with the large cut slopes of
@@ -912,7 +938,7 @@ Long runs
   :meth:`~DynamicOptimizer.stop` work while it runs, and :meth:`~DynamicOptimizer.join` waits for
   the end.
 * Progress messages go to the ``"fast_sddp"`` logger (``logging.basicConfig(level=logging.INFO)``
-  shows them). The core logs every ``log_interval``-th summary row (default 5), the rows at
+  shows them). The core logs every :paramref:`~fast_sddp.DynamicOptimizer.params.log_interval`-th summary row (default 5), the rows at
   which a test of the convergence check ran and the final row, one line per row with short
   headers, so that a line fits in 100 characters: ``iter`` (``iteration``), ``bound``
   (``optimistic_bound``), ``policy`` (``policy_value``), ``std_err``, ``n`` (``sample_size``),
@@ -925,7 +951,7 @@ Long runs
 LP solver options
 -----------------
 
-``lp_options`` sets options of the stage LPs (Clp's dual simplex):
+:paramref:`~fast_sddp.DynamicOptimizer.params.lp_options` sets options of the stage LPs (Clp's dual simplex):
 
 ==========================  ========  ==========================================================
 key                         default   meaning
@@ -952,7 +978,7 @@ Options as data
 ---------------
 
 :attr:`DynamicOptimizer.options` returns the effective options as a dict keyed by the keyword
-names (numbers, strings, booleans, ``None`` and the ``lp_options`` dict, so ``json.dumps``
+names (numbers, strings, booleans, ``None`` and the :paramref:`~fast_sddp.DynamicOptimizer.params.lp_options` dict, so ``json.dumps``
 writes it as it is). Store it with the results of a run, and pass it as keyword arguments to
 repeat the run's settings:
 

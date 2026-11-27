@@ -1,0 +1,79 @@
+/* Tables in the style of LaTeX booktabs: a heavy rule above and below the table, a light rule
+   under the header, no vertical rules, no cell borders and no shading. For the tables of the
+   reStructuredText pages (table.docutils) and for the data frames that the notebooks print
+   (table.dataframe, which pandas writes with border="1" and a scoped style of its own). */
+table.docutils,
+.cell_output table.dataframe,
+table.dataframe {
+  border-collapse: collapse;
+  border-spacing: 0;
+  border: none;
+  border-top: 2px solid var(--color-foreground-primary);
+  border-bottom: 2px solid var(--color-foreground-primary);
+  border-radius: 0;
+  box-shadow: none;
+  margin: 1rem 0;
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+  background: none;
+}
+
+table.docutils th,
+table.docutils td,
+table.dataframe th,
+table.dataframe td {
+  border: none;
+  background: none;
+  padding: 0.3em 0.9em;
+  vertical-align: top;
+}
+
+table.docutils thead th,
+table.dataframe thead th {
+  font-weight: 600;
+}
+
+/* The light rule under the header (under its last row, if the header has several). */
+table.docutils thead tr:last-child th,
+table.dataframe thead tr:last-child th {
+  border-bottom: 1px solid var(--color-foreground-primary);
+}
+
+/* No zebra stripes and no hover shading. */
+table.docutils tbody tr,
+table.docutils tbody tr:nth-child(odd),
+table.docutils tbody tr:nth-child(even),
+table.dataframe tbody tr,
+table.dataframe tbody tr:nth-child(odd),
+table.dataframe tbody tr:nth-child(even),
+table.dataframe tbody tr:hover {
+  background: none;
+}
+
+/* Data frames: numbers right-aligned, the index in normal weight on the left. */
+table.dataframe td,
+table.dataframe thead th {
+  text-align: right;
+}
+table.dataframe tbody th {
+  text-align: left;
+  font-weight: normal;
+}
+
+/* Tables of the text pages: header and cells left-aligned, as in the source. */
+table.docutils th,
+table.docutils td {
+  text-align: left;
+}
+
+/* The tables keep their natural width and scroll only if they are wider than the page. */
+.cell_output .output.text_html {
+  overflow-x: auto;
+}
+
+/* Outputs of the notebooks: long lines wrap at the page width instead of scrolling. The code of
+   the cells and of all other code blocks keeps its lines, which are at most 80 characters. */
+.cell_output .output pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

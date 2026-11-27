@@ -38,31 +38,39 @@ month. The demand follows a geometric random walk. The model maximises the expec
 twelve months:
 
 ```python
-from fast_sddp import AutoregressiveModel, DecisionProblem, DynamicOptimizer, NormalDist, rand
+from fast_sddp import (AutoregressiveModel, DecisionProblem,
+                       DynamicOptimizer, NormalDist, rand)
 
-T, p, c, h = 12, 1.1, 0.9, 0.1     # months, selling price, purchase price, holding cost per unit
+T = 12            # months
+p, c = 1.1, 0.9   # selling price and purchase price per unit
+h = 0.1           # holding cost per unit carried into a month and not sold
 
-model = DecisionProblem("inventory")         # maximises by default
-I, b, s = [None] * T, [None] * T, [None] * T   # inventory at the end of month t, purchases, sales
-I[0] = model.add_variable(0, "I", ub=100)
+model = DecisionProblem("inventory")          # maximises by default
+I, b, s = [None] * T, [None] * T, [None] * T
+I[0] = model.add_variable(0, "I", ub=100)     # inventory, end of month 0
 for t in range(1, T):
-    I[t] = model.add_variable(t, "I", ub=100)
-    b[t] = model.add_variable(t, "b")
-    s[t] = model.add_variable(t, "s")
-model.obj = -c * I[0] + sum(p * s[t] - c * b[t] - h * (I[t - 1] - s[t]) for t in range(1, T))
+    I[t] = model.add_variable(t, "I", ub=100)  # inventory, end of month t
+    b[t] = model.add_variable(t, "b")          # purchases
+    s[t] = model.add_variable(t, "s")          # sales
+model.obj = -c * I[0] + sum(p * s[t] - c * b[t] - h * (I[t - 1] - s[t])
+                            for t in range(1, T))
 for t in range(1, T):
-    I[t] == I[t - 1] + b[t] - s[t]           # inventory balance
-    s[t] <= I[t - 1]                         # sell only what is in stock
-    s[t] <= rand("D")                        # and at most the random demand D
+    I[t] == I[t - 1] + b[t] - s[t]   # inventory balance
+    s[t] <= I[t - 1]                 # sell only what is in stock
+    s[t] <= rand("D")                # and at most the random demand D
 
 # ln D_t = ln D_{t-1} + e_t with steps e_t ~ N(-0.02, 0.2^2), from D_0 = 20
 demand = AutoregressiveModel("D", initial_state=20.0, lag_coefficients=1.0,
-                             error=NormalDist(mean=-0.02, std=0.2), kind="log")
+                             error=NormalDist(mean=-0.02, std=0.2),
+                             kind="log")
 
-# a lattice with 50 nodes per stage, trained until a test certifies a gap of at most 1 %
-opt = DynamicOptimizer(model, demand, nodes_per_stage=50, seed=1, gap_tolerance=0.01)
+# a lattice with 50 nodes per stage, trained until a test certifies a gap
+# of at most 1 %
+opt = DynamicOptimizer(model, demand, nodes_per_stage=50, seed=1,
+                       gap_tolerance=0.01)
 print(opt.solve(), opt.optimistic_bound())
-sim = opt.policy.simulate(sample_size=1000, process=demand, seed=2)   # 1,000 new demand paths
+# the policy on 1,000 new paths of the demand process
+sim = opt.policy.simulate(sample_size=1000, process=demand, seed=2)
 print(sim.total_objective.mean())
 ```
 
@@ -83,11 +91,15 @@ make -C docs html            # writes docs/_build/html/index.html
 ## Tests
 
 ```bash
-python3 -m pip install numpy pandas matplotlib pybind11 setuptools
-python3 setup.py build_ext --inplace
-PYTHONPATH=python python3 -m unittest discover -s tests/python
-make test                    # the tests of the C++ core
+python3 -m pip install -e ".[test]"   # an editable install, with scipy
+python3 -m unittest discover -s tests/python
+make test                             # the tests of the C++ core
 ```
+
+The editable install compiles the extension into the source tree, so the tests and the scripts of
+the repository use the code as it is. After a change of the C++ code, run the install again.
+`FSDDP_PGO=off` in front of it skips the profile-guided build, which makes a build about a minute
+long instead of a few minutes.
 
 ## Layout
 
@@ -109,15 +121,21 @@ make test                    # the tests of the C++ core
    of the paper are made from.
 4. `benchmarks/reproduce/`: reruns every run behind the tables and figures, with the cases, seeds
    and settings of the paper, and compares the new runs with the stored ones. On the same kind of
-   machine fast_sddp's values repeat bit for bit from rerun to rerun and agree with the stored ones
-   up to the last bits. Times depend on the machine. All runs take three to four days on an M1.
+   machine fast_sddp's values repeat bit for bit from rerun to rerun. They agree with the stored
+   ones bit for bit on the small cases. On the Brazilian cases the bounds agree to a relative
+   2e-14 and the simulated policy values to about 1e-7, since later versions of the library round
+   some sums differently. Times depend on the machine. All runs take three to four days on an
+   M1.
 5. `benchmarks/tables/` and `benchmarks/figures/`: scripts that rebuild every table and figure of
    the paper from the result files. The tables and the figure of the bounds need no solver:
 
    ```bash
-   python3 -I benchmarks/tables/make_tables.py                            # writes benchmarks/tables/out/
-   python3 benchmarks/figures/make_bounds_figure.py                       # the figure of the bounds
-   PYTHONPATH=python python3 benchmarks/figures/make_quickstart_figure.py # the quick start
+   # the tables, written to benchmarks/tables/out/
+   python3 -I benchmarks/tables/make_tables.py
+   # the figure of the bounds
+   python3 benchmarks/figures/make_bounds_figure.py
+   # the figure of the quick start (needs fast_sddp installed)
+   python3 benchmarks/figures/make_quickstart_figure.py
    ```
 
 `benchmarks/README.md` describes how to rerun the experiments.

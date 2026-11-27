@@ -96,9 +96,12 @@ class Seasonal:
     stage, and stage 0 is in season 2:
 
     >>> from fast_sddp import ConstantDist, IndependentProcess, Seasonal
-    >>> seasons = Seasonal([ConstantDist(0.0), ConstantDist(1.0), ConstantDist(2.0)])
-    >>> p = IndependentProcess("x", distribution=seasons, initial_state=-1.0, initial_season=2)
-    >>> p.simulate(1, num_stages=6, seed=1).values[0, :, 0].tolist()   # seasons 2, 0, 1, 2, 0, 1
+    >>> seasons = Seasonal([ConstantDist(0.0), ConstantDist(1.0),
+    ...                     ConstantDist(2.0)])
+    >>> p = IndependentProcess("x", distribution=seasons, initial_state=-1.0,
+    ...                        initial_season=2)
+    >>> # seasons 2, 0, 1, 2, 0, 1
+    >>> p.simulate(1, num_stages=6, seed=1).values[0, :, 0].tolist()
     [-1.0, 0.0, 1.0, 2.0, 0.0, 1.0]
     >>> seasons.period
     3
@@ -292,10 +295,14 @@ class MarkovProcess:
 
     Examples
     --------
-    >>> from fast_sddp import AutoregressiveModel, IndependentProcess, MarkovProcess, NormalDist
-    >>> price = AutoregressiveModel("price", initial_state=30.0, lag_coefficients=0.8,
+    >>> from fast_sddp import (AutoregressiveModel, IndependentProcess,
+    ...                        MarkovProcess, NormalDist)
+    >>> price = AutoregressiveModel("price", initial_state=30.0,
+    ...                             lag_coefficients=0.8,
     ...                             error=NormalDist(mean=6.0, std=2.0))
-    >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0), initial_state=20.0)
+    >>> demand = IndependentProcess("demand",
+    ...                             distribution=NormalDist(mean=20.0, std=4.0),
+    ...                             initial_state=20.0)
     >>> both = MarkovProcess.combine(price, demand)
     >>> both.names, both.dim, both.num_stages
     (['price', 'demand'], 2, None)
@@ -472,9 +479,10 @@ class MarkovProcess:
         chain of one-step expectations misses after the first step:
 
         >>> from fast_sddp import AutoregressiveModel, NormalDist
-        >>> ar = AutoregressiveModel("P", initial_state=1.0, lag_coefficients=1.0, error=NormalDist(std=0.5),
-        ...                          kind="log")
-        >>> [round(float(v), 4) for v in ar.expected_path(num_stages=4)[:, 0]]   # exp(0.125 * s)
+        >>> ar = AutoregressiveModel("P", initial_state=1.0, lag_coefficients=1.0,
+        ...                          error=NormalDist(std=0.5), kind="log")
+        >>> # exp(0.125 * s)
+        >>> [round(float(v), 4) for v in ar.expected_path(num_stages=4)[:, 0]]
         [1.0, 1.1331, 1.284, 1.455]
         >>> ar.expected_path(num_stages=4, stage=1, state=[2.0])[:, 0].round(4).tolist()
         [2.0, 2.2663, 2.5681]
@@ -521,9 +529,12 @@ class MarkovProcess:
 
         Examples
         --------
-        >>> from fast_sddp import IndependentProcess, LognormalDist, MarkovProcess, NormalDist
-        >>> demand = IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0))
-        >>> price = IndependentProcess("price", distribution=LognormalDist(log_mean=3.0, log_std=0.1))
+        >>> from fast_sddp import (IndependentProcess, LognormalDist, MarkovProcess,
+        ...                        NormalDist)
+        >>> demand = IndependentProcess(
+        ...     "demand", distribution=NormalDist(mean=20.0, std=4.0))
+        >>> price = IndependentProcess(
+        ...     "price", distribution=LognormalDist(log_mean=3.0, log_std=0.1))
         >>> MarkovProcess.combine(demand, price).names
         ['demand', 'price']
         """
@@ -876,42 +887,48 @@ class AutoregressiveModel(MarkovProcess):
     An AR(1) model ``x_{t+1} = 4 + 0.9 x_t + e`` with ``e ~ N(0, 2^2)``, started at 40:
 
     >>> from fast_sddp import AutoregressiveModel, NormalDist, Seasonal
-    >>> ar = AutoregressiveModel("D", initial_state=40.0, lag_coefficients=0.9, intercept=4.0,
-    ...                          error=NormalDist(std=2.0))
+    >>> ar = AutoregressiveModel("D", initial_state=40.0, lag_coefficients=0.9,
+    ...                          intercept=4.0, error=NormalDist(std=2.0))
     >>> ar.expected_next(0, [40.0]).tolist()
     [40.0]
 
     A geometric random walk ``D_{t+1} = D_t exp(e)`` with ``e ~ N(-0.02, 0.2^2)``, a martingale:
 
     >>> walk = AutoregressiveModel("D", initial_state=20.0, lag_coefficients=1.0,
-    ...                            error=NormalDist(mean=-0.02, std=0.2), kind="log")
+    ...                            error=NormalDist(mean=-0.02, std=0.2),
+    ...                            kind="log")
     >>> walk.expected_path(num_stages=4)[:, 0].round(6).tolist()
     [20.0, 20.0, 20.0, 20.0]
 
     An AR(2) model; the state carries the previous value as ``"D:1"``:
 
-    >>> ar2 = AutoregressiveModel("D", initial_state=[40.0, 30.0], lag_coefficients={1: 0.5, 2: 0.3},
+    >>> ar2 = AutoregressiveModel("D", initial_state=[40.0, 30.0],
+    ...                           lag_coefficients={1: 0.5, 2: 0.3},
     ...                           intercept=4.0, error=NormalDist(std=2.0))
     >>> ar2.names
     ['D', 'D:1']
-    >>> ar2.expected_next(0, [40.0, 30.0]).tolist()         # [4 + 0.5*40 + 0.3*30, 40]
+    >>> # [4 + 0.5*40 + 0.3*30, 40]
+    >>> ar2.expected_next(0, [40.0, 30.0]).tolist()
     [33.0, 40.0]
 
     Two variables with a weight matrix and correlated errors (a VAR(1) model):
 
-    >>> both = AutoregressiveModel(["demand", "price"], initial_state=[100.0, 50.0],
-    ...                            lag_coefficients=[[0.8, 0.0], [0.1, 0.5]], intercept=[20.0, 25.0],
-    ...                            error=NormalDist(std=[5.0, 2.0], correlation=[[1.0, 0.3], [0.3, 1.0]]))
-    >>> both.expected_next(0, [100.0, 50.0]).tolist()        # [20 + 80, 25 + 10 + 25]
+    >>> both = AutoregressiveModel(
+    ...     ["demand", "price"], initial_state=[100.0, 50.0],
+    ...     lag_coefficients=[[0.8, 0.0], [0.1, 0.5]], intercept=[20.0, 25.0],
+    ...     error=NormalDist(std=[5.0, 2.0], correlation=[[1.0, 0.3], [0.3, 1.0]]))
+    >>> # [20 + 80, 25 + 10 + 25]
+    >>> both.expected_next(0, [100.0, 50.0]).tolist()
     [100.0, 60.0]
 
     Log inflows with two seasons; the intercept and the error change with the season, the weight
     does not:
 
-    >>> inflow = AutoregressiveModel("inflow", initial_state=100.0, lag_coefficients=0.7,
-    ...                              intercept=Seasonal([0.5, 2.0]),
-    ...                              error=Seasonal([NormalDist(std=0.1), NormalDist(std=0.2)]),
-    ...                              kind="log", num_stages=12)
+    >>> inflow = AutoregressiveModel(
+    ...     "inflow", initial_state=100.0, lag_coefficients=0.7,
+    ...     intercept=Seasonal([0.5, 2.0]),
+    ...     error=Seasonal([NormalDist(std=0.1), NormalDist(std=0.2)]),
+    ...     kind="log", num_stages=12)
     >>> inflow.period, inflow.simulate(10, seed=1).values.shape
     (2, (10, 12, 1))
     """
@@ -1071,14 +1088,17 @@ class AutoregressiveModel(MarkovProcess):
         Simulate a long path of a known two-season log model and estimate it again:
 
         >>> from fast_sddp import AutoregressiveModel, NormalDist, Seasonal
-        >>> true = AutoregressiveModel("q", initial_state=10.0, lag_coefficients=Seasonal([0.6, 0.8]),
-        ...                            intercept=Seasonal([1.0, 0.5]),
-        ...                            error=Seasonal([NormalDist(std=0.1), NormalDist(std=0.2)]), kind="log")
-        >>> path = true.simulate(1, num_stages=4000, seed=3).values[0]   # (4000, 1), stage 0 in season 0
+        >>> true = AutoregressiveModel(
+        ...     "q", initial_state=10.0, lag_coefficients=Seasonal([0.6, 0.8]),
+        ...     intercept=Seasonal([1.0, 0.5]),
+        ...     error=Seasonal([NormalDist(std=0.1), NormalDist(std=0.2)]), kind="log")
+        >>> # (4000, 1), stage 0 in season 0
+        >>> path = true.simulate(1, num_stages=4000, seed=3).values[0]
         >>> fit = AutoregressiveModel.fit_periodic(path, "q", period=2)
         >>> [round(float(w[0, 0]), 1) for w in fit.lag_coefficients[1].values]
         [0.6, 0.8]
-        >>> fit.fit_report.num_obs.tolist()       # the first observation has no predecessor
+        >>> # the first observation has no predecessor
+        >>> fit.fit_report.num_obs.tolist()
         [1999, 2000]
 
         Monthly data of several series, one row per year, with a full coefficient matrix. The
@@ -1088,10 +1108,14 @@ class AutoregressiveModel(MarkovProcess):
         left out::
 
             import pandas as pd
-            X = np.stack([pd.read_csv("hist_%d.csv" % k, sep=";", index_col="YEAR").to_numpy()
-                          for k in range(4)], axis=-1)      # (83, 12, 4), NaN in 1983 for S, NE, N
-            model = AutoregressiveModel.fit_periodic(X, ["SE", "S", "NE", "N"], cross_lags=True)
-            model.fit_report.num_obs.tolist()     # [80, 82, ..., 82]: 13 pairs touch the missing year
+            # (83, 12, 4), NaN in 1983 for S, NE, N
+            X = np.stack([pd.read_csv("hist_%d.csv" % k, sep=";",
+                                      index_col="YEAR").to_numpy()
+                          for k in range(4)], axis=-1)
+            model = AutoregressiveModel.fit_periodic(X, ["SE", "S", "NE", "N"],
+                                                     cross_lags=True)
+            # [80, 82, ..., 82]: 13 pairs touch the missing year
+            model.fit_report.num_obs.tolist()
             model.fit_report.summary()            # R2 per series
         """
         kind = check_choice(kind, "kind", ("log", "linear"))
@@ -1381,12 +1405,14 @@ class StateSpaceModel(MarkovProcess):
 
     >>> import math
     >>> import numpy as np
-    >>> from fast_sddp import AutoregressiveModel, NormalDist, Seasonal, StateSpaceModel
-    >>> factors = AutoregressiveModel(["s0", "s1"], initial_state=[0.0, 3.3],
-    ...                               lag_coefficients=np.diag([math.exp(-0.5), 1.0]),
-    ...                               error=NormalDist(std=[0.1, 0.02]))
-    >>> price = StateSpaceModel("price", hidden=factors, initial_output=27.0, output_matrix=[1.0, 1.0],
-    ...                         kind="geometric")
+    >>> from fast_sddp import (AutoregressiveModel, NormalDist, Seasonal,
+    ...                        StateSpaceModel)
+    >>> factors = AutoregressiveModel(
+    ...     ["s0", "s1"], initial_state=[0.0, 3.3],
+    ...     lag_coefficients=np.diag([math.exp(-0.5), 1.0]),
+    ...     error=NormalDist(std=[0.1, 0.02]))
+    >>> price = StateSpaceModel("price", hidden=factors, initial_output=27.0,
+    ...                         output_matrix=[1.0, 1.0], kind="geometric")
     >>> price.names
     ['price']
     >>> price.expose_hidden = True         # expose s0 and s1, e.g. for avg()
@@ -1395,9 +1421,12 @@ class StateSpaceModel(MarkovProcess):
 
     A price whose sensitivity to a hidden factor alternates between two seasons:
 
-    >>> factor = AutoregressiveModel("s", initial_state=0.0, lag_coefficients=0.9, error=NormalDist(std=0.1))
-    >>> seasonal = StateSpaceModel("price", hidden=factor, initial_output=30.0, intercept=30.0,
-    ...                            output_matrix=Seasonal([1.0, 2.0]), num_stages=12)
+    >>> factor = AutoregressiveModel("s", initial_state=0.0, lag_coefficients=0.9,
+    ...                              error=NormalDist(std=0.1))
+    >>> seasonal = StateSpaceModel("price", hidden=factor, initial_output=30.0,
+    ...                            intercept=30.0,
+    ...                            output_matrix=Seasonal([1.0, 2.0]),
+    ...                            num_stages=12)
     >>> seasonal.simulate(5, seed=1).values.shape
     (5, 12, 1)
     """
@@ -1502,10 +1531,15 @@ class CombinedProcess(MarkovProcess):
 
     Examples
     --------
-    >>> from fast_sddp import CombinedProcess, IndependentProcess, LognormalDist, NormalDist
+    >>> from fast_sddp import (CombinedProcess, IndependentProcess, LognormalDist,
+    ...                        NormalDist)
     >>> both = CombinedProcess([
-    ...     IndependentProcess("demand", distribution=NormalDist(mean=20.0, std=4.0), initial_state=20.0),
-    ...     IndependentProcess("price", distribution=LognormalDist(log_mean=3.0, log_std=0.1), initial_state=20.0)])
+    ...     IndependentProcess(
+    ...         "demand", distribution=NormalDist(mean=20.0, std=4.0),
+    ...         initial_state=20.0),
+    ...     IndependentProcess(
+    ...         "price", distribution=LognormalDist(log_mean=3.0, log_std=0.1),
+    ...         initial_state=20.0)])
     >>> both.names, both.simulate(10, num_stages=5, seed=1).values.shape
     (['demand', 'price'], (10, 5, 2))
     """
@@ -1597,7 +1631,9 @@ class IndependentProcess(MarkovProcess):
     Examples
     --------
     >>> from fast_sddp import IndependentProcess, LognormalDist
-    >>> demand = IndependentProcess("D", distribution=LognormalDist(log_mean=3.0, log_std=0.2), initial_state=20.0)
+    >>> demand = IndependentProcess(
+    ...     "D", distribution=LognormalDist(log_mean=3.0, log_std=0.2),
+    ...     initial_state=20.0)
     >>> paths = demand.simulate(100, num_stages=12, seed=1)
     >>> paths.values.shape, paths.values[:, 0, 0].tolist() == [20.0] * 100
     ((100, 12, 1), True)
@@ -1606,7 +1642,8 @@ class IndependentProcess(MarkovProcess):
     its distribution:
 
     >>> from fast_sddp import ConstantDist, Seasonal
-    >>> p = IndependentProcess("D", distribution=Seasonal([ConstantDist(1.0), ConstantDist(2.0)]))
+    >>> p = IndependentProcess(
+    ...     "D", distribution=Seasonal([ConstantDist(1.0), ConstantDist(2.0)]))
     >>> p.simulate(1, num_stages=4, seed=1).values[0, :, 0].tolist()
     [1.0, 2.0, 1.0, 2.0]
     """
@@ -1747,7 +1784,8 @@ class TimeSeriesSample(MarkovProcess):
         Examples
         --------
         >>> from fast_sddp import TimeSeriesSample
-        >>> s = TimeSeriesSample.from_2d_array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "x", num_stages=3)
+        >>> s = TimeSeriesSample.from_2d_array([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "x",
+        ...                                    num_stages=3)
         >>> s.sample_size, s.values[:, :, 0].tolist()
         (2, [[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
         """
@@ -1795,7 +1833,8 @@ class TimeSeriesSample(MarkovProcess):
         --------
         >>> import pandas as pd
         >>> from fast_sddp import TimeSeriesSample
-        >>> idx = pd.MultiIndex.from_product([[2023, 2024], [1, 2]], names=["year", "month"])
+        >>> idx = pd.MultiIndex.from_product([[2023, 2024], [1, 2]],
+        ...                                  names=["year", "month"])
         >>> df = pd.DataFrame({"inflow": [10.0, 12.0, 9.0, 14.0]}, index=idx)
         >>> s = TimeSeriesSample.from_df(df)
         >>> s.values[:, :, 0].tolist(), list(s.index)
@@ -1845,7 +1884,8 @@ class TimeSeriesSample(MarkovProcess):
         >>> with tempfile.TemporaryDirectory() as d:
         ...     path = os.path.join(d, "history.csv")
         ...     with open(path, "w") as f:
-        ...         for line in ("year,month,inflow", "2023,1,10", "2023,2,12", "2024,1,9", "2024,2,14"):
+        ...         for line in ("year,month,inflow", "2023,1,10", "2023,2,12",
+        ...                      "2024,1,9", "2024,2,14"):
         ...             print(line, file=f)
         ...     history = TimeSeriesSample.from_csv(path)
         >>> history.values[:, :, 0].tolist(), list(history.index)
