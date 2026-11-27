@@ -379,7 +379,7 @@ Wheels are built with [cibuildwheel](https://cibuildwheel.pypa.io) from the sett
 |----------|--------|--------|
 | Linux x86_64 | `ubuntu-latest`, manylinux_2_28 container | cp311–cp315 `manylinux_2_28_x86_64` |
 | Linux aarch64 | `ubuntu-24.04-arm`, manylinux_2_28 container | cp311–cp315 `manylinux_2_28_aarch64` |
-| macOS arm64 | `macos-14` | cp311–cp315 `macosx_11_0_arm64` |
+| macOS arm64 | `macos-15` | cp311–cp315 `macosx_11_0_arm64` |
 | macOS x86_64 | `macos-15-intel` | cp311–cp315 `macosx_11_0_x86_64` |
 | Windows x86_64 | `windows-latest` | cp311–cp315 `win_amd64` |
 

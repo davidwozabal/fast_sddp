@@ -80,7 +80,7 @@ before-all = "bash build/manylinux_clang.sh"
 environment = { FSDDP_NATIVE = "0", FSDDP_LTO = "1", FSDDP_MIMALLOC = "0", FSDDP_COMPILER = "clang", FSDDP_PGO = "on", LDFLAGS = "-fuse-ld=lld" }
 
 [tool.cibuildwheel.macos]
-# One architecture per runner: macos-14 builds the arm64 wheels, macos-15-intel the x86_64 ones.
+# One architecture per runner: macos-15 builds the arm64 wheels, macos-15-intel the x86_64 ones.
 archs = ["native"]
 environment = { MACOSX_DEPLOYMENT_TARGET = "11.0", FSDDP_NATIVE = "0", FSDDP_LTO = "1", FSDDP_MIMALLOC = "0", FSDDP_PGO = "on" }
 
