@@ -1,0 +1,151 @@
+{
+ "lib": "fast",
+ "case": "battery",
+ "variant": "neutral",
+ "threads": 4,
+ "seed": 4,
+ "time_limit": 28800.0,
+ "fast_opts": {
+  "window_size": 20
+ },
+ "options": {
+  "min_iterations": 5,
+  "max_iterations": 1000000000,
+  "log_interval": 10,
+  "bound_test": false,
+  "control_variate": true,
+  "bound_test_schedule": 50,
+  "seed": 4,
+  "window_size": 20
+ },
+ "version": "0.1.0",
+ "t_import": 0.038569125114008784,
+ "t_lattice": 0.0006727499421685934,
+ "t_build": 0.0005583330057561398,
+ "discount_factor": 1.0,
+ "provenance": {
+  "commit": "c2a01c30224137585c93d3cfd2c8b565a3694b2a",
+  "dirty": true,
+  "host": "MacBookPro",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "cpu": "Apple M1",
+  "cpus": 8,
+  "python": "3.11.17",
+  "date": "2026-11-16T18:38:08+0100",
+  "loadavg_start": [
+   3.0,
+   2.35,
+   2.21
+  ],
+  "loadavg_end": [
+   3.16,
+   2.4,
+   2.23
+  ]
+ },
+ "combined_run": true,
+ "tag": "b12_cv0_gap1_s4",
+ "status": "BOUNDS_CONVERGED",
+ "iterations": 50,
+ "bound": 539.0866976723124,
+ "t_solve": 1.2057204580000003,
+ "total_solves": 439650,
+ "memory_stop": false,
+ "gap_tolerance": 0.01,
+ "control_variate": false,
+ "check_seconds": 1.0549444570000002,
+ "check_solves": 384000,
+ "fresh_tests": [
+  {
+   "iteration": 50,
+   "trigger": "SCHEDULE",
+   "bound": 539.0866976723124,
+   "policy_value": 536.9104587867025,
+   "std_error": 0.8128392976454448,
+   "sample_size": 32000,
+   "status": "BOUNDS_CONVERGED",
+   "variance_ratio": null,
+   "std_dev": 145.40511394547195,
+   "half_width": 1.3370016668607967,
+   "band": 535.5734571198417,
+   "certified_gap": 0.006517023268502687,
+   "passed": true,
+   "number": 1,
+   "level": 0.95,
+   "solves": 384000,
+   "seconds": 1.054943208,
+   "change": {
+    "n": 32000,
+    "simulated_again": 20000,
+    "seconds": 0.6590882919263095
+   }
+  }
+ ],
+ "t_training": 0.15077600100000005,
+ "test_change_seconds": 0.6590882919263095,
+ "stop_sample_size": 32000,
+ "stop_variance_ratio": null,
+ "first_stage": {
+  "storage": 25.0,
+  "charge": 0.0,
+  "release": 0.0
+ },
+ "t_sim": 0.05478358292020857,
+ "sim_mean": 539.5151549836883,
+ "sim_se": 3.145960829911253,
+ "sim_n": 2000,
+ "sim_mean_undiscounted": 539.5151549836883,
+ "sim_se_undiscounted": 3.145960829911253,
+ "independent_eval": {
+  "iteration": 50,
+  "bound": 539.0866976723124,
+  "n": 2000,
+  "seeds": [
+   9001
+  ],
+  "batch": 2000,
+  "stream": "evaluate_control_variate",
+  "adjusted_mean": 537.5258746243934,
+  "adjusted_se": 0.15097977619516229,
+  "plain_mean": 540.6610508206275,
+  "plain_se": 3.132115979369116,
+  "gap": 0.002895309891077644,
+  "gap_se": 0.0002800658536874831,
+  "plain_gap": -0.0029204080811357875,
+  "plain_gap_se": 0.0058100413029909224,
+  "variance_ratio": 0.002323602762347303,
+  "seconds": 0.07558920816518366
+ },
+ "sim_gap": -0.0007947836836372426,
+ "t_total": 2.2909741660114378,
+ "maxrss_mb": 43.34375,
+ "footprint_mb": 32.781776428222656,
+ "driver": {
+  "step": "small",
+  "label": "battery_neutral_rules_b12_s4",
+  "start": "2026-11-16T18:38:08+0100",
+  "end": "2026-11-16T18:38:11+0100",
+  "result": "battery/neutral/fast_t4_b12_rules_s4.json",
+  "exit": 0,
+  "commit": "c2a01c30224137585c93d3cfd2c8b565a3694b2a",
+  "dirty": true,
+  "load_start": [
+   3.0,
+   2.35,
+   2.21
+  ],
+  "swap_start_mb": 5005.81,
+  "swap_end_mb": 5005.81,
+  "swapouts_mb": 0.0,
+  "swapped": false,
+  "peak_rss_mb": 43.40625,
+  "peak_footprint_mb": 32.797401428222656,
+  "sampled": false,
+  "sleeps": [],
+  "slept": false,
+  "guard": null,
+  "guard_ended": false,
+  "status": "ALL_RULES_STOPPED",
+  "memory_stop": false
+ }
+}

@@ -1,0 +1,15 @@
+# Files of the source distribution beyond the Python package and the extension's sources (which
+# setuptools adds itself): the Coin-OR pin and build scripts, from which setup.py builds Coin-OR
+# when no COIN_PREFIX is given, and the mimalloc sources and scripts of the Windows build.
+include build/coin_versions.txt
+include build/build_coin_unix.sh build/build_coin_windows.ps1 build/windows_toolset.ps1
+recursive-include build/cmake_overlays *.cmake
+include build/build_mimalloc_unix.sh build/build_mimalloc_windows.ps1 build/manylinux_prereqs.sh
+include src/mimalloc_override.cpp
+# The workload of the profile-guided build and the case it runs.
+include build/pgo_workload.py build/manylinux_clang.sh
+include cases/brazil/case.py
+# The case's data (MSPPy's example data) with their licence, which has to stay with the files.
+include cases/brazil/data/*.csv cases/brazil/data/LICENSE-MSPPy cases/brazil/data/README.md
+include LICENSE THIRD_PARTY_NOTICES.md
+include licenses/*.txt

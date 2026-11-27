@@ -1,0 +1,68 @@
+2026-11-05T22:00:38+0100 1793912438 driver starts: 2026-11-05T22:00:38+0100 commit 359f0923937f47d1cd83597363f2504cf035f338+dirty load 10.18 7.76 6.44 host 105-150 cpu Apple M1
+2026-11-05T22:00:38+0100 1793912438 waiting for the idle check, latest start 2026-11-06T07:00
+2026-11-06T02:40:49+0100 1793929249 idle check passed after 277 failed checks
+2026-11-06T02:40:49+0100 1793929249 swap at the start: swap_total=3072.00M swap_used=2074.69M swap_free=997.31M
+2026-11-06T02:40:49+0100 1793929249 run starts: 2026-11-06T02:40:49+0100 commit 359f0923937f47d1cd83597363f2504cf035f338+dirty load 0.97 1.28 1.69 host 105-150 cpu Apple M1
+2026-11-06T02:40:49+0100 1793929249 sample rss_mb=na top_mem=na swap_total=3072.00M swap_used=2074.69M swap_free=997.31M load=0.97,1.28,1.69
+2026-11-06T02:40:50+0100 1793929250 process starts pid=16613 (peak RSS 233 MB)
+2026-11-06T02:40:58+0100 1793929258 build starts (peak RSS 2121 MB)
+2026-11-06T02:41:50+0100 1793929310 sample rss_mb=3130 top_mem=27G swap_total=7168.00M swap_used=5931.81M swap_free=1236.19M load=1.77,1.46,1.73
+2026-11-06T02:42:51+0100 1793929371 sample rss_mb=3630 top_mem=35G swap_total=10240.00M swap_used=7523.25M swap_free=2716.75M load=2.71,1.77,1.83
+2026-11-06T02:43:51+0100 1793929431 sample rss_mb=3124 top_mem=44G swap_total=10240.00M swap_used=9758.81M swap_free=481.19M load=2.98,2.04,1.92
+2026-11-06T02:44:41+0100 1793929481 training starts t_build=223.04 (peak RSS 4512 MB)
+2026-11-06T02:44:52+0100 1793929492 sample rss_mb=3892 top_mem=48G swap_total=12288.00M swap_used=11023.25M swap_free=1264.75M load=3.01,2.19,1.98
+2026-11-06T02:45:53+0100 1793929553 sample rss_mb=3555 top_mem=50G swap_total=12288.00M swap_used=11953.81M swap_free=334.19M load=3.31,2.42,2.08
+2026-11-06T02:46:53+0100 1793929613 sample rss_mb=3627 top_mem=50G swap_total=13312.00M swap_used=11771.19M swap_free=1540.81M load=3.11,2.55,2.15
+2026-11-06T02:47:54+0100 1793929674 sample rss_mb=3528 top_mem=58G swap_total=14336.00M swap_used=13880.62M swap_free=455.38M load=3.73,2.83,2.29
+2026-11-06T02:48:49+0100 1793929729 sample rss_mb=3255 top_mem=58G swap_total=14336.00M swap_used=13940.44M swap_free=395.56M load=3.76,2.97,2.37
+2026-11-06T02:49:50+0100 1793929790 sample rss_mb=3247 top_mem=61G swap_total=15360.00M swap_used=14871.69M swap_free=488.31M load=3.59,3.11,2.47
+2026-11-06T02:50:06+0100 1793929806 forward pass ends (peak RSS 5069 MB)
+2026-11-06T02:50:06+0100 1793929806 forward pass ends (peak RSS 5069 MB)
+2026-11-06T02:50:06+0100 1793929806 forward pass ends (peak RSS 5069 MB)
+2026-11-06T02:50:06+0100 1793929806 forward pass ends (peak RSS 5069 MB)
+2026-11-06T02:50:51+0100 1793929851 sample rss_mb=3294 top_mem=57G swap_total=15360.00M swap_used=14324.56M swap_free=1035.44M load=3.90,3.32,2.59
+2026-11-06T02:51:51+0100 1793929911 sample rss_mb=3220 top_mem=57G swap_total=15360.00M swap_used=14775.62M swap_free=584.38M load=3.68,3.38,2.66
+2026-11-06T02:52:52+0100 1793929972 sample rss_mb=3192 top_mem=58G swap_total=15360.00M swap_used=14196.81M swap_free=1163.19M load=3.73,3.47,2.74
+2026-11-06T02:53:53+0100 1793930033 sample rss_mb=3153 top_mem=58G swap_total=15360.00M swap_used=14310.56M swap_free=1049.44M load=3.81,3.52,2.81
+2026-11-06T02:54:53+0100 1793930093 sample rss_mb=3348 top_mem=58G swap_total=15360.00M swap_used=14062.44M swap_free=1297.56M load=3.68,3.52,2.85
+2026-11-06T02:55:54+0100 1793930154 sample rss_mb=3198 top_mem=58G swap_total=15360.00M swap_used=14474.88M swap_free=885.12M load=3.40,3.46,2.87
+2026-11-06T02:56:49+0100 1793930209 sample rss_mb=3233 top_mem=59G swap_total=15360.00M swap_used=14506.00M swap_free=854.00M load=3.95,3.62,2.97
+2026-11-06T02:57:50+0100 1793930270 sample rss_mb=3287 top_mem=59G swap_total=15360.00M swap_used=14669.56M swap_free=690.44M load=2.68,3.32,2.90
+2026-11-06T02:58:51+0100 1793930331 sample rss_mb=3187 top_mem=59G swap_total=15360.00M swap_used=14710.19M swap_free=649.81M load=2.94,3.26,2.91
+2026-11-06T02:59:51+0100 1793930391 sample rss_mb=3028 top_mem=59G swap_total=15360.00M swap_used=14741.12M swap_free=618.88M load=2.54,3.08,2.86
+2026-11-06T03:00:52+0100 1793930452 sample rss_mb=3143 top_mem=59G swap_total=15360.00M swap_used=14760.88M swap_free=599.12M load=2.89,3.03,2.85
+2026-11-06T03:01:52+0100 1793930512 sample rss_mb=3286 top_mem=59G swap_total=15360.00M swap_used=14937.56M swap_free=422.44M load=2.92,3.02,2.86
+2026-11-06T03:02:53+0100 1793930573 sample rss_mb=3289 top_mem=60G swap_total=15360.00M swap_used=14947.56M swap_free=412.44M load=3.60,3.20,2.93
+2026-11-06T03:03:54+0100 1793930634 sample rss_mb=3183 top_mem=60G swap_total=15360.00M swap_used=14997.38M swap_free=362.62M load=3.06,3.09,2.91
+2026-11-06T03:04:49+0100 1793930689 sample rss_mb=3278 top_mem=60G swap_total=16384.00M swap_used=15074.62M swap_free=1309.38M load=4.67,3.42,3.03
+2026-11-06T03:05:50+0100 1793930750 sample rss_mb=3192 top_mem=60G swap_total=16384.00M swap_used=15116.38M swap_free=1267.62M load=3.67,3.38,3.04
+2026-11-06T03:06:50+0100 1793930810 sample rss_mb=3273 top_mem=60G swap_total=16384.00M swap_used=15112.62M swap_free=1271.38M load=4.17,3.56,3.14
+2026-11-06T03:07:51+0100 1793930871 sample rss_mb=3303 top_mem=60G swap_total=16384.00M swap_used=14897.12M swap_free=1486.88M load=2.82,3.30,3.07
+2026-11-06T03:08:52+0100 1793930932 sample rss_mb=3163 top_mem=61G swap_total=16384.00M swap_used=15027.38M swap_free=1356.62M load=2.72,3.21,3.05
+2026-11-06T03:09:52+0100 1793930992 sample rss_mb=3218 top_mem=61G swap_total=16384.00M swap_used=15226.25M swap_free=1157.75M load=2.62,3.10,3.02
+2026-11-06T03:10:53+0100 1793931053 sample rss_mb=3285 top_mem=61G swap_total=16384.00M swap_used=15273.06M swap_free=1110.94M load=3.40,3.20,3.06
+2026-11-06T03:11:53+0100 1793931113 sample rss_mb=3160 top_mem=61G swap_total=16384.00M swap_used=15307.00M swap_free=1077.00M load=3.40,3.22,3.07
+2026-11-06T03:12:54+0100 1793931174 sample rss_mb=3270 top_mem=61G swap_total=16384.00M swap_used=15442.62M swap_free=941.38M load=3.40,3.24,3.09
+2026-11-06T03:13:49+0100 1793931229 sample rss_mb=3111 top_mem=61G swap_total=16384.00M swap_used=15270.81M swap_free=1113.19M load=3.99,3.38,3.14
+2026-11-06T03:14:50+0100 1793931290 sample rss_mb=2918 top_mem=61G swap_total=16384.00M swap_used=15698.94M swap_free=685.06M load=8.66,4.46,3.54
+2026-11-06T03:15:50+0100 1793931350 sample rss_mb=2823 top_mem=62G swap_total=16384.00M swap_used=15754.25M swap_free=629.75M load=4.75,4.11,3.47
+2026-11-06T03:16:51+0100 1793931411 sample rss_mb=3201 top_mem=62G swap_total=16384.00M swap_used=15716.75M swap_free=667.25M load=4.68,4.18,3.54
+2026-11-06T03:17:52+0100 1793931472 sample rss_mb=3212 top_mem=62G swap_total=16384.00M swap_used=15775.19M swap_free=608.81M load=4.53,4.22,3.60
+2026-11-06T03:18:52+0100 1793931532 sample rss_mb=3205 top_mem=62G swap_total=16384.00M swap_used=15829.88M swap_free=554.12M load=3.66,4.06,3.58
+2026-11-06T03:19:53+0100 1793931593 sample rss_mb=3138 top_mem=62G swap_total=16384.00M swap_used=15877.56M swap_free=506.44M load=5.58,4.46,3.76
+2026-11-06T03:20:53+0100 1793931653 sample rss_mb=3031 top_mem=62G swap_total=16384.00M swap_used=15669.25M swap_free=714.75M load=4.56,4.40,3.78
+2026-11-06T03:21:54+0100 1793931714 sample rss_mb=2965 top_mem=62G swap_total=16384.00M swap_used=15405.50M swap_free=978.50M load=3.72,4.16,3.73
+2026-11-06T03:22:49+0100 1793931769 sample rss_mb=2877 top_mem=62G swap_total=16384.00M swap_used=15890.31M swap_free=493.69M load=3.53,4.04,3.71
+2026-11-06T03:23:50+0100 1793931830 sample rss_mb=3001 top_mem=63G swap_total=16384.00M swap_used=16010.56M swap_free=373.44M load=2.91,3.76,3.63
+2026-11-06T03:24:50+0100 1793931890 sample rss_mb=2873 top_mem=63G swap_total=16384.00M swap_used=15993.94M swap_free=390.06M load=3.66,3.81,3.66
+2026-11-06T03:25:51+0100 1793931951 sample rss_mb=3124 top_mem=63G swap_total=16384.00M swap_used=15933.56M swap_free=450.44M load=4.45,4.07,3.77
+2026-11-06T03:26:52+0100 1793932012 sample rss_mb=2646 top_mem=63G swap_total=16384.00M swap_used=15864.69M swap_free=519.31M load=5.28,4.23,3.83
+2026-11-06T03:27:52+0100 1793932072 sample rss_mb=3114 top_mem=63G swap_total=16384.00M swap_used=16023.44M swap_free=360.56M load=4.74,4.24,3.86
+2026-11-06T03:28:53+0100 1793932133 sample rss_mb=3058 top_mem=63G swap_total=16384.00M swap_used=15969.94M swap_free=414.06M load=3.08,3.88,3.75
+2026-11-06T03:29:53+0100 1793932193 sample rss_mb=3160 top_mem=63G swap_total=16384.00M swap_used=15735.94M swap_free=648.06M load=3.11,3.76,3.72
+2026-11-06T03:30:54+0100 1793932254 sample rss_mb=3037 top_mem=63G swap_total=16384.00M swap_used=15535.06M swap_free=848.94M load=4.95,4.15,3.86
+2026-11-06T03:31:44+0100 1793932304 sample rss_mb=3164 top_mem=64G swap_total=17408.00M swap_used=16242.75M swap_free=1165.25M load=3.93,3.99,3.82
+2026-11-06T03:31:44+0100 1793932304 stopping the run: 2820 s after the start of the training
+2026-11-06T03:31:48+0100 1793932308 run ends: exit=130 stopped by this script, stopped=1
+2026-11-06T03:31:48+0100 1793932308 swap at the end: swap_total=17408.00M swap_used=15189.81M swap_free=2218.19M
+2026-11-06T03:31:48+0100 1793932308 peak of the RSS samples: 3892 MB

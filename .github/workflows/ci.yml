@@ -1,0 +1,91 @@
+# Linux build and tests: the C++ tests through the Makefile and the Python tests against an
+# in-place build of the extension.
+#
+# Coin-OR is built by the same entry points as everywhere else: the Makefile and setup.py build
+# the version pinned in build/coin_versions.txt with build/build_coin_unix.sh into
+# .coin/<variant>-portable-<key> on first use (the key is a hash of versions, compiler, flags and
+# the script, so both share one build and a restored cache is used only if it matches). The cache
+# key is that prefix name, so a new runner compiler gets a new cache entry instead of a rebuild
+# in every run.
+#
+# Triggers: every push to main, pull requests and manually (Actions tab -> ci -> Run workflow).
+name: ci
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Coin-OR prefix name (versions, compiler, flags, build script)
+        id: coin
+        run: echo "name=$(NATIVE=0 COIN_LTO=1 bash build/build_coin_unix.sh --print-name)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Coin-OR
+        uses: actions/cache@v6
+        with:
+          path: .coin
+          key: coin-ci-${{ runner.os }}-${{ runner.arch }}-${{ steps.coin.outputs.name }}
+
+      - name: C++ tests (builds the pinned Coin-OR on first use)
+        run: make -j"$(nproc)" test NATIVE=0
+
+      - name: Coin-OR build used
+        run: make coin-info NATIVE=0
+
+      # src/common/random.cpp switches fused multiply-add contraction off (see the head of
+      # include/fsddp/random.hpp); GCC contracts by default in C++. Compiled with the runner's GCC
+      # for x86-64-v3 (FMA): the reference a * b + c must give a fused instruction (the check can
+      # see one), random.cpp none. The count without the optimize pragma is printed for comparison.
+      - name: No fused multiply-add in random.cpp (GCC, x86-64-v3)
+        run: |
+          fma='[[:space:]]vfn?m(add|sub)'
+          flags="-std=c++17 -O3 -march=x86-64-v3 -Iinclude -Isrc/common -S"
+          tmp=$RUNNER_TEMP
+          echo 'double f(double a, double b, double c) { return a * b + c; }' > "$tmp/probe.cpp"
+          g++ $flags "$tmp/probe.cpp" -o "$tmp/probe.s"
+          grep -Eq "$fma" "$tmp/probe.s"
+          sed '/#pragma GCC optimize/d' src/common/random.cpp > "$tmp/contracted.cpp"
+          g++ $flags "$tmp/contracted.cpp" -o "$tmp/contracted.s"
+          echo "fused instructions without the pragma: $(grep -Ec "$fma" "$tmp/contracted.s" || true)"
+          g++ $flags src/common/random.cpp -o "$tmp/random.s"
+          n=$(grep -Ec "$fma" "$tmp/random.s" || true)
+          echo "fused instructions in random.cpp: $n"
+          test "$n" = 0
+
+      - name: Python dependencies
+        run: python -m pip install numpy pandas matplotlib scipy polars "pybind11>=2.12" setuptools
+
+      # The configuration of the Linux wheels: LTO, system allocator (no mimalloc, see
+      # docs/dev/BUILDING.md section 5), only PyInit__fast_sddp exported.
+      - name: Build the extension
+        run: python setup.py build_ext --inplace
+        env:
+          FSDDP_LTO: "1"
+          FSDDP_MIMALLOC: "0"
+          # The default build with clang and Coin-OR as ThinLTO bitcode, without the profile cycle
+          # (a few minutes of workload per run; the wheels build with it).
+          FSDDP_PGO: "off"
+
+      - name: Check the exported symbols
+        run: |
+          nm -D --defined-only python/fast_sddp/_fast_sddp*.so | tee exported.txt
+          test "$(grep -c ' T ' exported.txt)" = 1 && grep -q ' T PyInit__fast_sddp' exported.txt
+
+      - name: Python tests
+        run: PYTHONPATH=python python -m unittest discover -s tests/python
+
+      - name: Smoke test (matplotlib imported first)
+        run: PYTHONPATH=python python build/wheel_smoke_test.py

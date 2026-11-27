@@ -1,0 +1,149 @@
+# Builds the binary wheels (CPython 3.11-3.15) for Linux x86_64/aarch64 (manylinux_2_28),
+# macOS arm64/x86_64 (11.0+) and Windows x86_64, plus the source distribution, and uploads them as
+# workflow artifacts. Configuration of the wheel builds: [tool.cibuildwheel] in pyproject.toml.
+#
+# Coin-OR: setup.py builds the version pinned in build/coin_versions.txt (portable flags, through
+# build/build_coin_unix.sh or build/build_coin_windows.ps1) into .coin/<variant>-portable-<key>
+# of the workspace when it builds the first wheel; the other Python versions reuse it. The Linux
+# builds run in a manylinux container that sees the runner's file system under /host, so
+# COIN_ROOT points them at the workspace's .coin (passed into the container by
+# environment-pass), where the cache step finds it.
+#
+# Triggers: manually (Actions tab -> wheels -> Run workflow) and on pushed tags v* (releases).
+# Not on every push: the 25 wheels (5 platforms, 5 Python versions) are needed for a release only,
+# every push runs the tests of ci.yml instead (and runner minutes of private repositories are
+# expensive, macOS ten times the Linux rate, Windows twice). A manual run can
+# build a subset of the platforms (input "platforms"), e.g. from the command line:
+#   gh workflow run wheels.yml --ref <branch> -f platforms=windows
+name: wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      platforms:
+        description: >-
+          Platforms to build: "all", or a comma- or space-separated list of names or prefixes of
+          linux-x86_64, linux-aarch64, macos-arm64, macos-x86_64, windows-amd64 and sdist (for
+          example "windows", "linux, sdist", "macos-arm64").
+        type: string
+        default: all
+  push:
+    tags: ["v*"]
+
+jobs:
+  # The build matrix: every platform, or those selected by the input "platforms" (a tag push
+  # builds everything). An unknown name fails the run instead of building nothing.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      wheels: ${{ steps.plan.outputs.wheels }}
+      sdist: ${{ steps.plan.outputs.sdist }}
+    steps:
+      - id: plan
+        shell: python
+        env:
+          PLATFORMS: ${{ inputs.platforms || 'all' }}
+        run: |
+          import json, os, re, sys
+          # mimalloc (Windows wheels only, module-local; docs/dev/BUILDING.md section 5) is built
+          # by before-all into its default prefix C:\coin\mimalloc and cached with Coin-OR.
+          platforms = [
+              {"name": "linux-x86_64", "os": "ubuntu-latest", "cache_paths": ".coin"},
+              {"name": "linux-aarch64", "os": "ubuntu-24.04-arm", "cache_paths": ".coin"},
+              {"name": "macos-arm64", "os": "macos-14", "cache_paths": ".coin"},
+              {"name": "macos-x86_64", "os": "macos-15-intel", "cache_paths": ".coin"},
+              {"name": "windows-amd64", "os": "windows-latest", "cache_paths": ".coin\nC:\\coin\\mimalloc"},
+          ]
+          names = [p["name"] for p in platforms] + ["sdist"]
+          words = [w for w in re.split(r"[\s,]+", os.environ["PLATFORMS"].strip().lower()) if w]
+          if not words or "all" in words:
+              chosen = set(names)
+          else:
+              chosen = set()
+              for w in words:
+                  hit = [n for n in names if n.startswith(w)]
+                  if not hit:
+                      sys.exit(f"unknown platform {w!r}; known: all, {', '.join(names)}")
+                  chosen.update(hit)
+          include = [p for p in platforms if p["name"] in chosen]
+          print("building:", ", ".join(n for n in names if n in chosen))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write("matrix=" + json.dumps({"include": include}) + "\n")
+              fh.write("wheels=" + ("true" if include else "false") + "\n")
+              fh.write("sdist=" + ("true" if "sdist" in chosen else "false") + "\n")
+
+  wheels:
+    name: wheels ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.wheels == 'true'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install cibuildwheel
+        # 4.2 and newer build CPython 3.15 by default (4.3.1: the final 3.15.0).
+        run: python -m pip install "cibuildwheel>=4.3,<5"
+
+      # The cache key names the compiler that builds Coin-OR, so that a runner or image update
+      # gets a new cache entry (an exact key hit is never saved again, so a key without the
+      # compiler would keep a stale .coin and rebuild Coin-OR in every run). macOS and Windows:
+      # the name of the prefix the host builds (a hash of versions, compiler, flags and build
+      # recipe). Linux: the cibuildwheel version, which pins the manylinux image and with it the
+      # compiler of the container. Inside .coin the prefix name is that hash, so a stale prefix is
+      # never used. The profile-guided builds add prefixes named after their profile (instrumented
+      # and optimized), which a new profile replaces.
+      - name: Coin-OR cache key
+        id: coin
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   key="cibuildwheel-$(python -m pip show cibuildwheel | sed -n 's/^Version: //p')" ;;
+            macOS)   key=$(NATIVE=0 COIN_LTO=1 bash build/build_coin_unix.sh --print-name) ;;
+            Windows) key=$(COIN_LTO=1 powershell -NoProfile -ExecutionPolicy Bypass -File build/build_coin_windows.ps1 -Toolset ClangCL -PrintPrefix | tr -d '\r' | tail -n 1)
+                     key=${key##*\\} ;;
+          esac
+          [ -n "$key" ] || { echo "no Coin-OR cache key" >&2; exit 1; }
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Coin-OR and mimalloc
+        uses: actions/cache@v6
+        with:
+          path: ${{ matrix.cache_paths }}
+          key: coin-${{ matrix.name }}-${{ steps.coin.outputs.key }}-${{ hashFiles('build/coin_versions.txt', 'build/build_coin_unix.sh', 'build/build_coin_windows.ps1', 'build/windows_toolset.ps1', 'build/cmake_overlays/*', 'build/build_mimalloc_windows.ps1') }}
+
+      - name: Build wheels
+        run: python -m cibuildwheel --output-dir wheelhouse
+        env:
+          COIN_ROOT: ${{ runner.os == 'Linux' && format('/host{0}/.coin', github.workspace) || '' }}
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+
+  sdist:
+    name: sdist
+    needs: plan
+    if: needs.plan.outputs.sdist == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build sdist
+        run: |
+          python -m pip install build
+          python -m build --sdist --outdir dist
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sdist
+          path: dist/*.tar.gz

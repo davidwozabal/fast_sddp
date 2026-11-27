@@ -1,0 +1,124 @@
+{
+ "bound": 2.463107590556792,
+ "case": "gas",
+ "config": {
+  "cut_archive_buffer": 4096,
+  "interval": 1,
+  "lpcache": true,
+  "memo": true,
+  "nsim_per_iteration": 1600,
+  "risk": "expectation",
+  "seed": 12345,
+  "stop": {
+   "rel": 0.0001,
+   "target": 2.462911151924814
+  },
+  "time_cap": 63.0
+ },
+ "cpu_solve": 48.950931,
+ "cut_archive_mb": 4.947059631347656,
+ "first_stage": {
+  "inject": 0.3,
+  "storage": 0.297,
+  "withdraw": 0.0
+ },
+ "iterations": 9,
+ "iterations_requested": 100000,
+ "lib": "stopt",
+ "lp_failures_sim": 0,
+ "lp_failures_train": 0,
+ "lp_fresh_retries": 5699,
+ "lp_scaled_only_optimal": 5699,
+ "lp_solves": 2060278,
+ "maxrss_mb": 159.125,
+ "provenance": {
+  "commit": "9f93824401a763d33ed6c7456dcafd9cf2f29dcf",
+  "cpus": 8,
+  "dirty": false,
+  "host": "MacBookPro",
+  "loadavg_end": [
+   4.76,
+   3.8,
+   3.52
+  ],
+  "loadavg_start": [
+   4.78,
+   3.76,
+   3.5
+  ]
+ },
+ "sim_mean": 2.463346203751891,
+ "sim_mean_stopt_forward": 2.4633462037518585,
+ "sim_n": 2000,
+ "sim_se": 0.03246208172489961,
+ "solver": "clp",
+ "status": "target_reached",
+ "stopped_at_target": true,
+ "summary": {
+  "bound": [
+   4.978249217410765,
+   3.368158663948643,
+   2.5852446071058672,
+   2.4782513104682877,
+   2.467502693660885,
+   2.4645209251553943,
+   2.4635253796385577,
+   2.463243842695695,
+   2.463107590556792
+  ],
+  "cuts": [
+   1002,
+   4106,
+   10414,
+   16671,
+   23729,
+   31345,
+   39045,
+   46428,
+   54035
+  ],
+  "iteration": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "seconds": [
+   0.14940241700969636,
+   0.3928103749640286,
+   1.7966753749642521,
+   2.956064417026937,
+   4.690412791911513,
+   6.736264749895781,
+   8.852888708934188,
+   10.96402516681701,
+   13.248852791963145
+  ],
+  "solves": [
+   22330,
+   59051,
+   330516,
+   528015,
+   809430,
+   1125874,
+   1436495,
+   1728223,
+   2034278
+  ]
+ },
+ "t_build": 0.007410457823425531,
+ "t_import": 0.021562374895438552,
+ "t_sim": 0.2531839171424508,
+ "t_solve": 13.248895041877404,
+ "t_total": 13.531073208898306,
+ "tag": "time1_nsim1600",
+ "threads": 4,
+ "time_capped": false,
+ "variant": "neutral",
+ "version": "StOpt git a9c58ff0"
+}

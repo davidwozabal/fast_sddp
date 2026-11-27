@@ -1,0 +1,42 @@
+# build artefacts (build/ also holds the tracked build scripts and the Coin-OR pin)
+/build/*
+!/build/coin_versions.txt
+!/build/build_coin_unix.sh
+!/build/build_coin_windows.ps1
+!/build/build_mimalloc_unix.sh
+!/build/build_pgo.sh
+!/build/pgo_workload.py
+!/build/manylinux_clang.sh
+!/build/build_mimalloc_windows.ps1
+!/build/windows_toolset.ps1
+!/build/manylinux_prereqs.sh
+!/build/wheel_smoke_test.py
+!/build/cmake_overlays/
+/build-*/
+wheelhouse/
+dist/
+*.egg-info/
+*.o
+*.so
+*.dylib
+*.pyd
+__pycache__/
+.pytest_cache/
+tests/cpp/bin/
+# case outputs
+cases/brazil/out/*
+!cases/brazil/out/gpar_params.npz
+!cases/brazil/out/cpp_report.md
+*.mps
+*.lp
+# editors / OS
+.DS_Store
+.vscode/
+.idea/
+# repository-local Coin-OR builds and downloaded sources (make, setup.py, CMake)
+/.coin/
+
+# Sphinx output and autosummary pages
+/docs/_build/
+/docs/source/generated/
+/.venv-docs/

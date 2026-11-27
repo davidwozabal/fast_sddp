@@ -1,0 +1,16 @@
+# The Coin-OR sources of fast-sddp: the one place that pins CoinUtils and Clp for every build route
+# (Makefile, setup.py, CMakeLists.txt and the CI and wheel workflows, all of which build through
+# build/build_coin_unix.sh or build/build_coin_windows.ps1). docs/dev/BUILDING.md, section 1.
+#
+# Lines "<variant> <CoinUtils ref> <Clp ref>". A ref is a tag of the github.com/coin-or
+# repositories (releases/X.Y.Z) or a full 40-character commit hash. The line "default <variant>"
+# names the variant that is built unless COIN_VARIANT selects another one.
+#
+#   release  the latest releases of the stable branches, CoinUtils 2.11 and Clp 1.17
+#   master   the master branches of 2026-02 (Clp 1.18 development line, 577 commits after the
+#            branch point of stable/1.17, among them dual simplex fixes not in 1.17)
+
+default  release
+
+release  releases/2.11.13                          releases/1.17.11
+master   13b2520de1de03f7c3db196d6bcf55b9c0205b06  d5cb0dd3584130e9c2b1debf0a69409d35a208ec

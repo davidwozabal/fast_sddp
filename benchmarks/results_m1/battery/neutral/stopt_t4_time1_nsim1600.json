@@ -1,0 +1,114 @@
+{
+ "bound": 537.8653679456115,
+ "case": "battery",
+ "config": {
+  "cut_archive_buffer": 4096,
+  "interval": 1,
+  "lpcache": true,
+  "memo": true,
+  "nsim_per_iteration": 1600,
+  "risk": "expectation",
+  "seed": 12345,
+  "stop": {
+   "rel": 0.0001,
+   "target": 537.8183616429465
+  },
+  "time_cap": 30.0
+ },
+ "cpu_solve": 10.779107,
+ "cut_archive_mb": 1.9209671020507813,
+ "first_stage": {
+  "charge": 0.0,
+  "release": 0.0,
+  "storage": 25.0
+ },
+ "iterations": 7,
+ "iterations_requested": 100000,
+ "lib": "stopt",
+ "lp_failures_sim": 0,
+ "lp_failures_train": 0,
+ "lp_fresh_retries": 1559,
+ "lp_scaled_only_optimal": 1559,
+ "lp_solves": 540555,
+ "maxrss_mb": 113.03125,
+ "provenance": {
+  "commit": "9f93824401a763d33ed6c7456dcafd9cf2f29dcf",
+  "cpus": 8,
+  "dirty": false,
+  "host": "MacBookPro",
+  "loadavg_end": [
+   4.73,
+   4.34,
+   3.84
+  ],
+  "loadavg_start": [
+   4.8,
+   4.34,
+   3.84
+  ]
+ },
+ "sim_mean": 539.4567229092338,
+ "sim_mean_stopt_forward": 539.4567229092336,
+ "sim_n": 2000,
+ "sim_se": 3.0549385169328573,
+ "solver": "clp",
+ "status": "target_reached",
+ "stopped_at_target": true,
+ "summary": {
+  "bound": [
+   553.9512906742616,
+   540.2027399297464,
+   538.1597212755881,
+   537.9883517534372,
+   537.9165192328343,
+   537.8861389296605,
+   537.8653679456115
+  ],
+  "cuts": [
+   1002,
+   4195,
+   7353,
+   10549,
+   14200,
+   17562,
+   20982
+  ],
+  "iteration": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "seconds": [
+   0.15118649997748435,
+   0.3927928330376744,
+   0.8754025830421597,
+   1.357216167030856,
+   1.9610672921407968,
+   2.5081231670919806,
+   3.134696208173409
+  ],
+  "solves": [
+   22510,
+   55884,
+   146141,
+   231808,
+   334464,
+   422311,
+   514555
+  ]
+ },
+ "t_build": 0.007482041139155626,
+ "t_import": 0.02339058299548924,
+ "t_sim": 0.15735100000165403,
+ "t_solve": 3.1347381251398474,
+ "t_total": 3.3229832081124187,
+ "tag": "time1_nsim1600",
+ "threads": 4,
+ "time_capped": false,
+ "variant": "neutral",
+ "version": "StOpt git a9c58ff0"
+}

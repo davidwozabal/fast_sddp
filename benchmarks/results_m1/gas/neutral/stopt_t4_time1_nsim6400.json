@@ -1,0 +1,109 @@
+{
+ "bound": 2.4630597696108687,
+ "case": "gas",
+ "config": {
+  "cut_archive_buffer": 4096,
+  "interval": 1,
+  "lpcache": true,
+  "memo": true,
+  "nsim_per_iteration": 6400,
+  "risk": "expectation",
+  "seed": 12345,
+  "stop": {
+   "rel": 0.0001,
+   "target": 2.462911151924814
+  },
+  "time_cap": 2400.0
+ },
+ "cpu_solve": 78.46236400000001,
+ "cut_archive_mb": 7.226997375488281,
+ "first_stage": {
+  "inject": 0.3,
+  "storage": 0.297,
+  "withdraw": 0.0
+ },
+ "iterations": 6,
+ "iterations_requested": 100000,
+ "lib": "stopt",
+ "lp_failures_sim": 0,
+ "lp_failures_train": 0,
+ "lp_fresh_retries": 6339,
+ "lp_scaled_only_optimal": 6339,
+ "lp_solves": 3043274,
+ "maxrss_mb": 223.015625,
+ "provenance": {
+  "commit": "9f93824401a763d33ed6c7456dcafd9cf2f29dcf",
+  "cpus": 8,
+  "dirty": false,
+  "host": "MacBookPro",
+  "loadavg_end": [
+   4.5,
+   3.66,
+   3.46
+  ],
+  "loadavg_start": [
+   4.11,
+   3.53,
+   3.42
+  ]
+ },
+ "sim_mean": 2.4631609705251325,
+ "sim_mean_stopt_forward": 2.463160970525094,
+ "sim_n": 2000,
+ "sim_se": 0.03245552904098598,
+ "solver": "clp",
+ "status": "target_reached",
+ "stopped_at_target": true,
+ "summary": {
+  "bound": [
+   4.978249217410765,
+   2.8157133181197125,
+   2.5046873263870175,
+   2.465378796962252,
+   2.4633816086349167,
+   2.4630597696108687
+  ],
+  "cuts": [
+   1002,
+   5971,
+   21630,
+   38517,
+   59869,
+   78938
+  ],
+  "iteration": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "seconds": [
+   0.40096629108302295,
+   1.0058493751566857,
+   4.558112500002608,
+   8.738381457980722,
+   14.886175957974046,
+   20.672658415976912
+  ],
+  "solves": [
+   84745,
+   186698,
+   823924,
+   1475929,
+   2306787,
+   3017274
+  ]
+ },
+ "t_build": 0.007385457865893841,
+ "t_import": 0.02156512509100139,
+ "t_sim": 0.3176312081050128,
+ "t_solve": 20.67270137509331,
+ "t_total": 21.01930654211901,
+ "tag": "time1_nsim6400",
+ "threads": 4,
+ "time_capped": false,
+ "variant": "neutral",
+ "version": "StOpt git a9c58ff0"
+}

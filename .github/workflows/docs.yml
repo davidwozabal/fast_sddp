@@ -1,0 +1,56 @@
+# Sphinx documentation: build docs/source (warnings are errors) and publish the HTML to GitHub
+# Pages. The extension module is mocked (docs/source/conf.py), so nothing is compiled.
+#
+# Triggers: every push to main that changes the documentation, the Python package (whose
+# docstrings make the API reference) or this workflow, and manually (Actions tab -> docs -> Run
+# workflow). The deploy job needs GitHub Pages to be enabled with "Source: GitHub Actions"
+# (Settings -> Pages); see docs/dev/DOCUMENTATION.md.
+name: docs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["docs/**", "python/fast_sddp/**", ".github/workflows/docs.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Sphinx
+        run: python -m pip install -r docs/requirements.txt
+
+      - name: Build the HTML documentation
+        run: make -C docs html
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

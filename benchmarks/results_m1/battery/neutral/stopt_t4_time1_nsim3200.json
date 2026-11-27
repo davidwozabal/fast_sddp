@@ -1,0 +1,99 @@
+{
+ "bound": 537.8610930425007,
+ "case": "battery",
+ "config": {
+  "cut_archive_buffer": 4096,
+  "interval": 1,
+  "lpcache": true,
+  "memo": true,
+  "nsim_per_iteration": 3200,
+  "risk": "expectation",
+  "seed": 12345,
+  "stop": {
+   "rel": 0.0001,
+   "target": 537.8183616429465
+  },
+  "time_cap": 30.0
+ },
+ "cpu_solve": 7.72382,
+ "cut_archive_mb": 1.2713088989257813,
+ "first_stage": {
+  "charge": 0.0,
+  "release": 0.0,
+  "storage": 25.0
+ },
+ "iterations": 4,
+ "iterations_requested": 100000,
+ "lib": "stopt",
+ "lp_failures_sim": 0,
+ "lp_failures_train": 0,
+ "lp_fresh_retries": 433,
+ "lp_scaled_only_optimal": 433,
+ "lp_solves": 416648,
+ "maxrss_mb": 104.03125,
+ "provenance": {
+  "commit": "9f93824401a763d33ed6c7456dcafd9cf2f29dcf",
+  "cpus": 8,
+  "dirty": false,
+  "host": "MacBookPro",
+  "loadavg_end": [
+   4.8,
+   4.34,
+   3.84
+  ],
+  "loadavg_start": [
+   4.8,
+   4.34,
+   3.84
+  ]
+ },
+ "sim_mean": 539.8020112812794,
+ "sim_mean_stopt_forward": 539.8020112812804,
+ "sim_n": 2000,
+ "sim_se": 3.0559609660616625,
+ "solver": "clp",
+ "status": "target_reached",
+ "stopped_at_target": true,
+ "summary": {
+  "bound": [
+   553.9512906742616,
+   538.9940702923005,
+   537.9518953455407,
+   537.8610930425007
+  ],
+  "cuts": [
+   1002,
+   4824,
+   9290,
+   13886
+  ],
+  "iteration": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "seconds": [
+   0.238646375015378,
+   0.5895144590176642,
+   1.3562640419695526,
+   2.147403124952689
+  ],
+  "solves": [
+   43296,
+   97166,
+   245019,
+   390648
+  ]
+ },
+ "t_build": 0.007573583163321018,
+ "t_import": 0.023382416926324368,
+ "t_sim": 0.14103679195977747,
+ "t_solve": 2.1474347501061857,
+ "t_total": 2.3194497919175774,
+ "tag": "time1_nsim3200",
+ "threads": 4,
+ "time_capped": false,
+ "variant": "neutral",
+ "version": "StOpt git a9c58ff0"
+}

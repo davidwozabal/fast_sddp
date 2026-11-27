@@ -1,0 +1,5 @@
+# MSPPy's data files are kept byte for byte as copied (CRLF line endings and byte-order marks in
+# some of them; the checksums in README.md are those of the copies), so git must not normalise
+# their line endings (the repository default is "* text=auto").
+*.csv -text
+LICENSE-MSPPy -text

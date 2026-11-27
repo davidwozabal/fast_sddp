@@ -1,0 +1,114 @@
+{
+ "bound": 2.462991948589652,
+ "case": "gas",
+ "config": {
+  "cut_archive_buffer": 4096,
+  "interval": 1,
+  "lpcache": true,
+  "memo": true,
+  "nsim_per_iteration": 3200,
+  "risk": "expectation",
+  "seed": 12345,
+  "stop": {
+   "rel": 0.0001,
+   "target": 2.462911151924814
+  },
+  "time_cap": 83.0
+ },
+ "cpu_solve": 59.071439999999996,
+ "cut_archive_mb": 5.697792053222656,
+ "first_stage": {
+  "inject": 0.3,
+  "storage": 0.297,
+  "withdraw": 0.0
+ },
+ "iterations": 7,
+ "iterations_requested": 100000,
+ "lib": "stopt",
+ "lp_failures_sim": 0,
+ "lp_failures_train": 0,
+ "lp_fresh_retries": 5642,
+ "lp_scaled_only_optimal": 5642,
+ "lp_solves": 2405916,
+ "maxrss_mb": 185.359375,
+ "provenance": {
+  "commit": "9f93824401a763d33ed6c7456dcafd9cf2f29dcf",
+  "cpus": 8,
+  "dirty": false,
+  "host": "MacBookPro",
+  "loadavg_end": [
+   4.78,
+   3.76,
+   3.5
+  ],
+  "loadavg_start": [
+   4.5,
+   3.66,
+   3.46
+  ]
+ },
+ "sim_mean": 2.4631051362742977,
+ "sim_mean_stopt_forward": 2.4631051362742618,
+ "sim_n": 2000,
+ "sim_se": 0.03245572418587768,
+ "solver": "clp",
+ "status": "target_reached",
+ "stopped_at_target": true,
+ "summary": {
+  "bound": [
+   4.978249217410765,
+   3.0774084042140633,
+   2.5331127280640757,
+   2.4693172217365724,
+   2.4638107398217137,
+   2.463243387525182,
+   2.462991948589652
+  ],
+  "cuts": [
+   1002,
+   5028,
+   14878,
+   25397,
+   38383,
+   49914,
+   62235
+  ],
+  "iteration": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "seconds": [
+   0.23829137510620058,
+   0.6282812498975545,
+   2.8837577919475734,
+   5.233886792091653,
+   8.839138624956831,
+   12.085946999955922,
+   15.769993624882773
+  ],
+  "solves": [
+   43149,
+   102224,
+   504982,
+   898225,
+   1444809,
+   1896637,
+   2379916
+  ]
+ },
+ "t_build": 0.007965250173583627,
+ "t_import": 0.022155540995299816,
+ "t_sim": 0.27269233320839703,
+ "t_solve": 15.770026667043567,
+ "t_total": 16.07286183303222,
+ "tag": "time1_nsim3200",
+ "threads": 4,
+ "time_capped": false,
+ "variant": "neutral",
+ "version": "StOpt git a9c58ff0"
+}

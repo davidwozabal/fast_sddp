@@ -1,0 +1,7 @@
+# Documentation build (GitHub Actions, local builds). The extension module is
+# mocked, so neither a compiler nor Coin-OR is needed. The tutorials are notebooks stored with
+# their outputs; myst-nb renders them without executing them.
+sphinx>=7.2
+furo>=2024.1.29
+myst-nb>=1.1
+numpy

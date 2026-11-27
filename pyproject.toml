@@ -1,0 +1,98 @@
+[build-system]
+# numpy: the workload of the profile-guided build (build/pgo_workload.py) imports the package.
+requires = ["setuptools>=77", "pybind11>=2.12", "numpy"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fast_sddp"
+# The version is defined once, as __version__ in python/fast_sddp/__init__.py.
+dynamic = ["version"]
+description = "SDDP on scenario lattices with a warm-started Clp core"
+readme = "README.md"
+# setuptools >= 77 (PEP 639): the license expression and the license files, which every wheel and sdist
+# carries (THIRD_PARTY_NOTICES.md: Clp and CoinUtils, pybind11, mimalloc).
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md", "licenses/*.txt"]
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "matplotlib"]
+
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.urls]
+Homepage = "https://github.com/davidwozabal/fast_sddp"
+Documentation = "https://davidwozabal.github.io/fast_sddp/"
+Repository = "https://github.com/davidwozabal/fast_sddp"
+
+[project.optional-dependencies]
+# Faster, leaner data frames for simulation results, lattices and summaries (to_polars methods).
+polars = ["polars>=1.0"]
+# scipy is used by the test suite to solve deterministic equivalents.
+test = ["scipy"]
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+packages = ["fast_sddp"]
+
+[tool.setuptools.dynamic]
+version = {attr = "fast_sddp.__version__"}
+
+# ------------------------------------------------------------------------------------------------
+# Wheels (cibuildwheel; see docs/dev/BUILDING.md and .github/workflows/wheels.yml).
+# setup.py builds the CoinUtils and Clp pinned in build/coin_versions.txt with portable flags
+# (FSDDP_NATIVE=0, no -march=native) into .coin/ for the first wheel of a job; every wheel links
+# them statically, and the extension's own sources with LTO; the wheels are self-contained.
+# The wheels of every platform are the fastest build (docs/dev/BUILDING.md, section 1): clang on
+# macOS and Linux, clang-cl with lld-link on Windows, Coin-OR as ThinLTO bitcode and
+# profile-guided optimization, FSDDP_PGO=on so that a missing tool stops the job; the first wheel
+# of a job makes the profile (build/pgo_workload.py on an instrumented build, a few minutes), the
+# others reuse it.
+# mimalloc is linked into the Windows wheels only, module-local (src/mimalloc_override.cpp,
+# MI_OVERRIDE=OFF); the macOS and Linux wheels use the system allocator (FSDDP_MIMALLOC=0): on
+# macOS mimalloc replaced the malloc zone of the whole process and crashed the interpreter on
+# import after matplotlib, for a gain of about 1 %. The reasons are in docs/dev/BUILDING.md,
+# "Performance-relevant build choices".
+# ------------------------------------------------------------------------------------------------
+[tool.cibuildwheel]
+build = "cp311-* cp312-* cp313-* cp314-* cp315-*"
+skip = "*-musllinux_* *-win32 *-manylinux_i686"
+build-verbosity = 1
+# A tiny four-stage SDDP solve with the installed wheel (not the source tree), after importing
+# matplotlib.pyplot first. On Windows the test also checks that the extension runs on the pinned
+# mimalloc (FSDDP_EXPECT_MIMALLOC, the tag in build/build_mimalloc_windows.ps1); on macOS it checks
+# that no mimalloc malloc zone is registered in the process after the import. Then the pinned
+# first values of the random streams and the statistical checks of the samplers
+# (tests/python/test_random_streams.py, about a second), so that every platform's wheel shows that
+# a seed gives the same draws everywhere.
+test-command = "python {project}/build/wheel_smoke_test.py && python -m unittest discover -s {project}/tests/python -p test_random_streams.py -v"
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+manylinux-aarch64-image = "manylinux_2_28"
+# The wheels workflow sets COIN_ROOT to the workspace's .coin as the container sees it (/host/...),
+# so that the Coin-OR build lands where the cache step saves it.
+environment-pass = ["COIN_ROOT"]
+# clang, llvm-profdata and lld from the image's package manager; lld links the ThinLTO bitcode.
+before-all = "bash build/manylinux_clang.sh"
+environment = { FSDDP_NATIVE = "0", FSDDP_LTO = "1", FSDDP_MIMALLOC = "0", FSDDP_COMPILER = "clang", FSDDP_PGO = "on", LDFLAGS = "-fuse-ld=lld" }
+
+[tool.cibuildwheel.macos]
+# One architecture per runner: macos-14 builds the arm64 wheels, macos-15-intel the x86_64 ones.
+archs = ["native"]
+environment = { MACOSX_DEPLOYMENT_TARGET = "11.0", FSDDP_NATIVE = "0", FSDDP_LTO = "1", FSDDP_MIMALLOC = "0", FSDDP_PGO = "on" }
+
+[tool.cibuildwheel.windows]
+archs = ["AMD64"]
+# mimalloc into its default prefix C:\coin\mimalloc; Coin-OR is built by setup.py like on the
+# other platforms. The prefix is written with forward slashes: cibuildwheel reads the environment
+# values with shell syntax, in which a backslash escapes the next character ("C:coinmimalloc").
+# clang-cl is required, not preferred: -Toolset ClangCL for mimalloc, and FSDDP_WIN_COMPILER =
+# "clang-cl" makes setup.py build Coin-OR with -Toolset ClangCL and the extension with clang-cl
+# and lld-link; a runner without Visual Studio's clang components fails instead of building the
+# wheels with MSVC (slower LP solves).
+before-all = "powershell -NoProfile -ExecutionPolicy Bypass -File build\\build_mimalloc_windows.ps1 -Toolset ClangCL"
+environment = { FSDDP_NATIVE = "0", FSDDP_LTO = "1", FSDDP_MIMALLOC = "C:/coin/mimalloc", FSDDP_WIN_COMPILER = "clang-cl", FSDDP_PGO = "on" }
+test-environment = { FSDDP_EXPECT_MIMALLOC = "3.4.5" }
