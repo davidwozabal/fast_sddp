@@ -243,8 +243,12 @@ next to each other:
 
 .. literalinclude:: examples/quickstart_plot.py
    :language: python
-   :start-at: sim = opt.policy.simulate
+   :start-at: import matplotlib.pyplot as plt
    :end-at: ax2.set_ylabel
+
+After these lines, ``plt.show()`` opens the figure in a window, and
+``fig.savefig("quickstart.png")`` writes it to a file. A Jupyter notebook shows it below the cell
+without either.
 
 .. image:: _static/quickstart.png
    :alt: Left: the optimistic bound falls and levels off at 38.6 while the mean profit approaches it
