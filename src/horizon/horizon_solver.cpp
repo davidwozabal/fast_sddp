@@ -4,7 +4,7 @@
 // solutions and of the lookahead policy.
 //
 // Data of a horizon LP from stage t0: every stage s gets the coefficient image of a state. A
-// realised state (a sampled or given path value, or the observed state of the lookahead policy)
+// realized state (a sampled or given path value, or the observed state of the lookahead policy)
 // takes the expected values of avg() coefficients from forecasts conditional on itself; a forecast
 // state (a stage of an expected path) takes them from the same expected path further ahead.
 #include <algorithm>
@@ -135,7 +135,7 @@ struct HorizonSolver::Impl {
         if (lattice) forecast_end = std::min(forecast_end, lattice->T);
     }
 
-    // ----------------------------------------------------------------------- states
+    // --- states ---
 
     // Maps the state ids used by the coefficients to dimensions by name; without names, state id
     // k is dimension k.
@@ -178,7 +178,7 @@ struct HorizonSolver::Impl {
                "(use a lattice, or only the clairvoyant solutions)";
     }
 
-    // The error of an avg() coefficient evaluated at a realised state of such a process (every
+    // The error of an avg() coefficient evaluated at a realized state of such a process (every
     // benchmark evaluates it, the clairvoyant solutions included).
     static std::string no_expectations_for_avg() {
         return "benchmark: avg(name, k) coefficients need conditional expectations of the process "
@@ -188,7 +188,7 @@ struct HorizonSolver::Impl {
 
     // E[x_{t+k} | x_t = x] for k = 1 .. n into out (n * dim values): on a lattice from the node
     // (the nearest node when node < 0), for a process its expected_ahead. for_avg selects
-    // the error message when the process has no expectations (an avg() coefficient at a realised
+    // the error message when the process has no expectations (an avg() coefficient at a realized
     // state, see no_expectations_for_avg).
     void forecast(int t, const double* x, int node, int n, double* out, bool for_avg = false) const {
         if (n <= 0) return;
@@ -204,7 +204,7 @@ struct HorizonSolver::Impl {
             throw std::runtime_error(for_avg ? no_expectations_for_avg() : no_expectations());
     }
 
-    // State view of stage t (see the file comment): a realised state when z is null, otherwise a
+    // State view of stage t (see the file comment): a realized state when z is null, otherwise a
     // forecast state whose expectation of stage s is z + (s - z_first) * dim (s < z_first + z_len).
     struct View : StateView {
         const Impl& m;
@@ -238,7 +238,7 @@ struct HorizonSolver::Impl {
         }
     };
 
-    // ----------------------------------------------------------------------- LP data
+    // --- LP data ---
 
     void write_image(HorizonLp& lp, int s, const View& v, std::vector<double>& img) const {
         const StageTemplate& tm = templates[s];
@@ -253,7 +253,7 @@ struct HorizonSolver::Impl {
         for (int s = lp.first_stage(); s < T; ++s) write_image(lp, s, View(*this, s, ps.state(p, s), ps.node(p, s)), img);
     }
 
-    // Data of a lookahead LP: the first stage at the realised state (x, node) when x is given, at
+    // Data of a lookahead LP: the first stage at the realized state (x, node) when x is given, at
     // the forecast otherwise; the later stages along the forecast z (stage s at z + (s - z_first) *
     // dim).
     void load_forecast(HorizonLp& lp, const double* x, int node, const double* z, int z_first, int z_len,
@@ -285,7 +285,7 @@ struct HorizonSolver::Impl {
                                         written ? "model written to" : "could not write the model to", path.c_str()));
     }
 
-    // ----------------------------------------------------------------------- results
+    // --- results ---
 
     int threads_for(int items, int num_threads) const {
         const int n = num_threads > 0 ? num_threads : opt.num_threads > 0 ? opt.num_threads : default_num_threads();
@@ -360,7 +360,7 @@ struct HorizonSolver::Impl {
                          sim.N, st.mean, st.std_error));
     }
 
-    // ----------------------------------------------------------------------- paths
+    // --- paths ---
 
     PathSet sample(int N, int Tn, std::uint64_t seed, const MarkovProcess* from, const std::atomic<bool>* stop) const {
         if (N < 0) throw std::runtime_error("benchmark: negative number of paths");
@@ -418,7 +418,7 @@ struct HorizonSolver::Impl {
         return ps;
     }
 
-    // ----------------------------------------------------------------------- expected value
+    // --- expected value ---
 
     // The expected path of the stages 0 .. forecast_end-1 (lock held): on a lattice the
     // unconditional expectations, for a process its expected_path.
@@ -491,7 +491,7 @@ struct HorizonSolver::Impl {
         return {};
     }
 
-    // ----------------------------------------------------------------------- reference bases
+    // --- reference bases ---
 
     // Computes the missing reference bases of the given first stages (in parallel): stage 0 takes
     // the basis of the expected-value problem, stage t > 0 the optimal basis of the expected-value
@@ -562,7 +562,7 @@ struct HorizonSolver::Impl {
         return out;
     }
 
-    // ----------------------------------------------------------------------- runs
+    // --- runs ---
 
     Simulation run_clairvoyant(const PathSet& ps, int num_threads, const std::atomic<bool>* stop) const {
         Layout lay;
@@ -600,7 +600,7 @@ struct HorizonSolver::Impl {
         return sim;
     }
 
-    // Loads and solves the lookahead LP of stage t (lp.first_stage() == t) at the realised state
+    // Loads and solves the lookahead LP of stage t (lp.first_stage() == t) at the realized state
     // (x, node) with incoming resources x_in, from `basis` (all-slack when empty).
     void solve_lookahead(HorizonLp& lp, const double* x, int node, const double* x_in,
                          const std::vector<std::uint8_t>& basis, std::vector<double>& img, std::vector<double>& fc,
@@ -663,7 +663,7 @@ struct HorizonSolver::Impl {
     }
 };
 
-// ------------------------------------------------------------------------------- public API
+// --- public API ---
 
 HorizonSolver::HorizonSolver(std::shared_ptr<const Model> model, std::shared_ptr<const MarkovProcess> process,
                              std::shared_ptr<const Lattice> lattice, HorizonOptions options)

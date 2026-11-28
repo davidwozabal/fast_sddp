@@ -20,7 +20,7 @@ import numpy as np
 from fast_sddp import (AutoregressiveModel, DecisionProblem, DynamicOptimizer,
                        Lattice, NormalDist, StateSpaceModel, rand)
 
-# ------------------------------------------------------------------- data
+# --- data ---
 T = 12                  # stages 0 .. 11, one month each
 DAYS = 30               # days per stage
 S_INIT = 0.0            # storage level before stage 0
@@ -39,7 +39,7 @@ CHI_0 = 0.0152          # chi at stage 0
 ZETA_0 = 3.3094         # zeta at stage 0
 PRICE_0 = 27.0          # spot price at stage 0
 
-# ------------------------------------------------ lattice, training, tests
+# --- lattice, training, tests ---
 NODES = 100             # lattice nodes per stage (stages 1 .. 11)
 SAMPLE_SIZE = 100_000   # paths of the placement and of the transitions
 SEED = 1                # seed of the lattice and of the training
@@ -54,7 +54,7 @@ TAIL = 0.1              # share of the lowest profits in the tail mean
 
 
 def stage_parameters(days=DAYS):
-    """The factor model over one stage of `days` days (exact discretisation):
+    """The factor model over one stage of `days` days (exact discretization):
     the mean reversion kappa * days, and the means and the covariance matrix
     of the shocks of (chi, zeta)."""
     beta = KAPPA * days
@@ -103,12 +103,12 @@ def build_lattice(process):
 
 def build_problem():
     """The storage over the stages 0 .. T-1: profit of the trades."""
-    model = DecisionProblem("gas_storage")      # maximises by default
+    model = DecisionProblem("gas_storage")      # maximizes by default
     level = S_INIT                              # storage level before t
     for t in range(T):
-        inject = model.add_variable(t, "inject", ub=U_MAX)
-        withdraw = model.add_variable(t, "withdraw", ub=W_MAX)
-        storage = model.add_variable(t, "storage", ub=S_MAX)
+        inject = model.add_variable(t, "inject", lb=0, ub=U_MAX)
+        withdraw = model.add_variable(t, "withdraw", lb=0, ub=W_MAX)
+        storage = model.add_variable(t, "storage", lb=0, ub=S_MAX)
         model.add_constraint(
             storage == level + (1 - LOSS) * inject - (1 + LOSS) * withdraw,
             "balance",

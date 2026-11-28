@@ -69,7 +69,7 @@ const char* to_string(LpStatus s) {
 }
 
 int Log::level = 1;
-// Default sink: one line per message on stderr, serialised by a mutex.
+// Default sink: one line per message on stderr, serialized by a mutex.
 std::function<void(int, const std::string&)> Log::sink = [](int lvl, const std::string& msg) {
     static std::mutex mu;
     std::lock_guard<std::mutex> lock(mu);
@@ -209,7 +209,7 @@ void parallel_for(int n, int num_threads, const std::function<void(int, int, int
 int default_num_threads() { return std::max(1, static_cast<int>(std::thread::hardware_concurrency())); }
 
 // Wichura, "Algorithm AS 241: The percentage points of the normal distribution", Applied
-// Statistics 37 (1988), PPND16: a rational function of q = p - 0.5 in the centre (|q| <= 0.425)
+// Statistics 37 (1988), PPND16: a rational function of q = p - 0.5 in the center (|q| <= 0.425)
 // and of r = sqrt(-log(min(p, 1 - p))) in the tails (r <= 5 and beyond), with the coefficients
 // of the paper.
 double normal_quantile(double p) {

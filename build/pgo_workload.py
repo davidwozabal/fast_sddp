@@ -13,7 +13,7 @@ monthly factor (case.DISCOUNT_FACTOR = 0.9906, as run.py trains it):
 
 About five minutes on four cores of a cloud machine with an earlier version of the case (not yet
 timed with MSPPy's data), most of it in LP solves. The code paths of the optimized build follow
-these proportions; other uses keep working, they are only not favoured by the profile.
+these proportions; other uses keep working, they are only not favored by the profile.
 """
 import os
 import sys

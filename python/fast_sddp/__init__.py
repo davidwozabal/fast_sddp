@@ -1,13 +1,13 @@
 """fast_sddp: stochastic dual dynamic programming on scenario lattices.
 
 The package has three layers, all re-exported here so that ``from fast_sddp import *`` gives the
-complete modelling vocabulary:
+complete modeling vocabulary:
 
-* modelling (:mod:`fast_sddp.model`): :class:`DecisionProblem`, decision variables, expressions,
+* modeling (:mod:`fast_sddp.model`): :class:`DecisionProblem`, decision variables, expressions,
   constraints and random coefficients (:func:`rand`, :func:`avg`, :func:`exp`);
 * uncertainty (:mod:`fast_sddp.distribution`, :mod:`fast_sddp.process`, :mod:`fast_sddp.lattice`):
   probability distributions, Markov processes and the scenario lattices built from them;
-* optimisation (:mod:`fast_sddp.optimizer`): :class:`DynamicOptimizer` (SDDP on a lattice), the
+* optimization (:mod:`fast_sddp.optimizer`): :class:`DynamicOptimizer` (SDDP on a lattice), the
   trained :class:`Policy`, its :class:`Solution` objects and :class:`Simulation` results, and
   the benchmarks :class:`Averager` (expected-value problem, rolling-horizon
   :class:`LookaheadPolicy`) and :class:`Clairvoyant` (perfect-foresight bound).
@@ -42,11 +42,11 @@ An inventory problem with an autoregressive demand, ``D_t = 10 + 0.5 D_{t-1} + e
 ...                                placement_sample_size=5000,
 ...                                transition_sample_size=5000, seed=1)
 >>> m = DecisionProblem("inventory")
->>> stock = m.add_variable(0, "I", ub=100, obj=-0.9)
+>>> stock = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
 >>> for t in range(1, 4):
-...     I = m.add_variable(t, "I", ub=100)
-...     buy = m.add_variable(t, "b", obj=-0.9)
-...     sell = m.add_variable(t, "s", obj=1.1, ub=rand("D"))
+...     I = m.add_variable(t, "I", lb=0, ub=100)
+...     buy = m.add_variable(t, "b", lb=0, obj=-0.9)
+...     sell = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("D"))
 ...     balance = I == stock + buy - sell
 ...     limit = sell <= stock
 ...     stock = I

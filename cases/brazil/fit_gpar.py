@@ -40,9 +40,7 @@ PAPER_R2 = 0.782
 SIM_SEED = 20190101
 
 
-# --------------------------------------------------------------------------------------------
-# diagnostics
-# --------------------------------------------------------------------------------------------
+# --- diagnostics ---
 def spectral_radius_annual(process) -> float:
     """Spectral radius of the one-year log-space transition from January to January,
     A_0 @ A_11 @ ... @ A_1 (A_m produces month m)."""
@@ -118,9 +116,7 @@ def print_table(X: np.ndarray, sim: np.ndarray, period: str, X_full: np.ndarray 
                               f"sim {np.corrcoef(sx[:, r], sy[:, r])[0, 1]:.2f}" for r, name in enumerate(SERIES)))
 
 
-# --------------------------------------------------------------------------------------------
-# figures
-# --------------------------------------------------------------------------------------------
+# --- figures ---
 def plot_fan(X: np.ndarray, sim: np.ndarray, path: Path, period: str) -> None:
     import matplotlib
     matplotlib.use("Agg")

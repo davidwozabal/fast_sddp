@@ -93,13 +93,13 @@ TEST(duplicate_names_rejected) {
     CHECK(!m.var(u).report);
     CHECK(m.var(0).report);
     CHECK(std::isinf(m.var(0).ub.constant_value()));
-    CHECK(m.var(0).lb.constant_value() == 0.0);
+    CHECK(std::isinf(m.var(0).lb.constant_value()) && m.var(0).lb.constant_value() < 0.0);   // free by default
 }
 
 TEST(row_stage_is_max_var_stage) {
     Model m;
-    int x = m.add_var(0, "x");
-    int y = m.add_var(2, "y");
+    int x = m.add_var(0, "x", 0.0);
+    int y = m.add_var(2, "y", 0.0);
     int r = m.add_row(0, "r", Sense::Eq, {{x, Coef::constant(1.0)}, {y, Coef::constant(1.0)}}, Coef());
     CHECK(m.row(r).stage == 2);
     int e = m.add_row(1, "empty", Sense::Leq, {}, Coef());
@@ -117,9 +117,9 @@ TEST(resources_inventory) {
     Model m;
     std::vector<int> inv, buy, sell;
     for (int t = 0; t < 4; ++t) {
-        inv.push_back(m.add_var(t, "I"));
-        buy.push_back(m.add_var(t, "b"));
-        sell.push_back(m.add_var(t, "s"));
+        inv.push_back(m.add_var(t, "I", 0.0));
+        buy.push_back(m.add_var(t, "b", 0.0));
+        sell.push_back(m.add_var(t, "s", 0.0));
     }
     const Coef one = Coef::constant(1.0), minus = Coef::constant(-1.0);
     m.add_row(0, "bal", Sense::Eq, {{inv[0], one}, {buy[0], minus}, {sell[0], one}}, Coef::constant(10.0));
@@ -138,10 +138,10 @@ TEST(resources_inventory) {
 // A stage-0 variable used in a stage-2 row passes through stage 1 as a copy.
 TEST(resources_skip_stage) {
     Model m;
-    int x0 = m.add_var(0, "x");
-    int y0 = m.add_var(0, "y");
-    int z1 = m.add_var(1, "z");
-    int w2 = m.add_var(2, "w");
+    int x0 = m.add_var(0, "x", 0.0);
+    int y0 = m.add_var(0, "y", 0.0);
+    int z1 = m.add_var(1, "z", 0.0);
+    int w2 = m.add_var(2, "w", 0.0);
     const Coef one = Coef::constant(1.0), minus = Coef::constant(-1.0);
     m.add_row(0, "r1", Sense::Eq, {{z1, one}, {x0, minus}}, Coef());
     m.add_row(0, "r2", Sense::Eq, {{w2, one}, {y0, minus}, {z1, minus}}, Coef());
@@ -159,8 +159,8 @@ TEST(lp_string) {
     Model m("toy");
     m.set_maximize(true);
     int d = m.state_id("D");
-    int x = m.add_var(0, "x");
-    int y = m.add_var(1, "y");
+    int x = m.add_var(0, "x", 0.0);
+    int y = m.add_var(1, "y", 0.0);
     m.var(x).obj = Coef::constant(2.0);
     m.var(y).obj = Coef::var(d).mul(2.0);
     m.var(y).ub = Coef::constant(5.0);

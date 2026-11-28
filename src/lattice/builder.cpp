@@ -53,9 +53,9 @@ struct StageSa {
     std::vector<double> hbar;       // running diagonal Hessian average per node and dimension (Fourth)
 };
 
-// Moves the nearest centre towards v. The initial centre counts as the first observation, so the
+// Moves the nearest center towards v. The initial center counts as the first observation, so the
 // k-th update uses step 1/(k+1). Squared: c += (v - c) / (k + 1), the running mean of the values
-// assigned to the centre. Fourth: one diagonal Newton step on (v - c)^4 per dimension, with the
+// assigned to the center. Fourth: one diagonal Newton step on (v - c)^4 per dimension, with the
 // curvature averaged over the updates (hbar) and skipped while it is not positive and finite.
 void sa_update(Lattice& lat, int t, const double* v, Distance distance, StageSa& sa) {
     const int j = lat.nearest(t, v);
@@ -128,7 +128,7 @@ Lattice build_lattice(const MarkovProcess& process, int num_stages, const Lattic
     lat.distance_weights = options.distance_weights;
     lat.x.resize(T);
 
-    // Phase 1, initial centres: node (t, j) is the stage-t value of sample path j.
+    // Phase 1, initial centers: node (t, j) is the stage-t value of sample path j.
     const int kmax = *std::max_element(K.begin(), K.end());
     std::vector<double> buf;
     generate_paths(process, kmax, T, buf, rng);
@@ -140,7 +140,7 @@ Lattice build_lattice(const MarkovProcess& process, int num_stages, const Lattic
     }
 
     // Phase 2, stochastic approximation: chunks of paths are generated sequentially, then the
-    // stages are updated in parallel (each stage's centres see the paths in the same order for any
+    // stages are updated in parallel (each stage's centers see the paths in the same order for any
     // thread count).
     auto start = std::chrono::steady_clock::now();
     Log::info(format("Lattice: placing nodes (%d paths)...", options.placement_sample_size));
@@ -235,7 +235,7 @@ Lattice build_lattice(const MarkovProcess& process, int num_stages, const Lattic
         }
         lat.prob[t].assign(visits[t].begin(), visits[t].end());
     }
-    Log::info(format("Lattice: transitions counted, mean quantisation distance %.6g (%.3f seconds)",
+    Log::info(format("Lattice: transitions counted, mean quantization distance %.6g (%.3f seconds)",
                      total_dist / options.transition_sample_size, seconds_since(start)));
 
     const int before = lat.num_nodes();

@@ -25,12 +25,12 @@ phase["imports"] = time.perf_counter() - t
 t = time.perf_counter()
 T, p, c, h = 12, 1.1, 0.9, 0.1              # months, price, cost, holding cost
 model = DecisionProblem("inventory")        # maximizes by default
-I = [model.add_variable(0, "I", ub=100)] + [None] * (T - 1)
+I = [model.add_variable(0, "I", lb=0, ub=100)] + [None] * (T - 1)
 obj = -c * I[0]
 for t_ in range(1, T):
-    I[t_] = model.add_variable(t_, "I", ub=100)    # inventory (state variable)
-    b = model.add_variable(t_, "b")               # purchases
-    s = model.add_variable(t_, "s")               # sales
+    I[t_] = model.add_variable(t_, "I", lb=0, ub=100)    # inventory (state variable)
+    b = model.add_variable(t_, "b", lb=0)               # purchases
+    s = model.add_variable(t_, "s", lb=0)               # sales
     I[t_] == I[t_ - 1] + b - s                     # inventory balance
     s <= I[t_ - 1]                                # sell only what is in stock
     s <= rand("D")                               # ... and at most the demand

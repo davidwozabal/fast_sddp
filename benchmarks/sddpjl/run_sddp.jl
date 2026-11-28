@@ -1,7 +1,7 @@
 # Runs one benchmark configuration with SDDP.jl and writes a result JSON in the harness schema.
 # Usage (from benchmarks/): sddpjl/jl.sh N sddpjl/run_sddp.jl <case> <variant> <threads> <tag> <solver>
 #   (or: julia --project=<benchmarks>/sddpjl --threads=N run_sddp.jl ...); solver: clp (default), highs or
-#   gurobi (needs a Gurobi licence; Gurobi_jll ships the library)
+#   gurobi (needs a Gurobi license; Gurobi_jll ships the library)
 #   reads BENCH_DATA/<case>.sddpjl.json and <case>.variants.json (written by export.py); ITERS=<n> overrides
 #   the variant's iteration count; the result goes to BENCH_RESULTS/<case>/<variant>/sddpjl_<solver>_t<N>_<tag>.json
 #   SEED=<n>: Random.seed!(n) before the warm-up and before the training (recorded as "seed")
@@ -146,7 +146,7 @@ end
 
 const DIRECT = solver != "clp"
 if solver == "gurobi"
-    # Gurobi: silent, one thread per solve (SDDP.jl parallelises over nodes, and the MSPPy runner sets the
+    # Gurobi: silent, one thread per solve (SDDP.jl parallelizes over nodes, and the MSPPy runner sets the
     # same), otherwise Gurobi's defaults. Gurobi environments are not thread-safe, so with SDDP.Threaded
     # every subproblem gets its own environment (SDDP.jl's guide "Threading with Gurobi"). Serial runs
     # share one environment.

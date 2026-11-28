@@ -22,9 +22,7 @@
 
 namespace fsddp {
 
-// ---------------------------------------------------------------------------------------------
-// compile_model
-// ---------------------------------------------------------------------------------------------
+// --- compile_model ---
 
 void StageTemplate::evaluate(const StateView& view, double* image) const {
     for (std::size_t i = 0; i < bindings.size(); ++i) image[i] = bindings[i].sign * bindings[i].coef.eval(view);
@@ -155,9 +153,7 @@ std::vector<StageTemplate> compile_model(const Model& model, double gamma) {
     return out;
 }
 
-// ---------------------------------------------------------------------------------------------
-// StageLp
-// ---------------------------------------------------------------------------------------------
+// --- StageLp ---
 
 namespace {
 

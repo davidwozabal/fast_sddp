@@ -13,8 +13,8 @@ only the files that these scripts read.
 2. One run at a time. The libraries that run in parallel used 4 threads (the performance cores),
    MSPPy ran serially.
 3. The software as pinned in [../README.md](../README.md), "Installation". SDDP.jl ran with its
-   performance settings, and with Gurobi 13.0.3 (academic licence) or HiGHS. MSPPy ran with
-   Gurobi 13.0.3 under a full licence, without the size limit of the licence that comes with pip.
+   performance settings, and with Gurobi 13.0.3 (academic license) or HiGHS. MSPPy ran with
+   Gurobi 13.0.3 under a full license, without the size limit of the license that comes with pip.
 4. Other programs ran during some of the runs. The `provenance` of every result file records the
    load averages at the start and the end of the run. A load above the run's own threads can make
    its times longer. It does not change its bounds, iterations, LP solves or policy values.

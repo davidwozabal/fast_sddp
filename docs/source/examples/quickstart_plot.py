@@ -24,7 +24,7 @@ with contextlib.redirect_stdout(io.StringIO()):
     quickstart = runpy.run_path(os.path.join(HERE, "quickstart.py"))
 opt, demand = quickstart["opt"], quickstart["demand"]
 
-# ----------------------------------------------------------------- figure
+# --- figure ---
 import matplotlib.pyplot as plt
 
 sim = opt.policy.simulate(sample_size=10000, process=demand, seed=2)

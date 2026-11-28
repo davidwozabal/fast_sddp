@@ -81,7 +81,8 @@ For every stage :math:`t = 0, \ldots, T-1`:
    at most :math:`\bar S`.
 
 :meth:`~fast_sddp.DecisionProblem.add_variable` gives every variable the
-lower bound 0. With the spot price :math:`P_t` of stage :math:`t`, the
+lower bound
+:paramref:`lb=0 <fast_sddp.DecisionProblem.add_variable.params.lb>`. With the spot price :math:`P_t` of stage :math:`t`, the
 storage buys at the ask price :math:`(1 + \delta/2)\, P_t` and sells at
 the bid price :math:`(1 - \delta/2)\, P_t`.
 
@@ -113,7 +114,7 @@ with normal shocks that are independent of each other and over the stages,
    \varepsilon^\zeta_t \sim N\bigl(\mu_\zeta \Delta,\,
      \sigma_\zeta^2\, \Delta\bigr).
 
-This is the exact discretisation, over :math:`\Delta` days, of the model
+This is the exact discretization, over :math:`\Delta` days, of the model
 in continuous time with the daily parameters of the table below. Schwartz
 and Smith allow correlated shocks. Here they are independent.
 
@@ -218,7 +219,7 @@ benchmarks from the process:
 3. With :paramref:`distance_measure="fourth"
    <fast_sddp.Lattice.from_process.params.distance_measure>`, every
    coordinate of the node, the price included, moves towards the value
-   that minimises the mean fourth power of its differences to the sampled
+   that minimizes the mean fourth power of its differences to the sampled
    values of the node, instead of towards their mean. The price of a node
    is thus a central value of the sampled prices nearest to it.
 4. Transition probabilities:
@@ -234,7 +235,7 @@ benchmarks from the process:
 Formulation
 -----------
 
-The storage maximises the expected profit:
+The storage maximizes the expected profit:
 
 .. math::
 
@@ -286,7 +287,7 @@ The benchmarks solve the case twice:
 
 The paper uses :math:`\lambda = 0.5` for this case, instead of the
 :math:`\lambda = 0.25` of most other cases. With the nested risk measure,
-the storage maximises
+the storage maximizes
 
 .. math::
 
@@ -340,7 +341,7 @@ Step by step:
    numbers agree bit for bit.
 2. ``build_process`` builds the price process and ``build_lattice`` the
    lattice (see `Random data`_ and `Lattice`_).
-3. ``build_problem``: a :class:`~fast_sddp.DecisionProblem` maximises by
+3. ``build_problem``: a :class:`~fast_sddp.DecisionProblem` maximizes by
    default (:attr:`~fast_sddp.DecisionProblem.maximize`).
    :meth:`~fast_sddp.DecisionProblem.add_variable` creates a variable of a
    stage with the lower bound 0 and the given upper bound, and

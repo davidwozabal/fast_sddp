@@ -1,4 +1,4 @@
-# build artefacts (build/ also holds the tracked build scripts and the Coin-OR pin)
+# build artifacts (build/ also holds the tracked build scripts and the Coin-OR pin)
 /build/*
 !/build/coin_versions.txt
 !/build/build_coin_unix.sh

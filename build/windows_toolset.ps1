@@ -21,7 +21,7 @@
 #   /O2           clang-cl: its -O3 (plus /Oi /Ot /Oy); MSVC: maximize speed. /O3 is never used:
 #                 clang-cl ignores it ("argument unused"), and alone it leaves the code at -O0.
 #   /Ob3          most aggressive inlining (MSVC 2019+; clang-cl: -finline-functions)
-#   /Oi /Ot /Oy   intrinsics, favour speed, no frame pointers (implied by /O2, kept explicit)
+#   /Oi /Ot /Oy   intrinsics, favor speed, no frame pointers (implied by /O2, kept explicit)
 #   /GS-          no stack buffer security checks in the hot loops
 #   /MD           dynamic C runtime, the one Python extensions use
 # No link-time optimization here (/GL or -flto): the archives stay ordinary COFF objects that any

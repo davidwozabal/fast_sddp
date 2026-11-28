@@ -65,7 +65,7 @@ for c in d["constraints"]:
     cons_out.append({"stage": s, "sense": c["sense"], "terms": terms, "rhs": jnum(coef(c["rhs"], s))})
 # Resources share SDDP.jl state slots when their lifetimes do not overlap: resource r lives from
 # its own stage s_r (it is the slot's outgoing value there) to its last use u_r (read as the
-# slot's incoming value), so slot q holds it over [s_r, u_r). Greedy interval colouring.
+# slot's incoming value), so slot q holds it over [s_r, u_r). Greedy interval coloring.
 last_use = {}
 for c in cons_out:
     for k, _ in c["terms"]:

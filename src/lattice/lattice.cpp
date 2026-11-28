@@ -234,7 +234,7 @@ void Lattice::finalize() {
     }
 
     // Step 5: forward transitions, the surviving positive arcs sorted by column, duplicates merged,
-    // normalised per row. All surviving rows of a shared matrix are its one row, computed once.
+    // normalized per row. All surviving rows of a shared matrix are its one row, computed once.
     std::vector<Csr> new_fwd(T);
     for (int t = 0; t + 1 < T; ++t) {
         const Csr& f = fwd[t];
@@ -271,7 +271,7 @@ void Lattice::finalize() {
     }
     new_fwd[T - 1] = empty_csr(new_K[T - 1]);
 
-    // Step 6: root probabilities (normalised over the surviving roots), then the unconditional
+    // Step 6: root probabilities (normalized over the surviving roots), then the unconditional
     // probabilities and posteriors.
     std::vector<double> new_root(new_K[0], 0.0);
     double root_sum = 0.0;
@@ -303,7 +303,7 @@ void Lattice::derive_probabilities() {
 
     // Posteriors P(pred | node) = P(pred) p(pred -> node) / P(node), rows ordered by predecessor
     // index. bwd[t] is the transpose of fwd[t-1] (counting sort by column) with each entry weighted
-    // by the predecessor's probability, then every row is normalised. When fwd[t-1] is shared and
+    // by the predecessor's probability, then every row is normalized. When fwd[t-1] is shared and
     // its row reaches every node of stage t, the posterior of every node is P(pred) / sum P(pred),
     // stored as a shared row.
     bwd.assign(T, Csr());
@@ -397,7 +397,7 @@ void Lattice::validate() const {
     }
 }
 
-// ---------------------------------------------------------------- LatticeProcess
+// --- LatticeProcess ---
 
 LatticeProcess::LatticeProcess(std::shared_ptr<const Lattice> lattice) : lattice_(std::move(lattice)) {
     if (!lattice_) throw std::runtime_error("LatticeProcess: null lattice");

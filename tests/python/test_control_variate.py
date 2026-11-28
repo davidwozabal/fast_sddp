@@ -1,7 +1,7 @@
 """The control variate of the convergence check (DynamicOptimizer(control_variate=True)) and its
 diagnostic DynamicOptimizer.evaluate_control_variate; the derivation is in the user guide,
 section "The control variate". The diagnostic:
-the telescoping identity, centred controls, the variance reduction, an unchanged training, the
+the telescoping identity, centered controls, the variance reduction, an unchanged training, the
 options. The check: the classic default, an unchanged training for every tangent store, the
 window and the test paths on the adjusted objectives, the fallbacks (process paths, the
 all-nodes forward pass), threads, persistence and the plot. Several stopping rules on one training run."""
@@ -18,15 +18,15 @@ from fast_sddp._fast_sddp import StoppingRule
 
 
 def markov_newsvendor(T=8):
-    """The quick start's inventory problem (a maximisation) with its geometric random walk demand."""
+    """The quick start's inventory problem (a maximization) with its geometric random walk demand."""
     p, c, h = 1.1, 0.9, 0.1
     model = DecisionProblem("inventory")
-    I = [model.add_variable(0, "I", ub=100)]
+    I = [model.add_variable(0, "I", lb=0, ub=100)]
     model.obj = -c * I[0]
     for t in range(1, T):
-        I.append(model.add_variable(t, "I", ub=100))
-        b = model.add_variable(t, "b")
-        s = model.add_variable(t, "s")
+        I.append(model.add_variable(t, "I", lb=0, ub=100))
+        b = model.add_variable(t, "b", lb=0)
+        s = model.add_variable(t, "s", lb=0)
         model.obj += p * s - c * b - h * (I[t - 1] - s)
         I[t] == I[t - 1] + b - s
         s <= I[t - 1]
@@ -70,7 +70,7 @@ class TrainedNewsvendor(unittest.TestCase):
         np.testing.assert_allclose(r["local_gap"], r["bound"] + r["gap"].sum(axis=1))
         self.assertTrue((r["gap"][:, 0] == 0).all())
         np.testing.assert_array_equal(r["transition"][:, 0], r["root_value"] - r["bound"])
-        # a maximisation: the cuts over-estimate the expected value, so the local gaps are <= 0
+        # a maximization: the cuts over-estimate the expected value, so the local gaps are <= 0
         self.assertLessEqual(r["gap"].max(), 1e-9 * scale)
         self.assertAlmostEqual(self.opt.optimistic_bound(), r["bound"], places=9)
 
@@ -109,7 +109,7 @@ class TrainedNewsvendor(unittest.TestCase):
         np.testing.assert_array_equal(d["control"], f["control"])
 
 
-class Minimisation(unittest.TestCase):
+class Minimization(unittest.TestCase):
     def test_identity_and_sign(self):
         opt = DynamicOptimizer(inventory_model(3), random_demand_lattice(), seed=2, num_threads=2,
                                control_variate=True, control_variate_size=5, cut_selection="off", bound_test=False,

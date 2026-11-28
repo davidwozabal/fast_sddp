@@ -38,9 +38,9 @@ bool throws(const std::function<void()>& f) {
     return false;
 }
 
-// ------------------------------------------------------------------------------ direct LPs
+// --- direct LPs ---
 
-// Column-wise LP collected as triplets and solved with a fresh ClpSimplex (minimisation).
+// Column-wise LP collected as triplets and solved with a fresh ClpSimplex (minimization).
 struct DirectLp {
     std::vector<double> clb, cub, obj, rlb, rub;
     std::vector<int> ri, ci;
@@ -75,12 +75,12 @@ struct DirectLp {
     }
 };
 
-// ------------------------------------------------------------------------------ inventory problem
+// --- inventory problem ---
 
 // Stages t = 0..T-1: order q_t (cost c_t, <= 15), inventory I_t (state, holding 0.5, <= 30),
 // unmet demand u_t (cost 10); I_t - I_{t-1} - q_t - u_t = -d_t with I_{-1} = 5 and d_0 = 0.
 // d_t is the constant demand[t] or, when demand is empty, the lattice state "d".
-// sense = -1 builds the same problem as a maximisation of negated costs.
+// sense = -1 builds the same problem as a maximization of negated costs.
 const std::vector<double> kOrderCost{1.0, 1.8, 2.6, 3.4};
 
 std::shared_ptr<Model> inventory_model(int T, const std::vector<double>& demand, double sense = 1.0) {
@@ -89,9 +89,9 @@ std::shared_ptr<Model> inventory_model(int T, const std::vector<double>& demand,
     const int d = m->state_id("d");
     int prev = -1;
     for (int t = 0; t < T; ++t) {
-        const int q = m->add_var(t, "q");
-        const int I = m->add_var(t, "I");
-        const int u = m->add_var(t, "u");
+        const int q = m->add_var(t, "q", 0.0);
+        const int I = m->add_var(t, "I", 0.0);
+        const int u = m->add_var(t, "u", 0.0);
         m->var(q).obj = Coef::constant(sense * kOrderCost[t]);
         m->var(q).ub = Coef::constant(15.0);
         m->var(I).obj = Coef::constant(sense * 0.5);
@@ -205,7 +205,7 @@ void check_rel(double a, double b, double rel) {
     CHECK_CLOSE(a, b, rel * std::max(1.0, std::fabs(b)));
 }
 
-// ------------------------------------------------------------------------------ two reservoirs
+// --- two reservoirs ---
 
 // Cascade of two reservoirs with storages s1, s2 in [0, 10], releases h1, h2 in [0, 5], spills
 // p1, p2 and thermal backup g (cost 5) meeting demand D_t: h1 + h2 + g = D_t. Release h1 flows
@@ -216,10 +216,10 @@ std::shared_ptr<Model> reservoir_model(int T) {
     const int b = m->state_id("b");
     int s1p = -1, s2p = -1;
     for (int t = 0; t < T; ++t) {
-        const int s1 = m->add_var(t, "s1"), s2 = m->add_var(t, "s2");
-        const int h1 = m->add_var(t, "h1"), h2 = m->add_var(t, "h2");
-        const int p1 = m->add_var(t, "p1"), p2 = m->add_var(t, "p2");
-        const int g = m->add_var(t, "g");
+        const int s1 = m->add_var(t, "s1", 0.0), s2 = m->add_var(t, "s2", 0.0);
+        const int h1 = m->add_var(t, "h1", 0.0), h2 = m->add_var(t, "h2", 0.0);
+        const int p1 = m->add_var(t, "p1", 0.0), p2 = m->add_var(t, "p2", 0.0);
+        const int g = m->add_var(t, "g", 0.0);
         for (int v : {s1, s2}) m->var(v).ub = Coef::constant(10.0);
         for (int v : {h1, h2}) m->var(v).ub = Coef::constant(5.0);
         m->var(g).obj = Coef::constant(5.0);
@@ -755,7 +755,7 @@ TEST(cut_cleaning) {
 
 namespace {
 
-// Synchronises `synced` (which keeps its record across calls and in between holds a decoy pool of
+// Synchronizes `synced` (which keeps its record across calls and in between holds a decoy pool of
 // another node) and a freshly built LP with the pool, and checks that both give the same optimum.
 void detail_load_and_compare(StageLp& synced, detail::CutRecord& record, const StageTemplate& tm,
                              const StageLpOptions& lo, const CutPool& pool, const CutPool& decoy) {
@@ -776,7 +776,7 @@ void detail_load_and_compare(StageLp& synced, detail::CutRecord& record, const S
 }  // namespace
 
 // Ids of removed cuts are reused: storage stays bounded by the largest number of simultaneously
-// active cuts, serials stay unique, and an LP synchronised after id reuse holds the same problem as
+// active cuts, serials stay unique, and an LP synchronized after id reuse holds the same problem as
 // a freshly loaded LP.
 TEST(cut_pool_reuses_storage) {
     const int dim = 2;
@@ -796,10 +796,10 @@ TEST(cut_pool_reuses_storage) {
     // A small LP over the pool's state: min theta + 0.1 (x1 + x2) with x fixed by the fixing rows
     // of a two-stage model whose second stage holds the cuts.
     auto m = std::make_shared<Model>("pool_lp");
-    const int x1 = m->add_var(0, "x1"), x2 = m->add_var(0, "x2");
+    const int x1 = m->add_var(0, "x1", 0.0), x2 = m->add_var(0, "x2", 0.0);
     m->var(x1).ub = Coef::constant(10.0);
     m->var(x2).ub = Coef::constant(10.0);
-    const int y1 = m->add_var(1, "y1"), y2 = m->add_var(1, "y2");
+    const int y1 = m->add_var(1, "y1", 0.0), y2 = m->add_var(1, "y2", 0.0);
     m->var(y1).obj = Coef::constant(0.1);
     m->var(y2).obj = Coef::constant(0.1);
     m->add_row(1, "l1", Sense::Eq, {{y1, Coef::constant(1.0)}, {x1, Coef::constant(-1.0)}}, Coef::constant(0.0));
@@ -1604,7 +1604,7 @@ TEST(convergence_check_target) {
         CHECK(s.convergence_tests().size() == 1 && s.convergence_tests()[0].half_width == 0.0);
         CHECK(s.convergence_tests()[0].certified_gap == 0.0 && s.convergence_tests()[0].passed);
     }
-    // The same for the maximisation of the negated costs: theta = v - gap_tolerance * |v|.
+    // The same for the maximization of the negated costs: theta = v - gap_tolerance * |v|.
     for (double gap : {0.0, 1e-12}) {
         SddpOptions o = base_options();
         o.window_size = 3;
@@ -1682,7 +1682,7 @@ TEST(test_decision_rule) {
 // of the level of test j, 1 - 0.05 / (j (j + 1)) with the control variate and 0.95 in the classic
 // check (bound_test_spending unset, the default); the certified gap is
 // (v_reward - (m - h)) / |v|; and its row reports its sample. The tests do not depend on the thread
-// count (1, 3 and 8 threads), and the maximisation of the negated costs has the same tests with
+// count (1, 3 and 8 threads), and the maximization of the negated costs has the same tests with
 // the negated means. The classic tests end early or at the cap (the precision r = 0.25 needs more
 // than 120 paths); the adjusted objectives equal the bound up to round-off on this stagewise
 // independent lattice, so the tests with the control variate end with their first batch.
@@ -1696,7 +1696,7 @@ TEST(test_paths_fixed_and_nested) {
     for (bool cv : {false, true}) {
         std::vector<std::vector<ConvergenceTest>> runs;
         int early = 0, precise = 0, capped = 0, passed = 0;
-        for (int variant = 0; variant < 4; ++variant) {   // 1, 3 and 8 threads; 3: the maximisation
+        for (int variant = 0; variant < 4; ++variant) {   // 1, 3 and 8 threads; 3: the maximization
             const int threads = variant == 0 ? 1 : variant == 2 ? 8 : 3;
             const bool maximize = variant == 3;
             SddpOptions o = base_options(13, threads);
@@ -1789,7 +1789,7 @@ TEST(test_paths_fixed_and_nested) {
                 CHECK(a.certified_gap == b.certified_gap);
             }
         }
-        CHECK(runs[3].size() == runs[1].size());   // the maximisation of the negated costs
+        CHECK(runs[3].size() == runs[1].size());   // the maximization of the negated costs
         for (std::size_t j = 0; j < std::min(runs[3].size(), runs[1].size()); ++j) {
             const ConvergenceTest &a = runs[1][j], &b = runs[3][j];
             CHECK(a.iteration == b.iteration && a.trigger == b.trigger && a.sample_size == b.sample_size);
@@ -2010,7 +2010,7 @@ TEST(checks_do_not_change_the_training) {
 
 // The tangent control variate: the objective of every path
 // telescopes into the bound, the transition noise and the local gaps; the local gaps of a
-// minimisation are >= 0 without cut selection; the controls are centred; storing tangents and
+// minimization are >= 0 without cut selection; the controls are centered; storing tangents and
 // evaluating between iterations change nothing in the training.
 TEST(tangent_control_variate) {
     Log::level = 0;
@@ -2058,7 +2058,7 @@ TEST(tangent_control_variate) {
         }
         const double mean = sum / r.N, sd = std::sqrt((sum2 - r.N * mean * mean) / (r.N - 1));
         CHECK(std::fabs(mean) <= 4.5 * sd / std::sqrt(static_cast<double>(r.N)));
-        // Every stage's control is centred on its own (z-test on 4000 paths): a control centred
+        // Every stage's control is centered on its own (z-test on 4000 paths): a control centered
         // with wrong weights is far off at some stage even when the sum is not.
         const ControlVariateSample c = s.evaluate_control_variate(4000, 8, 6, false);
         for (int t = 1; t < T; ++t) {
@@ -2199,7 +2199,7 @@ TEST(control_variate_storage) {
 // has none. On the reservoir lattice the training equals the classic one, the first adjusted
 // objective is the raw one (no tangents yet), every row reports the adjusted window, the test
 // paths of late checks have a variance ratio below 1, and the results do not depend on the
-// thread count. A maximisation reports the negated adjusted objectives of the minimisation.
+// thread count. A maximization reports the negated adjusted objectives of the minimization.
 TEST(control_variate_check) {
     Log::level = 0;
     const auto same = [](double x, double y) { return x == y || (std::isnan(x) && std::isnan(y)); };
@@ -2281,7 +2281,7 @@ TEST(control_variate_check) {
     }
     CHECK(late >= 3);
     CHECK(one.adjusted_forward_objective() == adj);
-    // Maximisation of the negated costs: the negated adjusted objectives.
+    // Maximization of the negated costs: the negated adjusted objectives.
     std::vector<std::vector<double>> mirrored;
     for (double sense : {1.0, -1.0}) {
         SddpOptions o = base_options(3, 2);
@@ -2303,7 +2303,7 @@ TEST(control_variate_check) {
 // stage, discount 0.5. The last-stage value -d_j x is linear, so its tangents and the root cuts are
 // exact after the first iteration, and every later adjusted cost is the bound itself:
 // y - C_0 - gamma C_1 = sum_r q_r V_0(r). A control without the factor gamma, or a root control
-// centred with other weights than q, misses it by more than 0.1 on every path.
+// centered with other weights than q, misses it by more than 0.1 on every path.
 TEST(control_variate_discount_and_roots) {
     Log::level = 0;
     auto l = std::make_shared<Lattice>();
@@ -2321,11 +2321,11 @@ TEST(control_variate_discount_and_roots) {
     l->finalize();
     auto m = std::make_shared<Model>("trade");
     const int d = m->state_id("d");
-    const int x = m->add_var(0, "x");
+    const int x = m->add_var(0, "x", 0.0);
     m->var(x).lb = Coef::constant(1.0);
     m->var(x).ub = Coef::constant(3.0);
     m->var(x).obj = Coef::var(d);
-    const int y = m->add_var(1, "y");
+    const int y = m->add_var(1, "y", 0.0);
     m->var(y).obj = Coef::var(d).neg();
     m->add_row(1, "sell", Sense::Eq, {{y, Coef::constant(1.0)}, {x, Coef::constant(-1.0)}}, Coef::constant(0.0));
     // V_0(0) = min_x x - 0.5 * 5.3 x = -4.95 (x = 3), V_0(1) = min_x 4 x - 0.5 * 4.1 x = 1.95 (x = 1).
@@ -2610,7 +2610,7 @@ TEST(restore_value_functions) {
         std::printf("    config %d: %d restored cuts are the best at no stored point\n", config, idle);
         CHECK(b.optimistic_bound() == a.optimistic_bound());
         // Training continues on the restored pools; the bound stays valid and moves only upwards
-        // (minimisation: lower bound) up to round-off.
+        // (minimization: lower bound) up to round-off.
         const double before = b.optimistic_bound();
         const double after = b.iterate(10).optimistic_bound;
         CHECK(after >= before - 1e-9 * std::max(1.0, std::fabs(before)));
@@ -2927,12 +2927,12 @@ std::vector<LNode> lattice_tree(const Lattice& l, int T) {
 std::shared_ptr<Model> capacity_model() {
     auto m = std::make_shared<Model>("capacity");
     const int d = m->state_id("d");
-    const int cap = m->add_var(0, "cap");
+    const int cap = m->add_var(0, "cap", 0.0);
     m->var(cap).obj = Coef::constant(0.8);
     m->var(cap).ub = Coef::constant(10.0);
     int prev = -1;
     for (int t = 0; t < 3; ++t) {
-        const int q = m->add_var(t, "q"), I = m->add_var(t, "I"), u = m->add_var(t, "u");
+        const int q = m->add_var(t, "q", 0.0), I = m->add_var(t, "I", 0.0), u = m->add_var(t, "u", 0.0);
         m->var(q).obj = Coef::constant(kOrderCost[t]);
         m->var(q).ub = Coef::constant(15.0);
         m->var(I).obj = Coef::constant(0.5);
@@ -2941,7 +2941,7 @@ std::shared_ptr<Model> capacity_model() {
         std::vector<std::pair<int, Coef>> terms{{I, Coef::constant(1.0)}, {q, Coef::constant(-1.0)}, {u, Coef::constant(-1.0)}};
         if (prev >= 0) terms.push_back({prev, Coef::constant(-1.0)});
         if (t == 2) {
-            const int y = m->add_var(2, "y");
+            const int y = m->add_var(2, "y", 0.0);
             m->var(y).obj = Coef::constant(0.1);
             terms.push_back({y, Coef::constant(-1.0)});
             m->add_row(2, "capacity", Sense::Leq, {{y, Coef::constant(1.0)}, {cap, Coef::constant(-1.0)}}, Coef::constant(0.0));
@@ -3021,7 +3021,7 @@ std::shared_ptr<Model> random_coef_model(double sense) {
     const int d = m->state_id("d"), mult = m->state_id("m"), price = m->state_id("p");
     int prev = -1;
     for (int t = 0; t < 4; ++t) {
-        const int q = m->add_var(t, "q"), I = m->add_var(t, "I"), u = m->add_var(t, "u");
+        const int q = m->add_var(t, "q", 0.0), I = m->add_var(t, "I", 0.0), u = m->add_var(t, "u", 0.0);
         m->var(q).obj = Coef::var(price).mul(sense);
         m->var(q).ub = Coef::constant(15.0);
         m->var(I).obj = Coef::constant(sense * 0.5);
@@ -3156,9 +3156,9 @@ TEST(errors_propagate) {
     // No order or unmet-demand variables: demands 5 and 8 exceed the initial inventory 3 -> infeasible.
     auto m = std::make_shared<Model>("bad");
     const int d = m->state_id("d");
-    const int I0 = m->add_var(0, "I");
+    const int I0 = m->add_var(0, "I", 0.0);
     m->add_row(0, "init", Sense::Eq, {{I0, Coef::constant(1.0)}}, Coef::constant(3.0));
-    const int I1 = m->add_var(1, "I");
+    const int I1 = m->add_var(1, "I", 0.0);
     m->add_row(1, "bal", Sense::Eq, {{I1, Coef::constant(1.0)}, {I0, Coef::constant(-1.0)}}, Coef::var(d).neg());
     SddpOptions o = base_options(3, 4);
     // All nodes: stage-1 nodes 1 and 2 fail in different chunks of the parallel node loop (a chunk
@@ -3294,7 +3294,7 @@ double converge_below(Sddp& s, double limit, int max_passes = 400) {
 
 // The all-nodes forward pass converges to the deterministic equivalent under every cut selection
 // rule (bound never above it), with nested CVaR to the nested-CVaR value of the single-path
-// training, with experience replay, for maximisation and on the two-reservoir lattice (whose
+// training, with experience replay, for maximization and on the two-reservoir lattice (whose
 // posteriors are not the unconditional probabilities). With one node per stage it is the
 // single-path training bit for bit. It rejects forward passes on the process.
 TEST(all_nodes_forward_pass) {

@@ -588,7 +588,7 @@ in the last bits between builds. Results never depend on the thread count, whate
 The default of local builds and of the macOS and Linux wheels (section 1): the profile covers
 Coin-OR, where the time is spent, together with the extension. It costs an instrumented build and
 a few minutes of workload once per source tree and compiler (in CI once per job), and the
-optimized code favours the paths of the workload (training with and without replay, nested CVaR,
+optimized code favors the paths of the workload (training with and without replay, nested CVaR,
 lattice construction, simulation); other uses run as fast as without a profile or faster. With
 LTO across Clp it gave 5.3 % on Linux x86-64 at four threads and 1.9 % on the M1.
 Run time counts, build time does not.

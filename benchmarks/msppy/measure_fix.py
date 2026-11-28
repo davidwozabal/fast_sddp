@@ -6,7 +6,7 @@
 """Optional fix (env CVAR_FIX=1) for MSPPy's msppy.utils.measure.Expectation_AVaR.
 
 MSPPy picks the VaR child kappa by sorting the child values and accumulating probability up to
-1-a (correct), but then puts every child with value >= VaR (minimisation; <= for maximisation)
+1-a (correct), but then puts every child with value >= VaR (minimization; <= for maximization)
 into the CVaR tail *by value*. Children whose value ties with the VaR but come before kappa in the
 sort order are therefore also in the tail. That does not change the risk-adjusted value at the
 trial point (their excess over the VaR is 0), but it changes the cut gradient: the implied child

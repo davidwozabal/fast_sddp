@@ -70,7 +70,7 @@ TEST(uniform_below_values) {
     for (int k = 0; k < 10000; ++k) CHECK(uniform_below(a, 3) < 3);
 }
 
-// Unbiased for an n near 2^64, where taking the word modulo n would favour the low values twice
+// Unbiased for an n near 2^64, where taking the word modulo n would favor the low values twice
 // as often: n = 3 * 2^62, the three thirds [0, 2^62), [2^62, 2^63), [2^63, n) equally likely.
 TEST(uniform_below_unbiased_for_large_n) {
     const std::uint64_t n = 3ull << 62;
@@ -215,7 +215,7 @@ TEST(distribution_and_path_values) {
 }
 
 // The standard normal quantile of the convergence check (AS 241): the values of Python's
-// statistics.NormalDist.inv_cdf, which implements the same algorithm, in the centre and in both
+// statistics.NormalDist.inv_cdf, which implements the same algorithm, in the center and in both
 // tail branches, the symmetry and the ends of the range.
 TEST(normal_quantile_values) {
     const double p[8] = {0.75, 0.9, 0.95, 0.975, 0.99, 0.999, 1e-10, 1e-20};

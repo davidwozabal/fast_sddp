@@ -4,7 +4,7 @@ Every month a retailer buys goods at price c, sells up to the random demand D
 at price p and carries unsold goods to the next month at holding cost h per
 unit. The demand follows a geometric random walk: its logarithm moves by a
 normal step every month, so a month of high demand tends to be followed by
-another one. The retailer maximises the expected profit over T months.
+another one. The retailer maximizes the expected profit over T months.
 
 Run from the repository root, with fast_sddp installed
 (python3 -m pip install .):
@@ -18,24 +18,24 @@ from fast_sddp import (AutoregressiveModel, DecisionProblem,
 
 logging.basicConfig(level=logging.WARNING)
 
-# ------------------------------------------------------------------- data
+# --- data ---
 T = 12          # stages (months), stage 0 is the initial purchase
 p = 1.1         # selling price
 c = 0.9         # purchase price
 h = 0.1         # holding cost per unit carried to the next month
 
-# ------------------------------------------------------- decision problem
-model = DecisionProblem("inventory")   # maximises by default
+# --- decision problem ---
+model = DecisionProblem("inventory")   # maximizes by default
 
 I = [None] * T   # inventory at the end of month t (carried to month t + 1)
 b = [None] * T   # purchases in month t
 s = [None] * T   # sales in month t
 
-I[0] = model.add_variable(0, "I", ub=100)
+I[0] = model.add_variable(0, "I", lb=0, ub=100)
 for t in range(1, T):
-    I[t] = model.add_variable(t, "I", ub=100)
-    b[t] = model.add_variable(t, "b")
-    s[t] = model.add_variable(t, "s")
+    I[t] = model.add_variable(t, "I", lb=0, ub=100)
+    b[t] = model.add_variable(t, "b", lb=0)
+    s[t] = model.add_variable(t, "s", lb=0)
 
 # Objective: the initial purchase, then in every month the revenue minus the
 # purchases and the holding costs.
@@ -47,7 +47,7 @@ for t in range(1, T):
     s[t] <= I[t - 1]                 # sell only what was in stock ...
     s[t] <= rand("D")                # ... and at most the random demand
 
-# ------------------------------------------------------------ uncertainty
+# --- uncertainty ---
 # Geometric random walk: ln D_t = ln D_{t-1} + e_t with independent steps
 # e_t ~ N(-0.02, 0.2^2), from D_0 = 20. The step mean -0.2^2 / 2 keeps the
 # expected demand at 20 in every month while the spread grows. The name "D"
@@ -60,7 +60,7 @@ demand = AutoregressiveModel(
     kind="log",                             # the recursion acts on ln D
 )
 
-# ----------------------------------------------------------- optimisation
+# --- optimization ---
 # Passing a process builds a scenario lattice with nodes_per_stage nodes per
 # stage first. Training stops when a test on the run's test paths certifies,
 # with a one-sided confidence bound of the policy's expected profit, that the
@@ -75,7 +75,7 @@ print("status:", status)
 print(summary[["optimistic_bound", "policy_value", "std_error",
                "test_value", "num_cuts"]].tail(3))
 
-# ------------------------------------------------------------- the policy
+# --- the policy ---
 first = opt.policy.get_first_stage_solution()
 print("initial purchase I(t=0): %.2f" % first.decisions["I"])
 print("marginal value of stock carried into month 1: %.3f"

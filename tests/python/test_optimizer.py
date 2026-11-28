@@ -24,11 +24,11 @@ def newsvendor(T=T, p=1.1, c=0.9, h=0.1):
     b, s, I = ([None] * T for _ in range(3))
     demand = rand("demand")
     model = DecisionProblem()
-    I[0] = model.add_variable(0, "I", ub=100)
+    I[0] = model.add_variable(0, "I", lb=0, ub=100)
     for t in range(1, T):
-        I[t] = model.add_variable(t, "I", ub=100)
-        b[t] = model.add_variable(t, "b")
-        s[t] = model.add_variable(t, "s")
+        I[t] = model.add_variable(t, "I", lb=0, ub=100)
+        b[t] = model.add_variable(t, "b", lb=0)
+        s[t] = model.add_variable(t, "s", lb=0)
     model.obj = -c * I[0] + sum((p * s[t] - c * b[t] - h * (I[t - 1] - s[t])) for t in range(1, T))
     for t in range(1, T):
         I[t] == I[t - 1] + b[t] - s[t]
@@ -45,10 +45,10 @@ def hydro(T=8, init_r=1300.0, g_max=990.0, r_max=5200.0, d=1000.0, cost=40.0):
     problem = DecisionProblem()
     problem.maximize = False
     for t in range(T):
-        r = problem.add_variable(t, "r", ub=r_max)
-        g = problem.add_variable(t, "g", ub=g_max)
-        s = problem.add_variable(t, "s")
-        h = problem.add_variable(t, "h", obj=cost)
+        r = problem.add_variable(t, "r", lb=0, ub=r_max)
+        g = problem.add_variable(t, "g", lb=0, ub=g_max)
+        s = problem.add_variable(t, "s", lb=0)
+        h = problem.add_variable(t, "h", lb=0, obj=cost)
         r == init_r - g - s + rand("inflow")
         g + h == d
         init_r = r
@@ -343,7 +343,7 @@ class Newsvendor(unittest.TestCase):
         self._check_restored(fresh, third, later)
         root = self.opt.get_value_function(0, [20.0])
         x = [cut["decision"]["I"]]
-        # maximisation: the value function is concave, the minimum over its cuts
+        # maximization: the value function is concave, the minimum over its cuts
         self.assertAlmostEqual(root.get_value(x), min(c["objval"] + c["gradient"]["I"] * (x[0] - c["decision"]["I"])
                                                       for c in data["0"]), places=6)
         self.assertEqual(root.size, len(data["0"]))
@@ -426,18 +426,18 @@ class Newsvendor(unittest.TestCase):
 
 
 class BoundTestSymmetry(unittest.TestCase):
-    """The convergence check is the same for a maximisation and for the same problem written as a
-    minimisation (negated objective): the runs mirror each other row by row. Before the fix the
-    minimisation check stopped after one batch of test paths, whatever the precision."""
+    """The convergence check is the same for a maximization and for the same problem written as a
+    minimization (negated objective): the runs mirror each other row by row. Before the fix the
+    minimization check stopped after one batch of test paths, whatever the precision."""
 
     @staticmethod
     def problem(maximize, T=8, p=1.1, c=0.9, h=0.1):
         m = DecisionProblem("inventory")
-        I = [m.add_variable(0, "I", ub=100)] + [None] * (T - 1)
+        I = [m.add_variable(0, "I", lb=0, ub=100)] + [None] * (T - 1)
         obj = -c * I[0]
         for t in range(1, T):
-            I[t] = m.add_variable(t, "I", ub=100)
-            b, s = m.add_variable(t, "b"), m.add_variable(t, "s")
+            I[t] = m.add_variable(t, "I", lb=0, ub=100)
+            b, s = m.add_variable(t, "b", lb=0), m.add_variable(t, "s", lb=0)
             I[t] == I[t - 1] + b - s
             s <= I[t - 1]
             s <= rand("D")
@@ -1009,7 +1009,7 @@ class Hydro(unittest.TestCase):
         worst = self.run_risk(risk_measure="worst_case")
         self.assertEqual(cvar.status, "ITERATION_LIMIT")
         e_n, e_c, e_w = (o.optimistic_bound() for o in (neutral, cvar, worst))
-        self.assertGreater(e_n, 0.0)   # costs (minimisation)
+        self.assertGreater(e_n, 0.0)   # costs (minimization)
         self.assertGreaterEqual(e_c, e_n - 1e-6 * e_n)
         self.assertGreaterEqual(e_w, e_c - 1e-6 * e_c)
         sol = cvar.policy.get_first_stage_solution()

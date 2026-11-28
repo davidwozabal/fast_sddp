@@ -12,7 +12,7 @@
 // with Clp's dual simplex, in parallel over paths. Results are Simulation objects (sddp.hpp), so
 // that the Python layer hands them out like policy simulations.
 //
-// Layout of the horizon LP for the stages t0 .. T-1 (minimisation form; block s holds stage s):
+// Layout of the horizon LP for the stages t0 .. T-1 (minimization form; block s holds stage s):
 //
 //   columns: per stage s: own variables of s (model creation order) | one copy column per initial
 //            resource of s (bounds: the variable's constant bounds, free where a bound is random)
@@ -90,9 +90,9 @@ public:
     /// Simplex iterations of the last solve() (all attempts).
     int last_iterations() const;
 
-    /// Optimal objective, minimisation form, discounted to stage t0.
+    /// Optimal objective, minimization form, discounted to stage t0.
     double objective() const;
-    /// Undiscounted stage objective of stage s at the solution (minimisation form): its own
+    /// Undiscounted stage objective of stage s at the solution (minimization form): its own
     /// columns times their objective coefficients as last written.
     double stage_objective(int s) const;
     /// Values of the own variables of stage s (templates[s].own_vars.size() values).
@@ -105,7 +105,7 @@ public:
     void final_state(int s, double* out) const;
     /// Duals of the linking rows of stage s (templates[s].initial_res.size() values) divided by
     /// gamma^(s - t0), NaN when that weight is 0: the marginal value, in stage-s units and
-    /// minimisation form, of one more unit of each initial resource of stage s.
+    /// minimization form, of one more unit of each initial resource of stage s.
     void linking_duals(int s, double* out) const;
 
     /// Basis status of every column and row (Clp status codes), empty before the first solve.

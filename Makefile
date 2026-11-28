@@ -12,7 +12,7 @@
 #
 # Variables:
 #   COIN_PREFIX=<dir>       an existing Coin-OR prefix with static CoinUtils and Clp, used as it is
-#                           (headers in include/coin-or or include/coin are both recognised).
+#                           (headers in include/coin-or or include/coin are both recognized).
 #                           Default: the Coin-OR pinned in build/coin_versions.txt, built for this
 #                           compiler and NATIVE setting by build/build_coin_unix.sh into
 #                           $(COIN_ROOT)/<variant>-<tuning>-<key> on first use (about one minute
@@ -62,9 +62,7 @@ ifeq ($(strip $(COIN_LTO)),)
 endif
 PGO_FILE := $(if $(strip $(PGO)),$(abspath $(PGO)),)
 
-# ------------------------------------------------------------------------------------------------
-# Coin-OR
-# ------------------------------------------------------------------------------------------------
+# --- Coin-OR ---
 ifeq ($(strip $(COIN_ROOT)),)
   COIN_ROOT := .coin
 endif
@@ -110,9 +108,7 @@ ifneq ($(findstring Accelerate,$(COIN_PC_LIBS)),)
 endif
 COIN_LIBS := $(COIN_ARCHIVES) $(COIN_SYS_LIBS)
 
-# ------------------------------------------------------------------------------------------------
-# Flags
-# ------------------------------------------------------------------------------------------------
+# --- Flags ---
 CXXFLAGS := -std=c++17 -O3 -DNDEBUG -Wall -Wextra -Wno-unused-parameter -Wno-deprecated-declarations
 DEPFLAGS := -MMD -MP
 CFLAGS   := -O2

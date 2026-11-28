@@ -65,7 +65,7 @@ Outputs in ``--out`` (default ``cases/brazil/out/``):
 ``figures.py`` and ``bench_channels.py`` use a run only if
 its fingerprint is that of the current data and its discount factor is the case's
 (``case.stale_run_reason``); ``figures.py`` and ``bench_channels.py`` also skip runs of the TS
-model (``model``). The lines starting with RESULT, CHECK, SIM and HIST summarise the run
+model (``model``). The lines starting with RESULT, CHECK, SIM and HIST summarize the run
 on standard output; the gaps between the path costs and the bound in the progress, RESULT and SIM
 lines are printed for risk-neutral runs only (with ``--risk cvar`` the bound is the nested CVaR
 objective, not the expected cost).
@@ -275,7 +275,7 @@ def main(argv=None) -> None:
                                 a.alpha, a.lam, a.stages, a.discount))
     print("load average at start: %.2f %.2f %.2f" % os.getloadavg())
 
-    # ------------------------------------------------------------------ build
+    # --- build ---
     t0 = time.perf_counter()
     process = (case.build_ts_process if ts else case.build_process)(num_stages=a.stages)
     timing["process_s"] = time.perf_counter() - t0
@@ -315,7 +315,7 @@ def main(argv=None) -> None:
     print("problem built in %.2f s (%d variables, %d constraints), optimizer set up in %.2f s"
           % (timing["problem_s"], len(problem.variables), len(problem.constraints), timing["optimizer_setup_s"]))
 
-    # ------------------------------------------------------------------ training
+    # --- training ---
     cpu0 = resource.getrusage(resource.RUSAGE_SELF)
     risk_neutral = a.risk == "expectation"            # else the bound is the nested CVaR objective
     lb, secs, counts, timing["train_wall_s"] = train(opt, a.iterations, a.progress, risk_neutral)
@@ -361,7 +361,7 @@ def main(argv=None) -> None:
     if a.inspect:
         inspect(opt, process, a, threads)
 
-    # ------------------------------------------------------------------ evaluation
+    # --- evaluation ---
     ev = {}
     if not a.no_eval:
         policy = opt.policy
@@ -443,7 +443,7 @@ def main(argv=None) -> None:
                      timing["ts_hist_inflow_max_rel_dev"]))
     np.savez(out / (pre + "_eval.npz"), lower_bound=lb, path_cost=pc, **ev)
 
-    # ------------------------------------------------------------------ persistence
+    # --- persistence ---
     t0 = time.perf_counter()
     if a.vf_format == "binary":
         lattice.save(str(out / (pre + "_lattice.bin")))

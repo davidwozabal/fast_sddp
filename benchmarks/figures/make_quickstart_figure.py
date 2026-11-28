@@ -18,18 +18,18 @@ plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "legend.fontsize": 8, 
                      "ytick.labelsize": 8, "axes.spines.top": False, "axes.spines.right": False,
                      "legend.frameon": False})
 
-# ------------------------------------------------------------------ Listing lst:quickstart, verbatim
+# --- Listing lst:quickstart, verbatim ---
 from fast_sddp import AutoregressiveModel, DecisionProblem, DynamicOptimizer, NormalDist, rand
 import matplotlib.pyplot as plt
 
 T, p, c, h = 12, 1.1, 0.9, 0.1              # months, price, cost, holding cost
 model = DecisionProblem("inventory")        # maximizes by default
-I = [model.add_variable(0, "I", ub=100)] + [None] * (T - 1)
+I = [model.add_variable(0, "I", lb=0, ub=100)] + [None] * (T - 1)
 obj = -c * I[0]
 for t in range(1, T):
-    I[t] = model.add_variable(t, "I", ub=100)    # inventory (state variable)
-    b = model.add_variable(t, "b")               # purchases
-    s = model.add_variable(t, "s")               # sales
+    I[t] = model.add_variable(t, "I", lb=0, ub=100)    # inventory (state variable)
+    b = model.add_variable(t, "b", lb=0)               # purchases
+    s = model.add_variable(t, "s", lb=0)               # sales
     I[t] == I[t - 1] + b - s                     # inventory balance
     s <= I[t - 1]                                # sell only what is in stock
     s <= rand("D")                               # ... and at most the demand
@@ -48,7 +48,7 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
 opt.plot_convergence(ax=ax1)                      # bounds and convergence checks
 sim.plot_stage_objective(cumsum=True, ax=ax2)     # cumulative profit on 10,000 paths
 
-# ------------------------------------------------------------------ end of the listing
+# --- end of the listing ---
 _t1 = time.perf_counter()
 import math
 from statistics import NormalDist as _Normal

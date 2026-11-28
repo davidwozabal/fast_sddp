@@ -111,7 +111,7 @@ void solve_or_throw(StageLp& lp, int t, int node, const std::string& dir);
 /// Directory for error dumps: `dir`, or the system temporary directory when it is empty.
 std::string error_directory(const std::string& dir);
 
-/// Minimisation-form value -> user sense.
+/// Minimization-form value -> user sense.
 inline double user_sense(bool maximize, double v) { return maximize ? -v : v; }
 
 }  // namespace detail

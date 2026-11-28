@@ -43,7 +43,7 @@ CASE_LABEL = {
     "portfolio100": r"Portfolio, $100$ nodes",
 }
 RISK_LABEL = {"neutral": "neutral", "cvar": "CVaR"}
-# optimisation sense of the cases (as in their exports, benchmarks/data/<case>.sddpjl.json)
+# optimization sense of the cases (as in their exports, benchmarks/data/<case>.sddpjl.json)
 MAXIMIZE = {
     "getting_started": True, "gas": True, "battery": True, "aggregate": True, "riskmeasure": True,
     "portfolio100": True, "portfolio100_m20_i50": True,
@@ -53,7 +53,7 @@ SEEDED = re.compile(r"(^|_)s\d+$")               # tags of seeded runs, e.g. tim
 SKIP_IN_NAME = ("smoke", "probe", "dev")           # as harness/time_to_target.py
 SKIP_PREFIXES = ("sddpjl_clp_",)                   # SDDP.jl + Clp is not in the paper
 
-# ---------------------------------------------------------------- paths, loading, provenance
+# --- paths, loading, provenance ---
 
 _CACHE = {}
 READ = {}          # path relative to RESULTS -> (commit, dirty, date) of every result file read
@@ -137,7 +137,7 @@ def memory_limited(d):
     return str(d.get("status", "")).upper() == "MEMORY_LIMIT"
 
 
-# ---------------------------------------------------------------- medians and rounding
+# --- medians and rounding ---
 
 def median(xs):
     xs = list(xs)
@@ -207,10 +207,10 @@ def fmt_signed(x, nd=2):
     return "$%s%s$" % ("-" if r < 0 else "+", format(abs(r), "f"))
 
 
-# ---------------------------------------------------------------- two-sided paired t-test (Student's t)
+# --- two-sided paired t-test (Student's t) ---
 
 def _betacf(a, b, x):
-    """Continued fraction of the regularised incomplete beta function (modified Lentz)."""
+    """Continued fraction of the regularized incomplete beta function (modified Lentz)."""
     tiny, eps = 1e-300, 1e-15
     qab, qap, qam = a + b, a + 1.0, a - 1.0
     c, d = 1.0, 1.0 - qab * x / qap
@@ -237,7 +237,7 @@ def _betacf(a, b, x):
 
 
 def betai(a, b, x):
-    """Regularised incomplete beta function I_x(a, b)."""
+    """Regularized incomplete beta function I_x(a, b)."""
     if x <= 0.0:
         return 0.0
     if x >= 1.0:
@@ -265,7 +265,7 @@ def stars(p):
     return "***" if p < 0.001 else "**" if p < 0.01 else "*" if p < 0.05 else ""
 
 
-# ---------------------------------------------------------------- rows of a table
+# --- rows of a table ---
 
 class Cell:
     """The text of a cell as printed and its unrounded value (None for labels and --)."""

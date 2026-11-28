@@ -78,9 +78,7 @@ option(FSDDP_BUILD_PYTHON "Build the Python extension" ON)
 option(FSDDP_PYTHON_INPLACE "Write the extension into python/fast_sddp/" OFF)
 set(FSDDP_MIMALLOC "" CACHE PATH "mimalloc object file, static library or prefix (optional)")
 
-# ------------------------------------------------------------------------------------------------
-# Coin-OR (CoinUtils, Clp): imported static libraries from COIN_PREFIX or the pinned build
-# ------------------------------------------------------------------------------------------------
+# --- Coin-OR (CoinUtils, Clp): imported static libraries from COIN_PREFIX or the pinned build ---
 # A changed pin re-runs the configure step, which then builds (or finds) the new version.
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
              "${CMAKE_CURRENT_SOURCE_DIR}/build/coin_versions.txt")
@@ -318,9 +316,7 @@ function(fsddp_link_allocator tgt)
     endif()
 endfunction()
 
-# ------------------------------------------------------------------------------------------------
-# Core library: src/<module>/*.cpp and the LAPACK stubs src/*.c
-# ------------------------------------------------------------------------------------------------
+# --- Core library: src/<module>/*.cpp and the LAPACK stubs src/*.c ---
 file(GLOB FSDDP_CXX_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*/*.cpp")
 file(GLOB FSDDP_C_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.c")
 
@@ -349,9 +345,7 @@ if(FSDDP_BUILD_TESTS)
     endforeach()
 endif()
 
-# ------------------------------------------------------------------------------------------------
-# Python extension fast_sddp._fast_sddp
-# ------------------------------------------------------------------------------------------------
+# --- Python extension fast_sddp._fast_sddp ---
 if(FSDDP_BUILD_PYTHON)
     find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
     if(NOT pybind11_DIR)

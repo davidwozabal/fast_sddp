@@ -95,7 +95,7 @@ std::uint64_t rule_code(CutSelection s) {
     return 0;
 }
 
-// ------------------------------------------------------------------------------ writer
+// --- writer ---
 
 // Buffered writer to "<path>.part"; commit() stores the checksum in the header and renames the
 // finished file to `path`. Without commit (an exception) the partial file is removed. Every byte
@@ -193,7 +193,7 @@ private:
     Xxh64 hash_;
 };
 
-// ------------------------------------------------------------------------------ reader
+// --- reader ---
 
 // The whole file in one buffer (8-byte aligned); array<T>(n) returns a pointer to the next n
 // elements (byte-swapped in place on big-endian hosts) and skips the padding.
@@ -317,7 +317,7 @@ private:
     std::size_t pos_ = 0;
 };
 
-// ------------------------------------------------------------------------------ hashing
+// --- hashing ---
 
 // Word-wise FNV-1a over splitmix64-mixed 64-bit words.
 struct Hasher {
@@ -383,7 +383,7 @@ std::uint64_t lattice_fingerprint(const Lattice& l) {
     return h.h;
 }
 
-// ------------------------------------------------------------------------------ value functions
+// --- value functions ---
 
 // Writes the records in the order listed at the top of this file.
 void save_value_function(const Sddp& sddp, const std::string& path, bool include_archive) {
@@ -520,8 +520,8 @@ ValueFunctionFileInfo load_value_function(Sddp& sddp, const std::string& path) {
         r.fail(format("saved for a model with %llu stages, this model has %d", static_cast<unsigned long long>(file_T), T));
     const bool file_max = r.u64() != 0;
     if (file_max != model.maximize())
-        r.fail(format("saved for a %s problem, this model is a %s problem", file_max ? "maximisation" : "minimisation",
-                      model.maximize() ? "maximisation" : "minimisation"));
+        r.fail(format("saved for a %s problem, this model is a %s problem", file_max ? "maximization" : "minimization",
+                      model.maximize() ? "maximization" : "minimization"));
     auto join = [](const std::vector<std::string>& v) {
         std::string s = "[";
         for (std::size_t k = 0; k < v.size(); ++k) s += (k ? ", " : "") + v[k];
@@ -734,7 +734,7 @@ ValueFunctionFileInfo load_value_function(Sddp& sddp, const std::string& path) {
     return info;
 }
 
-// ------------------------------------------------------------------------------ lattices
+// --- lattices ---
 
 void save_lattice(const Lattice& l, const std::string& path) {
     Writer w(path, "lattice file");

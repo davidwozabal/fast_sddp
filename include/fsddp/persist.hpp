@@ -29,7 +29,7 @@ namespace fsddp {
 constexpr std::uint64_t kBinaryFormatVersion = 5;
 
 /// 64-bit hash of a lattice's node counts, node values, root probabilities and forward transition
-/// probabilities as stored (exact bit patterns; a shared stage by its one row). Value-function files store it to recognise their lattice.
+/// probabilities as stored (exact bit patterns; a shared stage by its one row). Value-function files store it to recognize their lattice.
 std::uint64_t lattice_fingerprint(const Lattice& lattice);
 
 /// What load_value_function read.

@@ -74,7 +74,9 @@ All quantities are in units of the product.
    (``s``).
 
 :meth:`~fast_sddp.DecisionProblem.add_variable` creates every variable
-with its default bounds 0 and :math:`\infty`. The resource state consists
+with the lower bound
+:paramref:`lb=0 <fast_sddp.DecisionProblem.add_variable.params.lb>` and
+no upper bound. The resource state consists
 of the stock :math:`I_t` and the capacity :math:`C`. The capacity belongs
 to stage 0, but it appears in the constraint :math:`x_t \le C` of every
 later stage. fast_sddp therefore carries it from stage to stage, and the
@@ -149,7 +151,7 @@ benchmarks from the process:
 Formulation
 -----------
 
-The firm maximises the expected profit:
+The firm maximizes the expected profit:
 
 .. math::
 
@@ -204,7 +206,7 @@ The benchmarks solve the case twice:
    :paramref:`cvar_lambda=0.25
    <fast_sddp.DynamicOptimizer.params.cvar_lambda>`).
 
-With the nested risk measure, the firm maximises
+With the nested risk measure, the firm maximizes
 
 .. math::
 
@@ -255,7 +257,7 @@ Step by step:
 
 1. :class:`~fast_sddp.DecisionProblem` collects the variables and the
    constraints, and :attr:`~fast_sddp.DecisionProblem.maximize` makes it a
-   maximisation (the default).
+   maximization (the default).
    :meth:`~fast_sddp.DecisionProblem.add_variable` creates a variable of a
    stage, with its objective coefficient
    :paramref:`~fast_sddp.DecisionProblem.add_variable.params.obj`.

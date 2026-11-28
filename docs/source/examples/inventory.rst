@@ -73,7 +73,9 @@ All quantities are in units of the product.
    (``s``).
 
 :meth:`~fast_sddp.DecisionProblem.add_variable` creates every variable
-with its default bounds 0 and :math:`\infty`. The stock :math:`I_t` links
+with the lower bound
+:paramref:`lb=0 <fast_sddp.DecisionProblem.add_variable.params.lb>` and
+no upper bound. The stock :math:`I_t` links
 stage :math:`t` with stage :math:`t+1`. It is the resource state of the
 problem, and the value functions of the optimizer are functions of it.
 
@@ -124,7 +126,7 @@ benchmarks from the process:
 Formulation
 -----------
 
-The retailer maximises the expected profit:
+The retailer maximizes the expected profit:
 
 .. math::
 
@@ -175,7 +177,7 @@ The benchmarks solve the case twice:
    :paramref:`cvar_lambda=0.25
    <fast_sddp.DynamicOptimizer.params.cvar_lambda>`).
 
-With the nested risk measure, the retailer maximises
+With the nested risk measure, the retailer maximizes
 
 .. math::
 
@@ -232,7 +234,7 @@ Step by step:
 
 1. :class:`~fast_sddp.DecisionProblem` collects the variables and the
    constraints, and :attr:`~fast_sddp.DecisionProblem.maximize` makes it a
-   maximisation (the default).
+   maximization (the default).
    :meth:`~fast_sddp.DecisionProblem.add_variable` creates a variable of a
    stage, and :attr:`~fast_sddp.DecisionProblem.obj` is the objective.
 2. Comparing a variable with an expression or with another variable
@@ -303,13 +305,14 @@ the 1,000 lowest profits.
    the policy on the new paths, 39.3257, lies 0.0258 below it, less than
    one standard error. The difference also contains the error of the
    lattice as a model of the demand process.
-3. The initial stock 21.8910 is close to the best stock for one stage,
-   the solution of the newsvendor problem. A unit short costs the margin
-   :math:`p - c = 0.2`, a unit too many the holding cost :math:`h = 0.1`,
-   since it is sold later. The best stock is the quantile of :math:`D_t`
-   at the level :math:`0.2 / (0.2 + 0.1) = 2/3`,
-   :math:`e^{3 + 0.2 \cdot 0.4307} = 21.89`, with 0.4307 the 2/3 quantile
-   of :math:`N(0, 1)`.
+3. The initial stock 21.8910 is close to the best stock for one stage, the
+   solution of the newsvendor problem. A unit short costs the margin
+   :math:`p - c = 0.2`, a unit too many the holding cost :math:`h = 0.1`, since
+   it is sold later.
+
+   The best stock is the quantile of :math:`D_t` at the level
+   :math:`0.2 / (0.2 + 0.1) = 2/3`, :math:`e^{3 + 0.2 \cdot 0.4307} = 21.89`,
+   with 0.4307 the 2/3 quantile of :math:`N(0, 1)`.
 4. With the nested risk measure, the optimistic bound 35.2889 bounds the
    nested risk measure, not the expected profit, and lies below the mean
    profit 38.9527. The risk-averse retailer starts with less stock,

@@ -37,7 +37,7 @@ LIBS = [(FAST, "fast_t4_budget{b}_s1", "#2a78d6", "-", 1.6),
         ("SDDP.jl + HiGHS", "sddpjl_highs_t4_budget{b}_s1", "#1baf7a", (0, (5, 1.5, 1, 1.5)), 1.2),
         ("MSPPy", "msppy_cvarfix_t1_budget{b}_s1", "#eda100", (0, (1, 1.2)), 1.4),
         ("StOpt", None, "#e87ba4", (0, (8, 2)), 1.2)]
-# (case folder, variant, title, budget in seconds, maximisation, y limits)
+# (case folder, variant, title, budget in seconds, maximization, y limits)
 PORTFOLIO = os.environ.get("BOUNDS_PORTFOLIO", "portfolio100_m20_i50")
 FAST_TAG = os.environ.get("BOUNDS_FAST_TAG", "nodes_s1")
 # (case folder, variant, library) -> result file relative to the results directory, instead of the library's tag

@@ -67,11 +67,14 @@ Value functions
 ---------------
 
 Binary files store the complete state of the cut pools: every active cut (and, with
-:paramref:`include_archive=True <fast_sddp.DynamicOptimizer.save_value_function.params.include_archive>`, the archived ones) with exact coefficients, the trial points and, for
-``"level1"``, the best cut at every stored point. They also store the state of the stage LPs that
-decides which of several optimal solutions the simplex method returns (the LP row of every cut
-and the basis of every node), so that a policy loaded into a fresh optimizer makes exactly the
-same decisions as the saving optimizer, bit for bit, for the same paths and number of threads:
+:paramref:`include_archive=True
+<fast_sddp.DynamicOptimizer.save_value_function.params.include_archive>`, the archived ones) with
+exact coefficients, the trial points and, for ``"level1"``, the best cut at every stored point.
+
+They also store the state of the stage LPs that decides which of several optimal solutions the
+simplex method returns (the LP row of every cut and the basis of every node), so that a policy
+loaded into a fresh optimizer makes exactly the same decisions as the saving optimizer, bit for bit,
+for the same paths and number of threads:
 
 .. code-block:: python
 
@@ -85,12 +88,12 @@ same decisions as the saving optimizer, bit for bit, for the same paths and numb
    info = opt.load_value_function("case.vf")     # same bound as before
    opt.solve()                                    # continue training
 
-A value-function file records the model (stage count, objective sense, resources per stage)
-and a fingerprint of the lattice (node counts and a hash of node values and transition
-probabilities). Loading it into an optimizer with another model or lattice raises
-:class:`RuntimeError`, as do files of an unknown format version and truncated or corrupt files; the
-optimizer is unchanged in that case. Writing goes through a temporary file ``<path>.part`` that
-is renamed when complete.
+A value-function file records the model (stage count, objective sense, resources per stage) and a
+fingerprint of the lattice (node counts and a hash of node values and transition probabilities).
+
+Loading it into an optimizer with another model or lattice raises :class:`RuntimeError`, as do files
+of an unknown format version and truncated or corrupt files. The optimizer is unchanged in that
+case. Writing goes through a temporary file ``<path>.part`` that is renamed when complete.
 
 JSON export and import go through :meth:`DynamicOptimizer.export_value_function` and
 :meth:`DynamicOptimizer.import_value_function`:
@@ -102,14 +105,16 @@ JSON export and import go through :meth:`DynamicOptimizer.export_value_function`
    # import (text or the parsed dict)
    other.import_value_function(text)
 
-The JSON object maps every non-leaf node (running index) to its active cuts, oldest first, each
-as ``{"objval": value at the trial point, "decision": {resource: trial point}, "gradient":
-{resource: slope}}`` in the problem's sense. The additional key ``"trial_points"`` holds the
-trial-point tables and the trial point of every cut; with it, an import restores the cut pools
-completely (the active cuts and the values at all stored trial points equal the exported ones),
-and further training treats the imported cuts like its own. JSON files without
-``"trial_points"`` (for example written by other tools) are imported cut by cut; such cuts stay
-in the LPs for good.
+The JSON object maps every non-leaf node (running index) to its active cuts, oldest first, each as
+``{"objval": value at the trial point, "decision": {resource: trial point}, "gradient": {resource:
+slope}}`` in the problem's sense.
+
+The additional key ``"trial_points"`` holds the trial-point tables and the trial point of every cut.
+With it, an import restores the cut pools completely (the active cuts and the values at all stored
+trial points equal the exported ones), and further training treats the imported cuts like its own.
+
+JSON files without ``"trial_points"`` (for example written by other tools) are imported cut by cut.
+Such cuts stay in the LPs for good.
 
 For large problems the binary format is much smaller and faster: on a 120-stage case with 100
 nodes per stage and about half a million cuts the binary file was 3.7 times smaller than the

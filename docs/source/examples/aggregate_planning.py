@@ -28,7 +28,7 @@ from fast_sddp import (
     rand,
 )
 
-# ---------------------------------------------------------------- data
+# --- data ---
 T = 12          # stages 0, ..., T - 1 (months)
 C_K = 15.0      # capacity cost
 C_P = 3.0       # production cost
@@ -37,23 +37,23 @@ SIGMA = 0.2     # standard deviation of the logarithm of the growth factor
 D0 = 5.0        # demand at stage 0
 NODES = 100     # nodes per stage of the lattice
 
-# ---------------------------------------------------------------- model
+# --- model ---
 model = DecisionProblem("AggregatePlanning")
 model.maximize = True
-cap = model.add_variable(0, "C", obj=-C_K)      # capacity
-stock = model.add_variable(0, "I", obj=-C_P)    # initial stock I_0
+cap = model.add_variable(0, "C", lb=0, obj=-C_K)      # capacity
+stock = model.add_variable(0, "I", lb=0, obj=-C_P)    # initial stock I_0
 stock <= cap            # with a variable: a constraint, I_0 <= C
 for t in range(1, T):
-    inv = model.add_variable(t, "I")            # stock I_t after the sales
-    x = model.add_variable(t, "x", obj=-C_P)    # production
-    s = model.add_variable(t, "s", obj=P)       # sales
+    inv = model.add_variable(t, "I", lb=0)          # stock I_t after the sales
+    x = model.add_variable(t, "x", lb=0, obj=-C_P)  # production
+    s = model.add_variable(t, "s", lb=0, obj=P)     # sales
     inv == stock - s + x    # inventory balance
     stock = inv             # the stock carried to stage t + 1
     s <= rand("D")          # with a random value: the bound D_t
     s <= stock              # s_t <= I_t, the stock after the sales
     x <= cap                # the stage-0 capacity, carried to stage t
 
-# ---------------------------------------------------------------- demand
+# --- demand ---
 # D_t = D_{t-1} e_t with ln e_t ~ N(-SIGMA^2 / 2, SIGMA^2) independent, so
 # that E e_t = 1. With kind="geometric" the error is the factor e_t.
 demand = AutoregressiveModel(
@@ -72,7 +72,7 @@ lattice = Lattice.from_process(
     seed=1,
 )
 
-# ---------------------------------------------------------------- training
+# --- training ---
 # The two variants of the benchmarks, with the seed 1. With min_iterations
 # equal to max_iterations, each runs exactly this many iterations.
 neutral = DynamicOptimizer(

@@ -157,7 +157,7 @@ benchmarks from the process:
 Formulation
 -----------
 
-The battery maximises the expected profit:
+The battery maximizes the expected profit:
 
 .. math::
 
@@ -204,7 +204,7 @@ The benchmarks solve the case twice:
    :paramref:`cvar_lambda=0.25
    <fast_sddp.DynamicOptimizer.params.cvar_lambda>`).
 
-With the nested risk measure, the battery maximises
+With the nested risk measure, the battery maximizes
 
 .. math::
 
@@ -254,7 +254,7 @@ Step by step:
 
 1. :class:`~fast_sddp.DecisionProblem` collects the variables and the
    constraints, and :attr:`~fast_sddp.DecisionProblem.maximize` makes it a
-   maximisation (the default).
+   maximization (the default).
    :meth:`~fast_sddp.DecisionProblem.add_variable` creates a variable of a
    stage with its bounds.
 2. Comparing a variable with an expression creates a constraint, here the

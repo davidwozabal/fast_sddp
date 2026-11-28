@@ -1,7 +1,7 @@
 """Aggregate planning with capacity investment.
 
 T = 12 monthly stages (0..11), capacity cost c_k = 15, production cost c_p = 3, sales price p = 5,
-maximised, undiscounted (discount factor 1, set explicitly).
+maximized, undiscounted (discount factor 1, set explicitly).
 Stage 0: capacity C >= 0 (reward -c_k C) and initial stock I_0 >= 0 produced at cost c_p, with
 I_0 <= C. Stages t = 1..11: inventory I_t, production x_t (cost c_p), sales s_t (price p), all >= 0,
     I_t = I_{t-1} - s_t + x_t,    s_t <= D_t (random bound),    s_t <= I_t,    x_t <= C.
@@ -28,13 +28,13 @@ NODES = 100         # nodes per stage
 def build_problem(lib):
     model = lib.DecisionProblem("AggregatePlanning")
     model.maximize = True
-    cap = model.add_variable(0, "C", obj=-C_K)
-    stock = model.add_variable(0, "I", obj=-C_P)
+    cap = model.add_variable(0, "C", lb=0, obj=-C_K)
+    stock = model.add_variable(0, "I", lb=0, obj=-C_P)
     stock <= cap                                   # variable on the right: a constraint
     for t in range(1, T):
-        inv = model.add_variable(t, "I")
-        x = model.add_variable(t, "x", obj=-C_P)
-        s = model.add_variable(t, "s", obj=P)
+        inv = model.add_variable(t, "I", lb=0)
+        x = model.add_variable(t, "x", lb=0, obj=-C_P)
+        s = model.add_variable(t, "s", lb=0, obj=P)
         inv == stock - s + x                       # inventory balance
         stock = inv
         s <= lib.rand("D")                         # random upper bound of the sales
@@ -59,7 +59,7 @@ def variants():
     return {
         "neutral": {"iterations": 500, "interval": 10, "fast": dict(disc)},
         # Nested CVaR with the parameters of the brazil50 template, to compare the risk measures on a
-        # maximisation problem (lower tail of profits).
+        # maximization problem (lower tail of profits).
         "cvar": {"iterations": 800, "interval": 10,
                  "fast": dict(disc, risk_measure="nested_cvar", cvar_alpha=0.1, cvar_lambda=0.25)},
     }

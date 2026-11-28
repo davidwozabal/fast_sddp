@@ -83,13 +83,15 @@ share: a simulation is not copied on its way to Python, and the arrays, the data
 the polars frame look at the same numbers. Modifying an array therefore modifies the simulation;
 use ``.copy()`` for a private array.
 
-``total_objective.mean()`` estimates the value of the policy; on the lattice it can be compared
-with the bound :meth:`DynamicOptimizer.optimistic_bound` (for a minimisation the bound is a
-lower bound of the expected cost, for a maximisation an upper bound of the expected reward, up
-to sampling error). :doc:`benchmarks` adds the lookahead policy of an :class:`Averager` and the
-clairvoyant bound of :class:`Clairvoyant`, simulated on the same paths with the same seed.
-:attr:`Simulation.paths` returns the simulated states as a :class:`TimeSeriesSample`, for
-example to evaluate another policy with :meth:`Policy.simulate_paths` on exactly these paths.
+``total_objective.mean()`` estimates the value of the policy. On the lattice it can be compared with
+the bound :meth:`DynamicOptimizer.optimistic_bound` (for a minimization the bound is a lower bound
+of the expected cost, for a maximization an upper bound of the expected reward, up to sampling
+error).
+
+:doc:`benchmarks` adds the lookahead policy of an :class:`Averager` and the clairvoyant bound of
+:class:`Clairvoyant`, simulated on the same paths with the same seed. :attr:`Simulation.paths`
+returns the simulated states as a :class:`TimeSeriesSample`, for example to evaluate another policy
+with :meth:`Policy.simulate_paths` on exactly these paths.
 
 Data frames and plots
 ---------------------
@@ -141,7 +143,7 @@ spaghetti plots or box plots over the stages (see :mod:`fast_sddp.plotting`):
 They draw on new axes or on the axes given as :paramref:`~fast_sddp.Simulation.plot_decision.params.ax`, label empty axis labels (the name of
 :attr:`Simulation.index` and the plotted quantity), show dates on the x axis after
 :meth:`~Simulation.set_date_range`, and give the axes a light style
-(:func:`fast_sddp.plotting.style_axes`); the default colours are the blue and orange of
+(:func:`fast_sddp.plotting.style_axes`); the default colors are the blue and orange of
 :mod:`fast_sddp.plotting`, also used by :meth:`DynamicOptimizer.plot_convergence`.
 
 Value functions

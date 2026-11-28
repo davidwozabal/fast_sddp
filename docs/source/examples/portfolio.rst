@@ -4,7 +4,7 @@ Portfolio
 The portfolio case is one of the two large test problems of the paper
 (Section 4.1): the portfolio selection problem of MSPPy's documentation
 with an asset universe of 100 stocks. An investor rebalances a portfolio
-over 13 weekly stages under proportional transaction costs and maximises
+over 13 weekly stages under proportional transaction costs and maximizes
 the risk-adjusted terminal wealth. The returns follow a single-index model
 whose market return is an autoregressive process with GARCH errors.
 
@@ -74,7 +74,9 @@ For the stages :math:`t = 0, \ldots, T-2` and the stocks :math:`i = 1,
 5. :math:`W`: the terminal wealth at stage :math:`T-1` (``wealth``).
 
 :meth:`~fast_sddp.DecisionProblem.add_variable` gives every variable the
-bounds 0 and :math:`\infty`: the investor neither sells short nor borrows.
+lower bound
+:paramref:`lb=0 <fast_sddp.DecisionProblem.add_variable.params.lb>` and
+no upper bound: the investor neither sells short nor borrows.
 A position is a value, not a number of shares, so it grows with the gross
 return of its stock.
 
@@ -119,7 +121,7 @@ for :math:`t = 1, \ldots, T-1`, with independent :math:`e_t \sim N(0,
 
 The coefficients are those of MSPPy's portfolio example (Ding, Ahmed and
 Shapiro 2019). Its data are copied unchanged into ``cases/portfolio/data/``
-of the repository, with MSPPy's licence and a README on their origin:
+of the repository, with MSPPy's license and a README on their origin:
 
 1. ``coefficients.csv`` holds :math:`\alpha_i`, :math:`\beta_i` and
    :math:`\sigma_i` (the columns ``alpha``, ``beta`` and ``epsilon``) of
@@ -188,7 +190,7 @@ Lattice
 
 In the experiment of :doc:`the tutorial <../tutorials/portfolio>`
 (section 4), one lattice on all 102 variables keeps only about ten of the
-100 nodes per stage it is asked for. The case therefore discretises the
+100 nodes per stage it is asked for. The case therefore discretizes the
 market state and the idiosyncratic returns separately and combines the two
 lattices:
 
@@ -237,7 +239,7 @@ and a stagewise independent lattice of sampled idiosyncratic returns with
 Formulation
 -----------
 
-The investor maximises the nested risk measure of the terminal wealth
+The investor maximizes the nested risk measure of the terminal wealth
 (see `Risk measures`_):
 
 .. math::
@@ -355,7 +357,7 @@ Step by step:
    :class:`~fast_sddp.TimeSeriesSample` and builds the market lattice,
    ``noise_lattice`` the idiosyncratic lattice and ``build_lattice`` their
    product (see `Lattice`_).
-3. ``build_problem``: a :class:`~fast_sddp.DecisionProblem` maximises by
+3. ``build_problem``: a :class:`~fast_sddp.DecisionProblem` maximizes by
    default (:attr:`~fast_sddp.DecisionProblem.maximize`). The gross return
    of stock :math:`i` is an expression of the node's market return and
    idiosyncratic return, written with :func:`~fast_sddp.rand`. It is the
@@ -419,6 +421,15 @@ Output
      mean 110.11 (standard error 0.18)
      mean of the lowest 25 %: 99.89
      bank only: 100.60
+
+These numbers come from one build of fast_sddp on an Apple M1. Other
+builds round differently in the last digits: another compiler, other
+optimization flags, another profile of the profile-guided optimization or
+another processor. Over 50 iterations these differences grow.
+
+Two other builds on the same computer gave the optimistic bounds 104.4524
+and 104.4754, with other positions at stage 0. Each build repeats its own
+numbers exactly.
 
 The standard error is the standard deviation of the 2,000 terminal
 wealths divided by :math:`\sqrt{2{,}000} = 44.7`. The mean of the lowest
@@ -502,9 +513,10 @@ stage, the row "Portfolio, 100 nodes" of the table of Appendix A. SDDP.jl
 and MSPPy train on the same lattice, with the gross returns evaluated at
 every node.
 
-The script repeats the training with the seed 1. Its lattice is that of
-the benchmarks bit for bit, and the optimistic bounds of its 50 iterations
-agree bit for bit with the first 50 of the stored run
+The script repeats the training with the seed 1. With the build of the
+benchmarks, its lattice is that of the benchmarks bit for bit, and the
+optimistic bounds of its 50 iterations agree bit for bit with the first 50
+of the stored run
 ``benchmarks/results_m1/portfolio100_m20_i50/cvar/fast_t4_fix100_s1.json``.
 That run reaches the bound 104.2080 after 100 iterations, and the run of
 one hour (``fast_t4_nodes_s1.json``) reaches 104.0286 after 1,061

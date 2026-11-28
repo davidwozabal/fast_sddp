@@ -118,9 +118,7 @@ def _log(msg):
     print(f"fast-sddp: {msg}")
 
 
-# ----------------------------------------------------------------------------------------------
-# Sources and header dependencies
-# ----------------------------------------------------------------------------------------------
+# --- Sources and header dependencies ---
 
 def _sources():
     """C++ sources of the core (src/<module>/*.cpp), plain C sources (src/*.c) and the binding.
@@ -148,9 +146,7 @@ def _headers():
     return hdrs
 
 
-# ----------------------------------------------------------------------------------------------
-# Coin-OR: the given prefix, or the pinned build of build/coin_versions.txt
-# ----------------------------------------------------------------------------------------------
+# --- Coin-OR: the given prefix, or the pinned build of build/coin_versions.txt ---
 
 _COIN_STAMP = os.path.join("share", "fsddp-coin-stamp")
 
@@ -310,9 +306,7 @@ def _find_coin(compiler, native, pgo, coin_lto):
              "the build compiles the pinned Coin-OR itself (docs/dev/BUILDING.md, section 1).")
 
 
-# ----------------------------------------------------------------------------------------------
-# mimalloc
-# ----------------------------------------------------------------------------------------------
+# --- mimalloc ---
 
 class Mimalloc:
     """How mimalloc enters the extension.
@@ -419,9 +413,7 @@ def _object_link_args(path):
     return ["-Wl,--whole-archive", path, "-Wl,--no-whole-archive"]
 
 
-# ----------------------------------------------------------------------------------------------
-# Windows compiler selection
-# ----------------------------------------------------------------------------------------------
+# --- Windows compiler selection ---
 
 def _win_compiler_choice():
     """FSDDP_WIN_COMPILER in lower case: "auto" (the default; clang-cl if found, else MSVC with a
@@ -583,9 +575,7 @@ def _restore_msvc_ltcg(compiler):
             lst.append("/LTCG")
 
 
-# ----------------------------------------------------------------------------------------------
-# Flags per platform
-# ----------------------------------------------------------------------------------------------
+# --- Flags per platform ---
 
 if SYSTEM == "Darwin":
     # 11.0 is the first macOS release on arm64 and the deployment target of the wheels.
@@ -646,9 +636,7 @@ def _unix_cxx(compiler):
     return words[0] if words else "c++"
 
 
-# ----------------------------------------------------------------------------------------------
-# The fastest build by default: clang, Coin-OR as ThinLTO bitcode, profile-guided optimization
-# ----------------------------------------------------------------------------------------------
+# --- The fastest build by default: clang, Coin-OR as ThinLTO bitcode, profile-guided optimization ---
 
 def _choose_compiler():
     """FSDDP_COMPILER on Linux: "auto" (default) builds with clang and clang++ from the PATH when

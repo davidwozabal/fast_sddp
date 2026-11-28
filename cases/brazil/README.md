@@ -32,7 +32,7 @@ README).
 The case's data are in `data/`, copied unchanged from the example data of MSPPy, the multi-stage
 stochastic programming package of Lingquan Ding, Shabbir Ahmed and Alexander Shapiro
 (<https://github.com/lingquant/msppy>, folder `doc/source/examples/hydro_thermal/data`, commit
-`bdb10ef7`, BSD 3-clause licence in `data/LICENSE-MSPPy`). `data/README.md` gives the file
+`bdb10ef7`, BSD 3-clause license in `data/LICENSE-MSPPy`). `data/README.md` gives the file
 layout and the checksums. Citations:
 
 * L. Ding, S. Ahmed and A. Shapiro, "A Python package for multi-stage stochastic programming",
@@ -118,7 +118,7 @@ complete years of the record):
 ## 3. System model (MSPPy's formulation; stage `t` = month, `T = 120`)
 
 Stage `t = 0, ..., 119` is calendar month `t % 12` (stage 0 = January). Zero terminal value,
-minimisation of the expected discounted total cost `sum_t 0.9906**t c_t`, where `c_t` is the
+minimization of the expected discounted total cost `sum_t 0.9906**t c_t`, where `c_t` is the
 cost of stage `t` (stage 0 undiscounted).
 
 **Discounting.** The factor is MSPPy's, `case.DISCOUNT_FACTOR = 0.9906` per month. Stage `t` has
@@ -332,7 +332,7 @@ stages, 5 nodes, 20 iterations, the other options at their defaults) 9.99e-16 an
 
 **Differences to MSPPy's notebook.**
 
-* Discretisation: MSPPy draws 100 noise vectors per stage (`discretize(n_samples=100,
+* Discretization: MSPPy draws 100 noise vectors per stage (`discretize(n_samples=100,
   random_state=888)`), each with probability 1/100. The case places 100 nodes per stage with the
   lattice construction (streaming k-means on 100 000 draws) and estimates their probabilities
   from 100 000 further draws.

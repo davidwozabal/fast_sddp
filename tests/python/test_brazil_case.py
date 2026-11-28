@@ -104,7 +104,7 @@ class Constant(unittest.TestCase):
 
 @unittest.skipUnless(HAVE_DATA, "cases/brazil/data is not available")
 class Options(unittest.TestCase):
-    """run.py and the benchmark variants optimise the case with its discount factor."""
+    """run.py and the benchmark variants optimize the case with its discount factor."""
 
     def test_run_optimizer_options(self):
         case = _case()

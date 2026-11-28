@@ -192,16 +192,16 @@ class TestDecision(unittest.TestCase):
             opt.iterate(60)
             ends[sense] = self.check(opt, 0.03, 0.25, 10, 120)
             if sense > 0:
-                minimisation = opt.convergence_tests
+                minimization = opt.convergence_tests
             else:
-                maximisation = opt.convergence_tests
+                maximization = opt.convergence_tests
         self.assertEqual(ends[1.0], ends[-1.0])
         self.assertGreaterEqual(ends[1.0]["cap"], 3)
-        np.testing.assert_array_equal(minimisation.index, maximisation.index)
-        np.testing.assert_array_equal(minimisation["sample_size"], maximisation["sample_size"])
-        np.testing.assert_array_equal(minimisation["passed"], maximisation["passed"])
-        np.testing.assert_allclose(maximisation["mean"], -minimisation["mean"], rtol=1e-9)
-        np.testing.assert_allclose(maximisation["certified_gap"], minimisation["certified_gap"], rtol=1e-7, atol=1e-9)
+        np.testing.assert_array_equal(minimization.index, maximization.index)
+        np.testing.assert_array_equal(minimization["sample_size"], maximization["sample_size"])
+        np.testing.assert_array_equal(minimization["passed"], maximization["passed"])
+        np.testing.assert_allclose(maximization["mean"], -minimization["mean"], rtol=1e-9)
+        np.testing.assert_allclose(maximization["certified_gap"], minimization["certified_gap"], rtol=1e-7, atol=1e-9)
 
     def test_precision_relative_to_the_bound(self):
         # a precision of 0 can be met only without spread: every classic test runs to the cap or fails early

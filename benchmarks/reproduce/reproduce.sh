@@ -109,7 +109,7 @@ SMALL=("getting_started neutral" "getting_started cvar" "gas neutral" "gas cvar"
 BRAZIL=("brazil_small neutral" "brazil_small cvar" "brazil50 neutral" "brazil50 cvar")
 LARGE=("brazil_sa100 neutral" "portfolio100 cvar")
 
-# ------------------------------------------------------------------ data: lattices, paths and the per-node exports
+# --- data: lattices, paths and the per-node exports ---
 step_data() {
     local c
     [ -d "$DATA/msppy_sa100" ] || plain harness/fetch_sa100.sh
@@ -124,7 +124,7 @@ step_data() {
     done
 }
 
-# ------------------------------------------------------------------ timing: tab:ttt, the times of tab:app_fixed
+# --- timing: tab:ttt, the times of tab:app_fixed ---
 step_timing() {
     local seed t spec solver c tag envs
     # fast-sddp: the variants' iteration counts, 4 and 1 threads, seeds 1-3 (as harness/timing.sh); the per-node cut
@@ -175,7 +175,7 @@ step_timing() {
     done < <("$FAST" reproduce/stopt_configs.py "$STORED" getting_started gas battery aggregate brazil_small brazil50)
 }
 
-# ------------------------------------------------------------------ fixed: the peak memory of tab:app_fixed
+# --- fixed: the peak memory of tab:app_fixed ---
 FIXED=("getting_started neutral 200" "getting_started cvar 300" "gas neutral 200" "gas cvar 1500" "battery neutral 300"
        "battery cvar 1000" "aggregate neutral 500" "aggregate cvar 800" "brazil_small neutral 600" "brazil_small cvar 600"
        "brazil50 neutral 300" "brazil50 cvar 200" "brazil_sa100 neutral 300" "portfolio100 cvar 300")
@@ -211,7 +211,7 @@ step_fixed() {
     done
 }
 
-# ------------------------------------------------------------------ budget: fig:bounds, references of tab:policy
+# --- budget: fig:bounds, references of tab:policy ---
 step_budget() {
     local spec v b solver n prog_j prog_m
     # Brazil 120, 1,200 s, both variants, and Brazil 24, 300 s, risk neutral (as harness/brazil_budget.sh)
@@ -270,7 +270,7 @@ step_budget() {
         msppy/run.sh portfolio100_m20_i50 cvar 1 budget3600_s1
 }
 
-# ------------------------------------------------------------------ policy: tab:policy
+# --- policy: tab:policy ---
 step_policy() {
     local spec solver c ck cap
     for spec in "brazil_small 60,300 1500" "brazil50 300,1200 3000" "brazil_sa100 300,3600 5400"; do
@@ -302,7 +302,7 @@ step_policy() {
     fi
 }
 
-# ------------------------------------------------------------------ ablation: tab:ablation (as harness/ablation.sh)
+# --- ablation: tab:ablation (as harness/ablation.sh) ---
 abl_opts() {
     case $1 in
         default) echo '{}' ;;
@@ -327,7 +327,7 @@ step_ablation() {
     done; done
 }
 
-# ------------------------------------------------------------------ scaling: tab:app_scaling
+# --- scaling: tab:app_scaling ---
 step_scaling() {
     local k c t files
     for k in 10 20 50 100 200 500; do
@@ -361,7 +361,7 @@ step_scaling() {
     fi
 }
 
-# ------------------------------------------------------------------ cv: tab:cv (harness/run_rules.py)
+# --- cv: tab:cv (harness/run_rules.py) ---
 # One training run per case and seed evaluates several stopping rules, each as a run with that rule alone would.
 # The paper's control-variate rules ran in a training of their own (prefix b10_), the classic rules in another
 # (b12_, Brazil 120 at 1 % b12p1_). The training does not depend on the rules, so a rule's file is the same whichever
@@ -394,7 +394,7 @@ step_cv() {
     for seed in 1 2 3; do rules b12p1_ brazil50 $seed 0:0.01 "" 100 TEST_CHANGE=1; done
 }
 
-# ------------------------------------------------------------------ quickstart: fig:quickstart (Section 3.7)
+# --- quickstart: fig:quickstart (Section 3.7) ---
 step_quickstart() {
     has fast && only figures/quickstart.pdf || return 0
     mkdir -p "$BENCH_RESULTS/figures"
@@ -404,7 +404,7 @@ step_quickstart() {
     echo "$(date '+%Y-%m-%dT%H:%M:%S') quickstart: exit $?, figures/quickstart.txt" >> "$LOG"
 }
 
-# ------------------------------------------------------------------ tables: the tables, fig:bounds, the comparison
+# --- tables: the tables, fig:bounds, the comparison ---
 step_tables() {
     [ "$DRY_RUN" = 1 ] && { echo "tables, fig:bounds and the comparison with the stored results"; return 0; }
     mkdir -p "$BENCH_RESULTS/tables" "$BENCH_RESULTS/figures"

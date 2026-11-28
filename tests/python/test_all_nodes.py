@@ -20,8 +20,8 @@ needs_scipy = unittest.skipUnless(importlib.util.find_spec("scipy") is not None,
 
 
 def converge_below(test, opt, bound, max_passes=400, sense=1.0):
-    """converge() that also checks every summary row: the bound of a minimisation (sense 1) never
-    exceeds `bound`, that of a maximisation (sense -1) never falls below it."""
+    """converge() that also checks every summary row: the bound of a minimization (sense 1) never
+    exceeds `bound`, that of a maximization (sense -1) never falls below it."""
     value = converge(opt, max_passes)
     for b in opt.summary["optimistic_bound"]:
         test.assertLessEqual(sense * (b - bound), 1e-9 * max(1.0, abs(bound)), "bound %r beyond %r" % (b, bound))

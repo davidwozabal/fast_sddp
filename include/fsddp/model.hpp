@@ -16,7 +16,7 @@
 
 namespace fsddp {
 
-/// Read access to a realised state for coefficient evaluation.
+/// Read access to a realized state for coefficient evaluation.
 struct StateView {
     virtual ~StateView() = default;
     /// Value of the state variable with the given id (as interned by Model::state_id).
@@ -64,7 +64,7 @@ public:
     /// True when the expression contains no Var or Avg node.
     bool is_constant() const;
     double constant_value() const;      // throws if not constant
-    /// Value at a realised state.
+    /// Value at a realized state.
     double eval(const StateView& view) const;
     /// Text form, e.g. "2.0*rand(D)"; names maps state ids to names (missing names print as s<id>).
     std::string to_string(const std::vector<std::string>& names) const;
@@ -87,7 +87,7 @@ enum class Sense { Eq, Leq, Geq };
 struct Var {
     int stage = 0;
     std::string name;
-    Coef lb, ub, obj;                ///< add_var sets lb = 0, ub = +inf
+    Coef lb, ub, obj;                ///< add_var sets lb = -inf, ub = +inf (a free variable)
     bool report = true;              ///< value reported in solutions and simulations
 };
 
@@ -124,7 +124,7 @@ public:
 
     const std::string& name() const { return name_; }
     void set_name(std::string n) { name_ = std::move(n); }
-    /// Objective sense of the user's problem (the core always minimises; see compile_model).
+    /// Objective sense of the user's problem (the core always minimizes; see compile_model).
     bool maximize() const { return maximize_; }
     void set_maximize(bool m) { maximize_ = m; }
 
@@ -132,9 +132,10 @@ public:
     int find_state_id(const std::string& name) const;   // -1 if unknown
     const std::vector<std::string>& state_names() const { return state_names_; }
 
-    /// Adds a variable with bounds [0, +inf) and objective 0 and returns its id. Empty name -> auto
-    /// name "x_<k>" and report = false. Throws on duplicate (stage, name).
-    int add_var(int stage, const std::string& name);
+    /// Adds a variable with bounds [lb, +inf) and objective 0 and returns its id. The default
+    /// lb = -inf makes it free; lb = 0 makes it nonnegative. Empty name -> auto name "x_<k>" and
+    /// report = false. Throws on duplicate (stage, name).
+    int add_var(int stage, const std::string& name, double lb = -kInf);
     /// Adds a row and returns its id. Its stage is the maximum stage of its variables (stage_hint
     /// only for a row without terms). An empty name gives "c_<k>" and report = false.
     int add_row(int stage_hint, const std::string& name, Sense sense,

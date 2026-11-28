@@ -17,11 +17,11 @@ T = 4
 def newsvendor(num_stages=T):
     """Inventory problem: buy b at 0.9, sell s at 1.1 up to the demand, carry the inventory I."""
     m = DecisionProblem("inventory")
-    I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+    I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
     for t in range(1, num_stages):
-        I = m.add_variable(t, "I", ub=100)
-        b = m.add_variable(t, "b", obj=-0.9)
-        s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        I = m.add_variable(t, "I", lb=0, ub=100)
+        b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         m.add_constraint(I == I_prev + b - s, "balance")
         s <= I_prev
         I_prev = I
@@ -33,11 +33,11 @@ def forecast_problem():
     avg("demand"), so the stage-1 decision shows the expectation the solve used; a resource r
     links the stages."""
     m = DecisionProblem("forecast")
-    r0 = m.add_variable(0, "r", ub=1.0)
-    m.add_variable(1, "x", ub=avg("demand"), obj=1.0)
-    r1 = m.add_variable(1, "r", ub=1.0)
+    r0 = m.add_variable(0, "r", lb=0, ub=1.0)
+    m.add_variable(1, "x", lb=0, ub=avg("demand"), obj=1.0)
+    r1 = m.add_variable(1, "r", lb=0, ub=1.0)
     r1 == r0
-    z = m.add_variable(2, "z", obj=1.0)
+    z = m.add_variable(2, "z", lb=0, obj=1.0)
     z - r1 <= rand("demand")
     return m
 
@@ -127,7 +127,7 @@ class ProcessAndLattice(unittest.TestCase):
     def test_names_must_match(self):
         other = IndependentProcess("price", distribution=NormalDist(mean=20.0, std=4.0), initial_state=20.0)
         model = DecisionProblem()
-        model.add_variable(0, "x", ub=rand("price"), obj=1.0)
+        model.add_variable(0, "x", lb=0, ub=rand("price"), obj=1.0)
         with self.assertRaisesRegex(ValueError, "differ from the lattice names"):
             DynamicOptimizer(model, other, lattice=small_lattice(self.demand, num_stages=1))
 
@@ -265,23 +265,23 @@ class AddVariables(unittest.TestCase):
         self.m = DecisionProblem()
 
     def test_names(self):
-        v = self.m.add_variables(0, ["north", "south"], ub=[5.0, "cap"])
+        v = self.m.add_variables(0, ["north", "south"], lb=0, ub=[5.0, "cap"])
         self.assertEqual([x.name for x in v], ["north", "south"])
         self.assertEqual([str(b) for b in v.ub], ["5.0", "rand(cap)"])
         self.assertIsNone(v.name)
         self.assertTrue(all(x.report for x in v))
-        self.assertEqual(len(self.m.add_variables(0, ("a", "b", "c"), size=3)), 3)   # a matching size is fine
-        self.assertEqual(len(self.m.add_variables(0, [])), 0)
+        self.assertEqual(len(self.m.add_variables(0, ("a", "b", "c"), lb=0, size=3)), 3)   # a matching size is fine
+        self.assertEqual(len(self.m.add_variables(0, [], lb=0)), 0)
 
     def test_prefix_and_size(self):
-        v = self.m.add_variables(1, prefix="gen", size=3, obj=-1.0)
+        v = self.m.add_variables(1, prefix="gen", size=3, lb=0, obj=-1.0)
         self.assertEqual([x.name for x in v], ["gen_0", "gen_1", "gen_2"])
         self.assertEqual(v.name, "gen")
         self.assertEqual(v.stage, 1)
         self.assertTrue(all(x.report for x in v))
 
     def test_size_alone(self):
-        v = self.m.add_variables(0, size=2, free=True)
+        v = self.m.add_variables(0, size=2)
         self.assertEqual(len(v), 2)
         self.assertEqual([x.name for x in v], ["x_0", "x_1"])
         self.assertFalse(any(x.report for x in v))
@@ -289,35 +289,35 @@ class AddVariables(unittest.TestCase):
 
     def test_a_string_is_not_a_list_of_names(self):
         with self.assertRaisesRegex(TypeError, "names must be a list of names.*prefix="):
-            self.m.add_variables(0, "gen", size=3)
+            self.m.add_variables(0, "gen", lb=0, size=3)
         with self.assertRaisesRegex(TypeError, "names must be a list of names.*size="):
-            self.m.add_variables(0, 3)          # the old positional size
+            self.m.add_variables(0, 3, lb=0)          # the old positional size
         with self.assertRaisesRegex(TypeError, "prefix must be a string"):
-            self.m.add_variables(0, prefix=["a"], size=1)
+            self.m.add_variables(0, prefix=["a"], lb=0, size=1)
 
     def test_contradictory_combinations(self):
         with self.assertRaisesRegex(ValueError, "either names or prefix"):
-            self.m.add_variables(0, ["a", "b"], prefix="x", size=2)
+            self.m.add_variables(0, ["a", "b"], prefix="x", lb=0, size=2)
         with self.assertRaisesRegex(ValueError, "2 names but size=3"):
-            self.m.add_variables(0, ["a", "b"], size=3)
+            self.m.add_variables(0, ["a", "b"], lb=0, size=3)
         with self.assertRaisesRegex(ValueError, "needs names, or size="):
-            self.m.add_variables(0, prefix="x")
+            self.m.add_variables(0, lb=0, prefix="x")
         with self.assertRaisesRegex(ValueError, "needs names, or size="):
-            self.m.add_variables(0)
+            self.m.add_variables(0, lb=0)
         with self.assertRaisesRegex(ValueError, "expected 2 values, got 3"):
-            self.m.add_variables(0, ["a", "b"], ub=[1.0, 2.0, 3.0])
+            self.m.add_variables(0, ["a", "b"], lb=0, ub=[1.0, 2.0, 3.0])
         with self.assertRaises(TypeError):
-            self.m.add_variables(0, ["a", "b"], obj=[1.0, None])
+            self.m.add_variables(0, ["a", "b"], lb=0, obj=[1.0, None])
         self.assertEqual(self.m.variables, [])                       # failed calls add nothing
-        self.m.add_variables(0, ["a"])
+        self.m.add_variables(0, ["a"], lb=0)
         with self.assertRaisesRegex(ValueError, "already exists"):
-            self.m.add_variables(0, ["a"])
+            self.m.add_variables(0, ["a"], lb=0)
 
     def test_options_are_keyword_only(self):
         with self.assertRaises(TypeError):
-            self.m.add_variables(0, ["a"], 1)
+            self.m.add_variables(0, ["a"], 1, lb=0)
         with self.assertRaises(TypeError):
-            self.m.add_variable(0, "x", 0.0, 1.0)
+            self.m.add_variable(0, "x", 0.0, 1.0, lb=0)
 
 
 class KeywordOnly(unittest.TestCase):
@@ -393,7 +393,7 @@ class KeywordOnly(unittest.TestCase):
         self.assertEqual(rand("x").ind(threshold=3.0).get_value({"x": 3.0}), 1.0)
         self.assertEqual(rand.ind("x", threshold=3.0).get_value({"x": 2.0}), 0.0)
         m = DecisionProblem()
-        x = m.add_variables(0, prefix="x", size=2)
+        x = m.add_variables(0, prefix="x", lb=0, size=2)
         with self.assertRaises(TypeError):
             m.add_constraints(x, np.eye(2), "<=", 1.0, ["a", "b"])
         rows = m.add_constraints(x, np.eye(2), "<=", 1.0, names=["a", "b"])

@@ -6,7 +6,7 @@ The user documentation is a Sphinx site in `docs/source/`:
 |------|---------|
 | `docs/source/conf.py` | Sphinx configuration (theme furo; autodoc, autosummary, napoleon, viewcode, intersphinx, mathjax) |
 | `docs/source/index.rst`, `installation.rst`, `quickstart.rst`, `examples.rst` | introduction, installation, quick start, examples |
-| `docs/source/user_guide/` | user guide: modelling, processes and lattices, optimizer, policies, persistence |
+| `docs/source/user_guide/` | user guide: modeling, processes and lattices, optimizer, policies, persistence |
 | `docs/source/tutorials/` | tutorials: Jupyter notebooks stored with their outputs, rendered by myst-nb without execution (`nb_execution_mode = "off"`); `index.rst` lists them |
 | `docs/source/api.rst` | API reference; one page per public object is generated into `docs/source/generated/` |
 | `docs/source/examples/quickstart.py` | the quick-start script, included in the page and run by `tests/python/test_docs_examples.py` |
@@ -44,7 +44,7 @@ the `fast_sddp` namespace (`:class:`Lattice``), and module docstrings use the fu
 ### Tutorials
 
 The notebooks in `docs/source/tutorials/` are committed with their outputs, and every number in
-their text is taken from those outputs. After a change to a notebook or to behaviour it shows,
+their text is taken from those outputs. After a change to a notebook or to behavior it shows,
 re-execute it in place (in a virtual environment with the package importable, jupyter's
 `nbclient` and `ipykernel`, matplotlib, pandas and polars) and update the text where numbers
 changed:

@@ -68,7 +68,7 @@ Files: `<case>/{neutral,cvar}/` of getting_started, gas, battery and aggregate, 
 
 Definitions (those of `harness/time_to_target.py --with-build --compact`):
 
-1. Common value: the tightest final bound of all these files of the case and variant (the minimum, the cases maximise).
+1. Common value: the tightest final bound of all these files of the case and variant (the minimum, the cases maximize).
 2. Time of a run: the seconds of the first summary row within 1e-3 |common value| of the common value, plus `t_build`, plus
    `t_lattice` where present (fast_sddp).
 3. Seconds of a configuration: the median over its runs.

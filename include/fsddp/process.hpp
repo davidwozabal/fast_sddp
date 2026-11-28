@@ -60,7 +60,7 @@ private:
 ///
 /// A draw is mu + L z with z standard normal and L the lower Cholesky factor of the covariance,
 /// computed once at construction. An all-zero covariance gives a point mass at mu; a singular
-/// positive semi-definite covariance is factorised with a tiny diagonal jitter, and a component of
+/// positive semi-definite covariance is factorized with a tiny diagonal jitter, and a component of
 /// zero variance then gets a zero row of L (it is exactly mu_i in every draw).
 class NormalDist : public Distribution {
 public:

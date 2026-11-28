@@ -2,7 +2,7 @@
 
 MSPPy's portfolio example on MSPPy's data, with all 100 stocks. An investor
 holds 100 in the bank at stage 0, rebalances every week over twelve weeks
-against proportional transaction costs and maximises the terminal wealth
+against proportional transaction costs and maximizes the terminal wealth
 under the nested risk measure (1 - lambda) E + lambda CVaR_alpha. The returns
 follow a single-index model whose market return is an AR(1) process with
 GARCH(1,1) errors. The script builds the market paths, the lattice and the
@@ -28,7 +28,7 @@ from fast_sddp import (DecisionProblem, DynamicOptimizer, Lattice,
 DATA = Path(os.environ.get("FAST_SDDP_PORTFOLIO_DATA")
             or Path(__file__).resolve().parents[3] / "cases/portfolio/data")
 
-# ------------------------------------------------------------------- data
+# --- data ---
 T = 13                  # stages 0 .. 12: today and twelve weeks
 FEE = 0.001             # proportional transaction cost of purchases and sales
 RF = 0.0005             # risk-free return per week
@@ -37,7 +37,7 @@ CASH0 = 100.0           # initial wealth, in the bank
 CVAR_ALPHA = 0.25       # tail probability alpha of the CVaR
 CVAR_LAMBDA = 0.2       # weight lambda of the CVaR
 
-# ------------------------------------------------ lattice, training, tests
+# --- lattice, training, tests ---
 MARKET_NODES = 20       # nodes per stage of the market lattice
 NOISE_NODES = 50        # nodes per stage of the idiosyncratic lattice (even)
 PLACEMENT_PATHS = 100_000   # market paths of the placement
@@ -131,21 +131,21 @@ def build_problem(data):
     # gross return of stock i: 1 + r_f + beta_i (r_M - r_f) + eps_i
     gross = {i: (1 + RF - beta_i * RF) + beta_i * rand("r_M")
              + rand("eps_" + i) for i, beta_i in zip(tickers, beta)}
-    model = DecisionProblem("portfolio")        # maximises by default
+    model = DecisionProblem("portfolio")        # maximizes by default
     held = bank = None                          # positions after trading
     for t in range(T):
         if t == T - 1:
-            wealth = model.add_variable(t, "wealth", obj=1.0)
+            wealth = model.add_variable(t, "wealth", lb=0, obj=1.0)
             model.add_constraint(
                 wealth == sum(gross[i] * held[i] for i in tickers)
                 + (1 + RF) * bank,
                 "wealth",
             )
             break
-        x = {i: model.add_variable(t, "x_" + i) for i in tickers}
-        buy = {i: model.add_variable(t, "buy_" + i) for i in tickers}
-        sell = {i: model.add_variable(t, "sell_" + i) for i in tickers}
-        cash = model.add_variable(t, "bank")
+        x = {i: model.add_variable(t, "x_" + i, lb=0) for i in tickers}
+        buy = {i: model.add_variable(t, "buy_" + i, lb=0) for i in tickers}
+        sell = {i: model.add_variable(t, "sell_" + i, lb=0) for i in tickers}
+        cash = model.add_variable(t, "bank", lb=0)
         for i in tickers:
             carried = 0.0 if t == 0 else gross[i] * held[i]
             model.add_constraint(x[i] == carried + buy[i] - sell[i],

@@ -1,11 +1,13 @@
 """Scenario lattices: discrete Markov chains with K_t nodes per stage.
 
-A lattice discretises a Markov process: stage ``t`` has ``K_t`` nodes, each with a value of every
+A lattice discretizes a Markov process: stage ``t`` has ``K_t`` nodes, each with a value of every
 state variable, and consecutive stages are connected by transition probabilities. SDDP keeps one
 value function per node, or one per stage when all nodes of the stage have the same transition
-probabilities (a stagewise independent process). :meth:`~fast_sddp.Lattice.from_process` places
-the nodes by stochastic approximation on sample paths of a process and estimates the transition
-probabilities by counting transitions of further sample paths.
+probabilities (a stagewise independent process).
+
+:meth:`~fast_sddp.Lattice.from_process` places the nodes by stochastic approximation on sample
+paths of a process and estimates the transition probabilities by counting transitions of further
+sample paths.
 
 Node indices: ``Node.index`` is the running index over stages (sum of the node counts of earlier
 stages plus the position within the stage); ``Node.local_index`` is the position within the stage.
@@ -275,16 +277,23 @@ class Lattice(MarkovProcess):
     :meth:`from_json` or :meth:`from_csv`. A lattice is itself a :class:`~fast_sddp.MarkovProcess`
     whose paths are node values, so it can be simulated and passed where a process is expected.
 
-    The lattice is the discretisation the optimizer trains on: one value function per node (one
+    The lattice is the discretization the optimizer trains on: one value function per node (one
     per stage when all nodes of the stage have the same transition probabilities, as for a
     stagewise independent process), and expectations over the successors of a node with the
-    transition probabilities. More nodes give a finer approximation of the process at the cost of
-    more LP solves per backward pass (the backward pass solves every node of every stage). A common
-    workflow is to build the lattice once with a seed, :meth:`save` it, and reuse it for several
-    optimizers: ``DynamicOptimizer(problem, lattice)`` trains on the lattice alone, and
-    ``DynamicOptimizer(problem, process, lattice=lattice)`` trains on it with the process it was
-    built from attached (for training on the process and for ``avg()`` coefficients away from the
-    nodes). The lattice is immutable after construction.
+    transition probabilities.
+
+    More nodes give a finer approximation of the process at the cost of more LP solves per
+    backward pass (the backward pass solves every node of every stage).
+
+    A common workflow is to build the lattice once with a seed, :meth:`save` it, and reuse it for
+    several optimizers:
+
+    1. ``DynamicOptimizer(problem, lattice)`` trains on the lattice alone, and
+    2. ``DynamicOptimizer(problem, process, lattice=lattice)`` trains on it with the process it
+       was built from attached (for training on the process and for ``avg()`` coefficients away
+       from the nodes).
+
+    The lattice is immutable after construction.
 
     Parameters
     ----------
@@ -317,7 +326,7 @@ class Lattice(MarkovProcess):
         MarkovProcess.__init__(self, list(inner.names), num_stages=inner.T)
         self._cache_fwd, self._cache_bwd, self._cache_vals, self._cache_prob = {}, {}, {}, {}
 
-    # ------------------------------------------------------------------ cached arrays
+    # --- cached arrays ---
     # The core returns read-only views of the lattice's own arrays (no copies); the caches only
     # save the creation of the view objects.
     def _values(self, t):
@@ -345,7 +354,7 @@ class Lattice(MarkovProcess):
             raise ValueError("the lattice has %d stages, %d requested" % (self.num_stages, num_stages))
         return _fast_sddp.LatticeProcess(self._inner)
 
-    # ------------------------------------------------------------------ construction
+    # --- construction ---
     @staticmethod
     def from_process(process, *, num_stages, nodes_per_stage=100, placement_sample_size=100000,
                      transition_sample_size=100000, distance_measure="squared", distance_weights=None,
@@ -363,46 +372,55 @@ class Lattice(MarkovProcess):
            and the transitions between consecutive nodes are counted.
 
         Nodes that cannot be reached or have no successor are then dropped and the counts are
-        normalised to probabilities. The result depends on the seed but not on the number of
+        normalized to probabilities. The result depends on the seed but not on the number of
         threads.
 
-        For a stagewise independent process (:attr:`~fast_sddp.MarkovProcess.is_stagewise_independent`:
-        an :class:`~fast_sddp.IndependentProcess` or a combination of such processes), every node
-        of a stage gets the same transition probabilities: the unconditional probabilities of the
-        next stage's nodes, that is the shares of the transition-phase draws nearest to each of
-        them. Rows counted per node would differ by sampling noise although the future does not
-        depend on the current node; with identical rows all nodes of a stage have the same
-        expected future value function, the optimizer keeps one cut pool for the stage
-        (``share_cuts``), and the policy does not react to that noise. Independence is a property
-        of the process class, not of its parameters: an :class:`~fast_sddp.AutoregressiveModel`
-        with zero coefficients draws independent values but gets rows counted per node; write
-        such a process as an :class:`~fast_sddp.IndependentProcess`.
+        For a stagewise independent process
+        (:attr:`~fast_sddp.MarkovProcess.is_stagewise_independent`: an
+        :class:`~fast_sddp.IndependentProcess` or a combination of such processes), every node of a
+        stage gets the same transition probabilities: the unconditional probabilities of the next
+        stage's nodes, that is the shares of the transition-phase draws nearest to each of them.
 
-        The construction runs multi-threaded in the compiled core with the GIL released; its
+        Rows counted per node would differ by sampling noise although the future does not depend
+        on the current node. With identical rows all nodes of a stage have the same expected
+        future value function, the optimizer keeps one cut pool for the stage (``share_cuts``),
+        and the policy does not react to that noise.
+
+        Independence is a property of the process class, not of its parameters: an
+        :class:`~fast_sddp.AutoregressiveModel` with zero coefficients draws independent values
+        but gets rows counted per node. Write such a process as an
+        :class:`~fast_sddp.IndependentProcess`.
+
+        The construction runs multi-threaded in the compiled core with the GIL released. Its
         cost grows with ``placement_sample_size * num_stages * nodes_per_stage`` (nearest-node
         searches), so the defaults (100000 paths per phase) can take seconds to minutes for
         several hundred nodes per stage. Smaller sample sizes give faster but noisier lattices.
+
         Every path of the transition phase visits one node per stage, so a node's row of
-        transition probabilities is estimated from about ``transition_sample_size /
-        nodes_per_stage`` visits (1000 with the defaults; for a stagewise independent process
-        the shared row of a stage from all ``transition_sample_size`` paths); increase the
-        sample sizes together with `nodes_per_stage`. Any process works,
-        including a :class:`~fast_sddp.TimeSeriesSample` of historical scenarios (its paths are
-        replayed).
+        transition probabilities is estimated from about
+        ``transition_sample_size / nodes_per_stage`` visits (1000 with the defaults, and for a
+        stagewise independent process the shared row of a stage from all
+        ``transition_sample_size`` paths). Increase the sample sizes together with
+        `nodes_per_stage`.
+
+        Any process works, including a :class:`~fast_sddp.TimeSeriesSample` of historical
+        scenarios (its paths are replayed).
 
         Parameters
         ----------
         process : MarkovProcess
-            The process to discretise (its state variable names become the lattice names).
+            The process to discretize (its state variable names become the lattice names).
         num_stages : int
             Number of stages (stage 0 included).
         nodes_per_stage : int or sequence of int, default 100
             Nodes per stage for stages ``1 .. T-1``, or one count per stage including stage 0. An
             integer gives stage 0 one node (at the mean of the sampled stage-0 states with the
-            default squared distance). Give a list
-            when a random initial state matters: when stage-0 data use it, or when the next state
-            depends on it (an autoregressive model). The random stage-0 state of a stagewise
-            independent process whose stage-0 value the problem does not use is harmless.
+            default squared distance).
+
+            Give a list when a random initial state matters: when stage-0 data use it, or when the
+            next state depends on it (an autoregressive model). The random stage-0 state of a
+            stagewise independent process whose stage-0 value the problem does not use is
+            harmless.
         placement_sample_size : int, default 100000
             Number of sample paths of the placement phase.
         transition_sample_size : int, default 100000
@@ -410,7 +428,7 @@ class Lattice(MarkovProcess):
         distance_measure : {"squared", "fourth"}, default "squared"
             How a node moves towards the sample values assigned to it in the placement
             (case-insensitive): to their running mean ("squared"), or by Newton steps towards
-            the point that minimises the sum of the fourth powers of the coordinate differences
+            the point that minimizes the sum of the fourth powers of the coordinate differences
             ("fourth"). A value is always assigned to the nearest node by the weighted squared
             distance.
         distance_weights : array_like, optional
@@ -486,9 +504,9 @@ class Lattice(MarkovProcess):
         transitions : sequence of array_like
             ``T - 1`` matrices of non-negative weights, ``transitions[t]`` of shape ``(K_t,
             K_{t+1})``; its row ``i`` gives the weights of the arcs from node ``i`` of stage ``t``.
-            Rows are normalised to sum to 1.
+            Rows are normalized to sum to 1.
         root_probabilities : array_like, optional
-            Weights of the stage-0 nodes (normalised; default: uniform).
+            Weights of the stage-0 nodes (normalized; default: uniform).
         distance_weights : array_like, optional
             Distance weights per state variable (default: all 1), used by :meth:`nearest_node`.
 
@@ -543,14 +561,17 @@ class Lattice(MarkovProcess):
         values of these nodes, its probability is the product of their probabilities, and its
         transition probabilities are the products of theirs: per stage the transition matrix is
         the Kronecker product (``numpy.kron``) of the component matrices, the root probabilities
-        that of the component root probabilities. The order of the components is kept, and the
-        last one varies fastest: with two lattices of ``K_t`` and ``L_t`` nodes at stage ``t``,
-        node ``i * L_t + j`` of the product is the pair of node ``i`` of the first and node ``j``
-        of the second. The distance weights are those of the components, concatenated (1 for a
-        component without weights); the squared distance then splits by component, so the node
-        nearest to a state is the combination of the components' nearest nodes.
+        that of the component root probabilities.
 
-        Use it for processes that are independent of each other and discretised separately, for
+        The order of the components is kept, and the last one varies fastest: with two lattices of
+        ``K_t`` and ``L_t`` nodes at stage ``t``, node ``i * L_t + j`` of the product is the pair of
+        node ``i`` of the first and node ``j`` of the second.
+
+        The distance weights are those of the components, concatenated (1 for a component without
+        weights). The squared distance then splits by component, so the node nearest to a state is
+        the combination of the components' nearest nodes.
+
+        Use it for processes that are independent of each other and discretized separately, for
         example a lattice of a few market factors from :meth:`from_process` and a lattice of
         drawn idiosyncratic noise from :meth:`from_arrays`. The product is stagewise independent
         (at every stage all nodes have the same transition probabilities, and the optimizer keeps
@@ -648,7 +669,7 @@ class Lattice(MarkovProcess):
                                       for x in lattices])
         return Lattice(_fast_sddp.Lattice.from_arrays(T, len(names), names, K, values, root, fwd, weights))
 
-    # ------------------------------------------------------------------ queries
+    # --- queries ---
     @property
     def num_stages(self):
         """Number of stages ``T`` (stage 0 included), an ``int``."""
@@ -806,7 +827,7 @@ class Lattice(MarkovProcess):
         data = self._inner.sample_values(check_int(sample_size, "sample_size", 1), T, seed_value(seed))
         return TimeSeriesSample._adopt(data, self._names)
 
-    # ------------------------------------------------------------------ persistence
+    # --- persistence ---
     def to_json(self, path):
         """Writes <path>.lattice.json: {"<index>": {"stage", "state", "successors"}}.
 
@@ -933,12 +954,16 @@ class Lattice(MarkovProcess):
     def save(self, path):
         """Writes the lattice to a binary file (format "FSDDPLT1") and returns the path: names,
         node counts, distance weights, node values, root probabilities and transition probabilities
-        as raw arrays. Lattice.load reproduces the lattice bit for bit, which value-function files
-        (DynamicOptimizer.save_value_function) require; JSON and CSV round trips can change the last
-        bits of the probabilities. The GIL is released while the file is written. The file carries an
-        XXH64 checksum of its content, so Lattice.load rejects any damaged or truncated file (and
-        files of another format version). A stage whose transition rows are
-        all equal (a stagewise independent process) stores its row once, in memory and in the file.
+        as raw arrays.
+
+        Lattice.load reproduces the lattice bit for bit, which value-function files
+        (DynamicOptimizer.save_value_function) require. JSON and CSV round trips can change the
+        last bits of the probabilities. The GIL is released while the file is written.
+
+        The file carries an XXH64 checksum of its content, so Lattice.load rejects any damaged or
+        truncated file (and files of another format version). A stage whose transition rows are
+        all equal (a stagewise independent process) stores its row once, in memory and in the
+        file.
 
         The file is written to ``<path>.part`` first and renamed when complete.
 
@@ -1029,7 +1054,7 @@ class Lattice(MarkovProcess):
         Notes
         -----
         Numbers are written with Python's ``repr`` (shortest round-trip representation), so a
-        CSV round trip keeps the node values; :meth:`from_csv` re-normalises the transition
+        CSV round trip keeps the node values; :meth:`from_csv` re-normalizes the transition
         rows, which can change the last bits of the probabilities.
         """
         prefix = os.fspath(prefix)
@@ -1196,7 +1221,7 @@ class Lattice(MarkovProcess):
             return df.select("stage", "from_node", "to_node", "from_index", "to_index", "probability")
         raise ValueError("table must be 'nodes' or 'transitions'")
 
-    # ------------------------------------------------------------------ plotting
+    # --- plotting ---
     def plot(self, name=0, *, ax=None, figsize=None, color=None, **kwargs):
         """Node values of one state variable (name or dimension) per stage; marker area ~ probability.
 
@@ -1211,7 +1236,7 @@ class Lattice(MarkovProcess):
         figsize : tuple, optional
             Figure size of a new figure.
         color : str, optional
-            A colour name of :func:`fast_sddp.plotting.get_color` or any matplotlib colour
+            A color name of :func:`fast_sddp.plotting.get_color` or any matplotlib color
             (default: the blue :data:`fast_sddp.plotting.BLUE`).
         **kwargs
             Further arguments of :meth:`matplotlib.axes.Axes.scatter`.

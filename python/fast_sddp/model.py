@@ -1,24 +1,26 @@
 """Decision problems: stage-indexed variables, linear expressions with random coefficients and
 constraints.
 
-Modelling idioms:
+Modeling idioms:
 
-* ``x = model.add_variable(t, "x", ub=5)``; ``0 <= x <= 5`` and ``x <= "D"`` set (random) bounds.
+* ``x = model.add_variable(t, "x", lb=0, ub=5)``; ``0 <= x <= 5`` and ``x <= "D"`` set (random)
+  bounds. Variables are free by default.
 * Any other comparison (``I[t] == I[t-1] + b - s``) creates a constraint and registers it in the
   model as a side effect; ``model.add_constraint(c, name)`` only names it.
 * Coefficients may be numbers, strings (random variables by name), ``rand("D")``,
   ``avg("D", stages_ahead=k)`` and expressions built from them (``rand.max``, ``exp``, ``**``,
   ...).
-* ``model.obj = expr`` / ``model.obj += expr`` or ``obj=`` per variable; maximisation by default.
+* ``model.obj = expr`` / ``model.obj += expr`` or ``obj=`` per variable; maximization by default.
 
 A ``RandomVariable`` is a symbolic expression tree over named state variables; it is compiled into
 a core coefficient against a model when it is used in that model (names are interned per model).
 
-Stages and state: every variable belongs to one stage ``t = 0 .. T-1``. A constraint belongs to
-the latest stage of its variables; when it also contains variables of earlier stages, those
-variables carry information from one stage to the next (they are the *resources* or *state
-variables* of the decision problem, for example an inventory or a reservoir level), and the value
-functions computed by the optimizer are functions of them.
+Stages and state: every variable belongs to one stage ``t = 0 .. T-1``.
+
+A constraint belongs to the latest stage of its variables. When it also contains variables of
+earlier stages, those variables carry information from one stage to the next (they are the
+*resources* or *state variables* of the decision problem, for example an inventory or a reservoir
+level), and the value functions computed by the optimizer are functions of them.
 
 Random data: a coefficient ``rand("D")`` takes, at stage ``t``, the stage-``t`` value of the state
 variable ``D`` of the stochastic process (or lattice node) the problem is solved on.
@@ -35,13 +37,13 @@ A three-stage inventory problem: buy ``b``, sell ``s`` at most the random demand
 inventory ``I`` to the next stage.
 
 >>> from fast_sddp import DecisionProblem, rand
->>> model = DecisionProblem("inventory")                 # maximises by default
->>> I_prev = model.add_variable(0, "I", ub=100, obj=-0.9)
+>>> model = DecisionProblem("inventory")                 # maximizes by default
+>>> I_prev = model.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
 >>> for t in range(1, 3):
-...     I = model.add_variable(t, "I", ub=100)
-...     b = model.add_variable(t, "b", obj=-0.9)        # purchase cost
+...     I = model.add_variable(t, "I", lb=0, ub=100)
+...     b = model.add_variable(t, "b", lb=0, obj=-0.9)        # purchase cost
 ...     # sales up to the demand
-...     s = model.add_variable(t, "s", obj=1.1, ub=rand("D"))
+...     s = model.add_variable(t, "s", lb=0, obj=1.1, ub=rand("D"))
 ...     # a constraint (registered at once)
 ...     balance = I == I_prev + b - s
 ...     # named: its dual is reported
@@ -97,9 +99,11 @@ class RandomVariable:
 
     When the optimizer solves stage ``t`` at a state (a lattice node, a sampled value of a
     process or a given path), every ``rand(name)`` takes the stage-``t`` value of the state
-    variable `name`, and the expression is evaluated with these values. The names must be state
-    variable names of the lattice the problem is solved on; otherwise the optimizer raises an
-    error at construction. Random variables are immutable; arithmetic returns new objects.
+    variable `name`, and the expression is evaluated with these values.
+
+    The names must be state variable names of the lattice the problem is solved on. Otherwise the
+    optimizer raises an error at construction. Random variables are immutable. Arithmetic returns
+    new objects.
 
     Parameters
     ----------
@@ -159,7 +163,7 @@ class RandomVariable:
         """A constant node; ``+ 0.0`` turns -0.0 into 0.0."""
         return cls._node("const", c=float(v) + 0.0)
 
-    # ------------------------------------------------------------------ structure
+    # --- structure ---
     def is_constant(self):
         """Whether the expression depends on no state variable.
 
@@ -212,7 +216,7 @@ class RandomVariable:
         for a in self._args:
             a._collect(out)
 
-    # ------------------------------------------------------------------ algebra (constant folding)
+    # --- algebra (constant folding) ---
     @staticmethod
     def _add(a, b):
         """a + b with constant folding; a constant summand is kept on the right."""
@@ -405,9 +409,9 @@ class RandomVariable:
             return RandomVariable._const(1.0 if a._c >= b._c else 0.0)
         return RandomVariable._node("ind", (a,), c=b._c)
 
-    # ------------------------------------------------------------------ evaluation
+    # --- evaluation ---
     def get_value(self, state=None):
-        """Realisation at a state (State, Node, dict name -> value); without a state every state
+        """Realization at a state (State, Node, dict name -> value); without a state every state
         variable counts as 0.
 
         Evaluates the expression in Python, for checks and reporting; the optimizer evaluates the
@@ -474,7 +478,7 @@ class RandomVariable:
             return a[0].ind(self._c)
         raise ValueError("unknown operation %s" % op)
 
-    # ------------------------------------------------------------------ JSON data
+    # --- JSON data ---
     def _to_data(self):
         """JSON-compatible form (the coefficients of DecisionProblem.to_dict): a number for a
         constant (infinities as the strings "inf" / "-inf"), otherwise a dict {"op": ..., ...}.
@@ -505,7 +509,7 @@ class RandomVariable:
         args = tuple(RandomVariable._from_data(a) for a in d["args"])
         return RandomVariable._node(op, args, c=None if "c" not in d else float(d["c"]))
 
-    # ------------------------------------------------------------------ printing
+    # --- printing ---
     def __str__(self):
         op = self._op
         if op == "const":
@@ -579,15 +583,17 @@ class ExpectedValue(RandomVariable):
 
     Notes
     -----
-    At a state that equals the values of a lattice node (training on the lattice,
-    :meth:`Policy.simulate` without a process, :meth:`Policy.get_solution` at a
-    :class:`~fast_sddp.Node`) the expectation is taken from the lattice's transition
-    probabilities, for any ``k``. At any other state (forward passes on the process, simulations
-    of a process or of given paths, :meth:`Policy.get_solution` at arbitrary values) only
-    ``k = 1`` is available and it comes from the process attached to the
-    :class:`~fast_sddp.DynamicOptimizer` (:meth:`MarkovProcess.expected_next`), the process it was
-    given; an optimizer given only a :class:`~fast_sddp.Lattice` has no process, and the solve
-    raises :class:`RuntimeError`.
+    1. At a state that equals the values of a lattice node (training on the lattice,
+       :meth:`Policy.simulate` without a process, :meth:`Policy.get_solution` at a
+       :class:`~fast_sddp.Node`) the expectation is taken from the lattice's transition
+       probabilities, for any ``k``.
+    2. At any other state (forward passes on the process, simulations of a process or of given
+       paths, :meth:`Policy.get_solution` at arbitrary values) only ``k = 1`` is available and
+       it comes from the process attached to the :class:`~fast_sddp.DynamicOptimizer`
+       (:meth:`MarkovProcess.expected_next`), the process it was given.
+
+    An optimizer given only a :class:`~fast_sddp.Lattice` has no process, and the solve raises
+    :class:`RuntimeError`.
 
     Examples
     --------
@@ -737,7 +743,7 @@ class Expression:
     --------
     >>> from fast_sddp import DecisionProblem, Expression, rand
     >>> m = DecisionProblem()
-    >>> x = m.add_variable(0, "x")
+    >>> x = m.add_variable(0, "x", lb=0)
     >>> str(2 * rand("D") * x - 3)
     '-3.0 + 2.0*rand(D) x(t=0)'
     >>> c = 2 * x + 1 <= 5            # registers the constraint 2 x <= 4
@@ -773,7 +779,7 @@ class Expression:
             return v._model
         return None
 
-    # ------------------------------------------------------------------ algebra
+    # --- algebra ---
     def _merged(self, other, sign=1.0):
         """self + sign * other; terms whose coefficient becomes 0 are removed."""
         terms = dict(self._terms)
@@ -857,7 +863,7 @@ class Expression:
     def __pos__(self):
         return self
 
-    # ------------------------------------------------------------------ constraints
+    # --- constraints ---
     def __le__(self, o):
         return Constraint._create(self, o, "<=")
 
@@ -869,7 +875,7 @@ class Expression:
 
     __hash__ = object.__hash__
 
-    # ------------------------------------------------------------------ printing
+    # --- printing ---
     def _terms_string(self, parts=None):
         """The terms as text: '2.0 x(t=0) - y(t=1) + 2.0*rand(D) z(t=1)'."""
         parts = [] if parts is None else parts
@@ -930,8 +936,10 @@ class DecisionVariable:
     Arithmetic with a variable gives an :class:`Expression`. Comparing a variable with a number, a
     string or a :class:`RandomVariable` sets a bound and returns the variable itself:
     ``x <= 5`` sets the upper bound, ``x >= "D"`` the lower bound ``rand("D")``, ``x == 3`` both,
-    and ``0 <= x <= 5`` works as a chain. Any other comparison (with a variable or an expression)
-    creates a :class:`Constraint` and registers it in the model.
+    and ``0 <= x <= 5`` works as a chain.
+
+    Any other comparison (with a variable or an expression) creates a :class:`Constraint` and
+    registers it in the model.
 
     Variables are hashable by identity; two variables are never equal in the Python sense because
     ``==`` builds a bound or a constraint.
@@ -957,12 +965,12 @@ class DecisionVariable:
     --------
     >>> from fast_sddp import DecisionProblem, rand
     >>> m = DecisionProblem()
-    >>> x = m.add_variable(1, "release")
+    >>> x = m.add_variable(1, "release", lb=0)
     >>> 0 <= x <= rand("inflow")             # bounds, chained; returns the variable
     DecisionVariable(release(t=1))
     >>> str(x.ub), x.stage, x.name
     ('rand(inflow)', 1, 'release')
-    >>> x.obj = 2.5                          # reward per unit (maximisation)
+    >>> x.obj = 2.5                          # reward per unit (maximization)
     """
 
     __array_ufunc__ = None
@@ -970,7 +978,7 @@ class DecisionVariable:
     def __init__(self, model, vid):
         self._model = model
         self._id = vid
-        self._lb = _ZERO
+        self._lb = RandomVariable._const(-math.inf)
         self._ub = RandomVariable._const(math.inf)
         self._obj = _ZERO
 
@@ -1037,7 +1045,7 @@ class DecisionVariable:
         """Objective coefficient, a :class:`RandomVariable` (default 0).
 
         The coefficient counts towards the stage objective of the variable's stage; it is a reward
-        for a maximisation problem and a cost for a minimisation problem.
+        for a maximization problem and a cost for a minimization problem.
         """
         return self._obj
 
@@ -1057,7 +1065,7 @@ class DecisionVariable:
     def report(self, value):
         self._model._inner.var(self._id).report = check_bool(value, "report")
 
-    # ------------------------------------------------------------------ algebra -> Expression
+    # --- algebra -> Expression ---
     def _expr(self):
         """The variable as an expression with coefficient 1."""
         return Expression({self: _ONE})
@@ -1089,7 +1097,7 @@ class DecisionVariable:
     def __pos__(self):
         return self._expr()
 
-    # ------------------------------------------------------------------ bounds or constraints
+    # --- bounds or constraints ---
     def __le__(self, o):
         if _is_bound_value(o):
             self.ub = o
@@ -1153,7 +1161,7 @@ class DecisionVector:
     --------
     >>> from fast_sddp import DecisionProblem
     >>> m = DecisionProblem()
-    >>> gen = m.add_variables(0, prefix="gen", size=3, ub=[10, 20, 30],
+    >>> gen = m.add_variables(0, prefix="gen", size=3, lb=0, ub=[10, 20, 30],
     ...                       obj=[-1.0, -2.0, -3.0])
     >>> [v.name for v in gen]
     ['gen_0', 'gen_1', 'gen_2']
@@ -1254,8 +1262,8 @@ class DecisionVector:
         """Objective coefficients of the elements (a new list of :class:`RandomVariable`);
         assignable as :attr:`lb`.
 
-        Coefficients are rewards per unit for a maximisation problem and costs per unit for a
-        minimisation problem.
+        Coefficients are rewards per unit for a maximization problem and costs per unit for a
+        minimization problem.
         """
         return [v._obj for v in self._vars]
 
@@ -1322,12 +1330,13 @@ class Constraint:
     returned object is optional. The row belongs to the latest stage of its variables.
 
     Variables of earlier stages in the row are resources: their values are fixed when the row's
-    stage is solved (they come from the previous stage's solution). A named row (``name``, or
-    :meth:`DecisionProblem.add_constraint` with a name) reports its dual value in
-    :class:`~fast_sddp.Solution` and :class:`~fast_sddp.Simulation`; the dual is the derivative of
-    the stage objective (user sense) with respect to the right-hand side as printed by
-    ``str(constraint)``. Rows added by :meth:`DecisionProblem.add_constraints` read their
-    terms back from the core on first access of :attr:`terms`.
+    stage is solved (they come from the previous stage's solution).
+
+    A named row (``name``, or :meth:`DecisionProblem.add_constraint` with a name) reports its dual
+    value in :class:`~fast_sddp.Solution` and :class:`~fast_sddp.Simulation`. The dual is the
+    derivative of the stage objective (user sense) with respect to the right-hand side as printed
+    by ``str(constraint)``. Rows added by :meth:`DecisionProblem.add_constraints` read their terms
+    back from the core on first access of :attr:`terms`.
 
     Parameters
     ----------
@@ -1349,7 +1358,7 @@ class Constraint:
     --------
     >>> from fast_sddp import DecisionProblem, rand
     >>> m = DecisionProblem()
-    >>> x0, x1 = m.add_variable(0, "x"), m.add_variable(1, "x")
+    >>> x0, x1 = m.add_variable(0, "x", lb=0), m.add_variable(1, "x", lb=0)
     >>> flow = x1 - 0.9 * x0 <= rand("inflow")
     >>> str(flow), flow.stage, flow.sense
     ('x(t=1) - 0.9 x(t=0) <= rand(inflow)', 1, '<=')
@@ -1477,19 +1486,20 @@ class DecisionProblem:
 
     Decision variables are added with add_variable() or add_variables(); constraints are created by
     comparing expressions with <=, >= or ==; the objective is given per variable (obj=...) or as an
-    expression assigned to (or added to) the attribute obj. Maximisation is the default.
+    expression assigned to (or added to) the attribute obj. Maximization is the default.
 
     The objective is the sum over all stages of the stage objectives; the stage objective of
     stage ``t`` is the sum of the objective terms of the stage-``t`` variables. By default the
-    objective is a reward to be maximised; with ``maximize = False`` it is a cost to be minimised,
+    objective is a reward to be maximized; with ``maximize = False`` it is a cost to be minimized,
     and all objectives, bounds, duals and shadow prices that the optimizer reports are costs.
 
     A problem is a recipe of stage LPs: stage ``t`` contains the variables of stage ``t`` and the
-    constraints whose latest variable belongs to stage ``t``; variables of earlier stages in
-    those constraints are resources carried from stage to stage. Coefficients, bounds and
-    right-hand sides may be random (:class:`RandomVariable`), evaluated at the state of the
-    stochastic process. The problem is compiled into stage LPs when a
-    :class:`~fast_sddp.DynamicOptimizer` is constructed; later changes do not affect existing
+    constraints whose latest variable belongs to stage ``t``. Variables of earlier stages in those
+    constraints are resources carried from stage to stage.
+
+    Coefficients, bounds and right-hand sides may be random (:class:`RandomVariable`), evaluated
+    at the state of the stochastic process. The problem is compiled into stage LPs when a
+    :class:`~fast_sddp.DynamicOptimizer` is constructed. Later changes do not affect existing
     optimizers.
 
     Two ways to build a model:
@@ -1518,8 +1528,8 @@ class DecisionProblem:
 
     >>> from fast_sddp import DecisionProblem, rand
     >>> m = DecisionProblem("production")
-    >>> x = m.add_variable(0, "x", ub=100)
-    >>> s = m.add_variable(1, "sales")
+    >>> x = m.add_variable(0, "x", lb=0, ub=100)
+    >>> s = m.add_variable(1, "sales", lb=0)
     >>> m.obj = -1.0 * x + 3.0 * s
     >>> # constraint of stage 1 (x is the state variable)
     >>> c1 = s <= x
@@ -1540,8 +1550,8 @@ class DecisionProblem:
 
     >>> import numpy as np
     >>> b = DecisionProblem("production")
-    >>> x = b.add_variables(0, ["x"], ub=100, obj=-1.0)
-    >>> s = b.add_variables(1, ["sales"], ub="D", obj=3.0)
+    >>> x = b.add_variables(0, ["x"], lb=0, ub=100, obj=-1.0)
+    >>> s = b.add_variables(1, ["sales"], lb=0, ub="D", obj=3.0)
     >>> rows = b.add_constraints([s[0], x[0]], np.array([[1.0, -1.0]]), "<=", 0.0)
     >>> str(b) == str(m)
     True
@@ -1554,7 +1564,7 @@ class DecisionProblem:
         self._constraints = []
         self._obj_const = _ZERO
 
-    # ------------------------------------------------------------------ properties
+    # --- properties ---
     @property
     def name(self):
         """Name of the problem, a ``str``."""
@@ -1566,7 +1576,7 @@ class DecisionProblem:
 
     @property
     def maximize(self):
-        """Objective sense (``bool``): ``True`` (default) maximises rewards, ``False`` minimises
+        """Objective sense (``bool``): ``True`` (default) maximizes rewards, ``False`` minimizes
         costs."""
         return self._inner.maximize
 
@@ -1637,7 +1647,7 @@ class DecisionProblem:
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem()
         >>> for t in range(3):
-        ...     level = m.add_variable(t, "level", ub=10)
+        ...     level = m.add_variable(t, "level", lb=0, ub=10)
         >>> m.get_variable(1, "level")
         DecisionVariable(level(t=1))
         >>> list(m.get_variables(2))
@@ -1645,10 +1655,10 @@ class DecisionProblem:
         """
         return {v.name: v for v in self._vars if v.stage == stage}
 
-    # ------------------------------------------------------------------ building
-    def add_variable(self, stage, name=None, *, lb=None, ub=None, obj=None, free=False, report=None):
+    # --- building ---
+    def add_variable(self, stage, name=None, *, lb=None, ub=None, obj=None, report=None):
         """Adds a variable to the stage. Unnamed variables are called x_<k> and their solutions are
-        not stored in simulations. Bounds default to [0, inf).
+        not stored in simulations. Bounds default to (-inf, inf), a free variable.
 
         Parameters
         ----------
@@ -1660,15 +1670,14 @@ class DecisionProblem:
             usual way to write a time-indexed quantity); solutions and simulations report values
             by name.
         lb : float, str or RandomVariable, optional
-            Lower bound (default 0; ``-math.inf`` for none). A string is a random bound
+            Lower bound (default ``-math.inf``, none; ``lb=0`` makes the variable
+            nonnegative). A string is a random bound
             ``rand(name)``.
         ub : float, str or RandomVariable, optional
             Upper bound (default ``inf``).
         obj : float, str or RandomVariable, optional
-            Objective coefficient (default 0): reward per unit for a maximisation problem, cost
-            per unit for a minimisation problem.
-        free : bool, default False
-            Bounds ``(-inf, inf)`` (applied before `lb` and `ub`).
+            Objective coefficient (default 0): reward per unit for a maximization problem, cost
+            per unit for a minimization problem.
         report : bool, optional
             Report the value in solutions and simulations (default: ``True`` for named
             variables).
@@ -1693,8 +1702,8 @@ class DecisionProblem:
         --------
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem()
-        >>> level = m.add_variable(0, "level", ub=5200)
-        >>> slack = m.add_variable(0, free=True)
+        >>> level = m.add_variable(0, "level", lb=0, ub=5200)
+        >>> slack = m.add_variable(0)
         >>> slack.name, slack.report
         ('x_1', False)
         """
@@ -1706,8 +1715,6 @@ class DecisionProblem:
             report = check_bool(report, "report")
         # The attributes are resolved here and handed to the core with the variable (one call).
         attrs = {}
-        if free:
-            attrs["lb"], attrs["ub"] = -math.inf, math.inf
         for key, value in (("lb", lb), ("ub", ub), ("obj", obj)):
             if value is not None:
                 attrs[key] = value
@@ -1721,16 +1728,18 @@ class DecisionProblem:
         self._vars.append(v)
         return v
 
-    def add_variables(self, stage, names=None, *, size=None, prefix=None, lb=None, ub=None, obj=None, free=False,
+    def add_variables(self, stage, names=None, *, size=None, prefix=None, lb=None, ub=None, obj=None,
                       report=None):
         """Adds several variables to the stage; bounds and objective coefficients may be scalars or
         sequences.
 
         The variables are given by a list of names, or by their number `size`: with `prefix` they
-        are called ``<prefix>_0``, ``<prefix>_1``, ..., without it they are unnamed. They are created
-        with one call into the compiled core and every attribute with one more, so this is the fast
-        way to add many variables of a stage. Prefer it to a loop over :meth:`add_variable` for more
-        than a few dozen variables. A call that raises an error adds no variable.
+        are called ``<prefix>_0``, ``<prefix>_1``, ..., without it they are unnamed.
+
+        They are created with one call into the compiled core and every attribute with one more, so
+        this is the fast way to add many variables of a stage. Prefer it to a loop over
+        :meth:`add_variable` for more than a few dozen variables. A call that raises an error adds
+        no variable.
 
         Parameters
         ----------
@@ -1745,8 +1754,6 @@ class DecisionProblem:
             With `size`: the variables are called ``<prefix>_<i>`` for ``i = 0 .. size-1``.
         lb, ub, obj : float, str, RandomVariable or sequence, optional
             As in :meth:`add_variable`, either one value for all variables or one per variable.
-        free : bool, default False
-            As in :meth:`add_variable`.
         report : bool, optional
             As in :meth:`add_variable` (default: ``True`` for named variables).
 
@@ -1773,13 +1780,14 @@ class DecisionProblem:
         --------
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem()
-        >>> flows = m.add_variables(2, ["north", "south", "east"], ub=[5.0, 7.0, "cap"])
+        >>> flows = m.add_variables(2, ["north", "south", "east"], lb=0,
+        ...                         ub=[5.0, 7.0, "cap"])
         >>> [v.name for v in flows], str(flows[2].ub)
         (['north', 'south', 'east'], 'rand(cap)')
-        >>> gen = m.add_variables(2, prefix="gen", size=2, obj=-1.0)
+        >>> gen = m.add_variables(2, prefix="gen", size=2, lb=0, obj=-1.0)
         >>> [v.name for v in gen]
         ['gen_0', 'gen_1']
-        >>> unnamed = m.add_variables(2, size=2)            # names x_<k>, not reported
+        >>> unnamed = m.add_variables(2, size=2, lb=0)  # names x_<k>, not reported
         >>> unnamed[0].report
         False
         """
@@ -1808,8 +1816,7 @@ class DecisionProblem:
             report = check_bool(report, "report")
         # The attribute values are checked before any variable is created, so that a failing call
         # leaves the problem unchanged.
-        attrs = [("lb", -math.inf), ("ub", math.inf)] if free else []
-        attrs += [(attr, value) for attr, value in (("lb", lb), ("ub", ub), ("obj", obj)) if value is not None]
+        attrs = [(attr, value) for attr, value in (("lb", lb), ("ub", ub), ("obj", obj)) if value is not None]
         coefs = []
         for attr, value in attrs:
             values = [value] * size if _is_bound_value(value) else list(value)
@@ -1889,7 +1896,7 @@ class DecisionProblem:
         >>> import numpy as np
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem()
-        >>> x = m.add_variables(0, prefix="x", size=3, ub=10)
+        >>> x = m.add_variables(0, prefix="x", size=3, lb=0, ub=10)
         >>> rows = m.add_constraints(x, np.array([[1.0, 1.0, 0.0], [0.0, 2.0, -1.0]]),
         ...                          "<=", [5.0, "D"], names=["cap", None])
         >>> [str(c) for c in rows]
@@ -1982,7 +1989,7 @@ class DecisionProblem:
         --------
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem()
-        >>> x, y = m.add_variable(0, "x"), m.add_variable(0, "y")
+        >>> x, y = m.add_variable(0, "x", lb=0), m.add_variable(0, "y", lb=0)
         >>> cap = m.add_constraint(x + y <= 10, "capacity")
         >>> cap.name, cap.report
         ('capacity', True)
@@ -1997,18 +2004,18 @@ class DecisionProblem:
             return constraint
         raise TypeError("add_constraint expects a Constraint, got %r" % (constraint,))
 
-    # ------------------------------------------------------------------ objective
+    # --- objective ---
     @property
     def obj(self):
         """The objective as an :class:`Expression`.
 
         Assigning an expression replaces every variable's objective coefficient (variables that
         do not appear get 0); ``model.obj += expr`` adds to it. A constant term is kept (and
-        written to JSON) but is not part of the optimisation; the optimizer warns about a non-zero
+        written to JSON) but is not part of the optimization; the optimizer warns about a non-zero
         constant.
 
         Reading builds the expression from the variables' coefficients (one term per variable with
-        a non-zero coefficient). Coefficients are rewards (maximisation) or costs (minimisation);
+        a non-zero coefficient). Coefficients are rewards (maximization) or costs (minimization);
         the stage objective of stage ``t`` is the part of the objective with stage-``t``
         variables.
 
@@ -2016,7 +2023,7 @@ class DecisionProblem:
         --------
         >>> from fast_sddp import DecisionProblem, rand
         >>> m = DecisionProblem()
-        >>> x, y = m.add_variable(0, "x"), m.add_variable(1, "y")
+        >>> x, y = m.add_variable(0, "x", lb=0), m.add_variable(1, "y", lb=0)
         >>> m.obj = 2 * x
         >>> m.obj += rand("price") * y            # random objective coefficient
         >>> str(m.obj)
@@ -2039,7 +2046,7 @@ class DecisionProblem:
                 v.obj = c
         self._obj_const = e._const
 
-    # ------------------------------------------------------------------ text
+    # --- text ---
     def _lp_text(self, value):
         """LP text; value(rv, stage) renders a coefficient."""
         lines = ["Maximize" if self.maximize else "Minimize"]
@@ -2128,7 +2135,7 @@ class DecisionProblem:
         >>> from fast_sddp import (ConstantDist, DecisionProblem, IndependentProcess,
         ...                        rand)
         >>> m = DecisionProblem()
-        >>> x = m.add_variable(1, "x", ub=rand("D"), obj=1.0)
+        >>> x = m.add_variable(1, "x", lb=0, ub=rand("D"), obj=1.0)
         >>> print(m.to_lp(
         ...     process=IndependentProcess("D", distribution=ConstantDist(7.0)),
         ...     seed=1))
@@ -2165,7 +2172,7 @@ class DecisionProblem:
         states = [_StageState(path[t], names, stage=t) for t in range(T)]
         return self._lp_text(lambda rv, t: format_number(_eval(rv, states[t])) if not rv.is_constant() else str(rv))
 
-    # ------------------------------------------------------------------ persistence
+    # --- persistence ---
     def to_dict(self):
         """The problem as a JSON-compatible dict (format version ``"2.0"``).
 
@@ -2188,7 +2195,7 @@ class DecisionProblem:
         --------
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem("tiny")
-        >>> x = m.add_variable(0, "x", ub="D", obj=1.0)
+        >>> x = m.add_variable(0, "x", lb=0, ub="D", obj=1.0)
         >>> data = m.to_dict()
         >>> data["variables"][0]["ub"], DecisionProblem.from_dict(data).num_stages
         ({'op': 'rand', 'name': 'D'}, 1)
@@ -2234,7 +2241,7 @@ class DecisionProblem:
         >>> import os, tempfile
         >>> from fast_sddp import DecisionProblem
         >>> m = DecisionProblem("tiny")
-        >>> x = m.add_variable(0, "x", ub="D", obj=1.0)
+        >>> x = m.add_variable(0, "x", lb=0, ub="D", obj=1.0)
         >>> with tempfile.TemporaryDirectory() as d:
         ...     path = m.save(os.path.join(d, "tiny"))
         ...     back = DecisionProblem.load(path)
@@ -2277,7 +2284,7 @@ class DecisionProblem:
         p = DecisionProblem(data.get("name", "DecisionProblem"))
         p.maximize = bool(data.get("maximize", True))
         for d in data["variables"]:
-            v = p.add_variable(int(d["stage"]), d["name"])
+            v = p.add_variable(int(d["stage"]), d["name"], lb=0)
             for attr in ("lb", "ub", "obj"):
                 if attr in d:
                     setattr(v, attr, RandomVariable._from_data(d[attr]))

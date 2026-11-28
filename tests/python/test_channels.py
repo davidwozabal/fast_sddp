@@ -130,8 +130,8 @@ class ModelBuilding(unittest.TestCase):
             m.maximize = False
             prev = None
             for t in range(3):
-                x = m.add_variables(t, size=3, prefix="x", ub=[4.0, 5.0, 6.0], obj=[1.0, 2.0, 3.0])
-                s = m.add_variable(t, "s", ub=10.0, obj=0.1)
+                x = m.add_variables(t, size=3, prefix="x", lb=0, ub=[4.0, 5.0, 6.0], obj=[1.0, 2.0, 3.0])
+                s = m.add_variable(t, "s", lb=0, ub=10.0, obj=0.1)
                 cols = list(x) + [s] + ([prev] if prev is not None else [])
                 A = np.zeros((2, len(cols)))
                 A[0, :3] = 1.0
@@ -164,7 +164,7 @@ class ModelBuilding(unittest.TestCase):
     def test_bulk_errors_and_sparse_input(self):
         import scipy.sparse as sp
         m = DecisionProblem()
-        x = m.add_variables(0, size=3, prefix="x")
+        x = m.add_variables(0, size=3, lb=0, prefix="x")
         rows = m.add_constraints(x, sp.csr_matrix(np.array([[1.0, 0.0, 2.0], [0.0, 0.0, 1.0]])), "GEQ", [1.0, 2.0])
         self.assertEqual([str(c) for c in rows], ["x_0(t=0) + 2.0 x_2(t=0) >= 1.0", "x_2(t=0) >= 2.0"])
         self.assertEqual(rows[0].name, "")
@@ -174,7 +174,7 @@ class ModelBuilding(unittest.TestCase):
             m.add_constraints(x, np.ones((1, 2)), "<=", 1.0)                 # wrong width
         with self.assertRaises(ValueError):
             m.add_constraints(x, np.ones((1, 3)), "<>", 1.0)
-        other = DecisionProblem().add_variable(0, "y")
+        other = DecisionProblem().add_variable(0, "y", lb=0)
         with self.assertRaises(ValueError):
             m.add_constraints([other], np.ones((1, 1)), "<=", 1.0)
 
@@ -184,11 +184,11 @@ class ModelBuilding(unittest.TestCase):
         m = DecisionProblem()
         t0 = time.perf_counter()
         for k in range(20000):
-            m.add_variable(k % 10, "v%d" % k, ub=1.0)
+            m.add_variable(k % 10, "v%d" % k, lb=0, ub=1.0)
         self.assertLess(time.perf_counter() - t0, 2.0)
         self.assertEqual(m.get_variable(3, "v13").name, "v13")
         with self.assertRaises(ValueError):
-            m.add_variable(3, "v13")
+            m.add_variable(3, "v13", lb=0)
 
 
 class Imports(unittest.TestCase):

@@ -28,7 +28,7 @@ bool throws(const std::function<void()>& f) {
     return false;
 }
 
-// Column-wise LP collected as triplets and solved with a fresh ClpSimplex (minimisation).
+// Column-wise LP collected as triplets and solved with a fresh ClpSimplex (minimization).
 struct DirectLp {
     std::vector<double> clb, cub, obj, rlb, rub;
     std::vector<int> ri, ci;
@@ -73,9 +73,9 @@ std::shared_ptr<Model> inventory_model(int T) {
     const int p = m->state_id("p");
     int prev = -1;
     for (int t = 0; t < T; ++t) {
-        const int q = m->add_var(t, "q");
-        const int I = m->add_var(t, "I");
-        const int u = m->add_var(t, "u");
+        const int q = m->add_var(t, "q", 0.0);
+        const int I = m->add_var(t, "I", 0.0);
+        const int u = m->add_var(t, "u", 0.0);
         m->var(q).obj = Coef::var(p).mul(kOrderCost[t]);
         m->var(q).ub = Coef::constant(15.0);
         m->var(I).obj = Coef::constant(0.5);
@@ -136,9 +136,9 @@ std::shared_ptr<Model> random_matrix_model(int T) {
     const int b = m->state_id("b");
     int prev = -1;
     for (int t = 0; t < T; ++t) {
-        const int x = m->add_var(t, "x");
-        const int y = m->add_var(t, "y");
-        const int u = m->add_var(t, "u");
+        const int x = m->add_var(t, "x", 0.0);
+        const int y = m->add_var(t, "y", 0.0);
+        const int u = m->add_var(t, "u", 0.0);
         m->var(x).obj = Coef::constant(1.0 + 0.1 * t);
         m->var(x).ub = Coef::constant(10.0);
         m->var(y).obj = Coef::var(b);
@@ -363,9 +363,9 @@ TEST(horizon_solver_stop_and_errors) {
     // x + y >= d with x, y <= 1: infeasible on a path with d > 2
     auto m = std::make_shared<Model>("infeasible");
     const int d = m->state_id("d");
-    const int x = m->add_var(0, "x");
+    const int x = m->add_var(0, "x", 0.0);
     m->var(x).ub = Coef::constant(1.0);
-    const int y = m->add_var(1, "y");
+    const int y = m->add_var(1, "y", 0.0);
     m->var(y).ub = Coef::constant(1.0);
     m->add_row(1, "need", Sense::Geq, {{x, Coef::constant(1.0)}, {y, Coef::constant(1.0)}}, Coef::var(d));
     auto l = std::make_shared<Lattice>();

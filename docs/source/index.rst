@@ -1,29 +1,31 @@
 fast_sddp
 =========
 
-**fast_sddp** solves multistage stochastic linear programs with stochastic dual dynamic
-programming (SDDP) on scenario lattices (also called Markov-chain SDDP). The random data of the
-problem follow a Markov process, for example an autoregressive model of prices or inflows; the
-process is discretised into a lattice, and SDDP computes one piecewise-linear value function per
-lattice node (one per stage when the process is stagewise independent). The result is a policy that can be evaluated at any state and simulated on the
-lattice, on the continuous process or on historical data.
+**fast_sddp** solves multistage stochastic linear programs with stochastic dual dynamic programming
+(SDDP) on scenario lattices (also called Markov-chain SDDP). The random data of the problem follow a
+Markov process, for example an autoregressive model of prices or inflows.
+
+The process is discretized into a lattice, and SDDP computes one piecewise-linear value function per
+lattice node (one per stage when the process is stagewise independent). The result is a policy that
+can be evaluated at any state and simulated on the lattice, on the continuous process or on
+historical data.
 
 The numerical core is written in C++ on the Clp dual simplex solver (linked statically) and runs
 multi-threaded with results that do not depend on the number of threads. The Python package
-provides the modelling layer:
+provides the modeling layer:
 
 .. code-block:: python
 
    from fast_sddp import (AutoregressiveModel, DecisionProblem,
                           DynamicOptimizer, NormalDist, rand)
 
-   model = DecisionProblem()                 # maximisation by default
-   stock = model.add_variable(0, "I", ub=100, obj=-0.9)
+   model = DecisionProblem()                 # maximization by default
+   stock = model.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
    for t in range(1, 12):
-       I = model.add_variable(t, "I", ub=100)
-       buy = model.add_variable(t, "b", obj=-0.9)
+       I = model.add_variable(t, "I", lb=0, ub=100)
+       buy = model.add_variable(t, "b", lb=0, obj=-0.9)
        # at most the demand D
-       sell = model.add_variable(t, "s", obj=1.1, ub=rand("D"))
+       sell = model.add_variable(t, "s", lb=0, obj=1.1, ub=rand("D"))
        # inventory balance couples the stages
        I == stock + buy - sell
        sell <= stock

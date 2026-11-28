@@ -1,4 +1,4 @@
-Modelling decision problems
+Modeling decision problems
 ===========================
 
 .. currentmodule:: fast_sddp
@@ -24,13 +24,13 @@ In the notation of the paper, :math:`x_t \in \Rd^{M_t}` are the decisions of sta
 The symbols:
 
 1. :math:`c_t` are the objective coefficients of stage :math:`t`: rewards per unit, or costs per
-   unit for a minimisation (``model.maximize = False``, then :math:`\min` instead of
+   unit for a minimization (``model.maximize = False``, then :math:`\min` instead of
    :math:`\max`).
 2. Each row of :math:`A_t x_t + B_t x_{t-1} \sim b_t` is an equation or an inequality
    (:math:`\sim` stands for :math:`=`, :math:`\le` or :math:`\ge`, row by row). :math:`B_t`
    couples stage :math:`t` to the decisions of stage :math:`t-1`. In stage 0 there is no
    :math:`B_0`.
-3. :math:`l_t` and :math:`u_t` are the bounds of the variables, by default :math:`0` and
+3. :math:`l_t` and :math:`u_t` are the bounds of the variables, by default :math:`-\infty` and
    :math:`\infty`.
 4. :math:`\mathcal{F}_t` is the information of the data :math:`\xi_0, \ldots, \xi_t`. The last
    row says that the decisions of stage :math:`t` depend only on it (nonanticipativity).
@@ -41,10 +41,10 @@ them through the stages in between as part of the state, the *resources* that SD
 
 .. code-block:: python
 
-   from fast_sddp import *          # the complete modelling vocabulary
+   from fast_sddp import *          # the complete modeling vocabulary
 
    model = DecisionProblem("hydro")
-   # minimise costs (the default is to maximise rewards)
+   # minimize costs (the default is to maximize rewards)
    model.maximize = False
 
 Stages and variables
@@ -54,16 +54,17 @@ Stages and variables
 
 .. code-block:: python
 
-   level = model.add_variable(t, "level", ub=5200)         # 0 <= level <= 5200
-   spill = model.add_variable(t, "spill")                  # 0 <= spill
-   thermal = model.add_variable(t, "thermal", obj=40.0)    # cost 40 per unit
-   price_hedge = model.add_variable(t, "hedge", free=True) # unbounded
+   level = model.add_variable(t, "level", lb=0, ub=5200)       # 0 <= level <= 5200
+   spill = model.add_variable(t, "spill", lb=0)                 # 0 <= spill
+   thermal = model.add_variable(t, "thermal", lb=0, obj=40.0)   # cost 40 per unit
+   price_hedge = model.add_variable(t, "hedge")                 # free
 
-* Bounds default to ``[0, inf)``; :paramref:`free=True <fast_sddp.DecisionProblem.add_variable.params.free>` gives ``(-inf, inf)``. Bounds may be numbers,
+* Bounds default to ``(-inf, inf)``, so a variable without bounds is free.
+  :paramref:`lb=0 <fast_sddp.DecisionProblem.add_variable.params.lb>` makes a variable nonnegative. Bounds may be numbers,
   random coefficients (:paramref:`ub=rand("capacity") <fast_sddp.DecisionProblem.add_variable.params.ub>`) or the name of a random variable as a string
   (:paramref:`ub="capacity" <fast_sddp.DecisionProblem.add_variable.params.ub>`).
-* :paramref:`~fast_sddp.DecisionProblem.add_variable.params.obj` is the objective coefficient: a reward per unit for a maximisation problem, a cost per
-  unit for a minimisation problem.
+* :paramref:`~fast_sddp.DecisionProblem.add_variable.params.obj` is the objective coefficient: a reward per unit for a maximization problem, a cost per
+  unit for a minimization problem.
 * Names must be unique within a stage. The same name at different stages is the normal way to
   write a quantity over time; solutions and simulations report values by name.
 * Unnamed variables are called ``x_<k>`` and are not reported in solutions and simulations
@@ -136,7 +137,7 @@ two bulk methods hand whole blocks to the compiled core in one call:
 .. code-block:: python
 
    import numpy as np
-   gen = model.add_variables(t, ["hydro", "gas", "coal"],
+   gen = model.add_variables(t, ["hydro", "gas", "coal"], lb=0,
                              ub=[50.0, 30.0, 20.0], obj=[0.0, 40.0, 25.0])
    A = np.array([[1.0, 1.0, 1.0]])
    model.add_constraints(gen, A, ">=", [rand("demand")], names=["load"])
@@ -164,7 +165,7 @@ affected.
 
 The objective sense is :attr:`DecisionProblem.maximize` (default ``True``). Everything the
 optimizer reports (bounds, objectives, value functions, duals, shadow prices) is in this sense:
-rewards for a maximisation, costs for a minimisation.
+rewards for a maximization, costs for a minimization.
 
 Random coefficients
 -------------------
@@ -200,27 +201,28 @@ is solved off the lattice); the stage LP itself stays linear in the decision var
 State variables and time coupling
 ---------------------------------
 
-A constraint belongs to the latest stage of its variables. When it also contains variables of
-earlier stages, those variables couple the stages: the value chosen at stage ``s`` is fixed when
-the stage-:paramref:`~fast_sddp.exp.params.r` problem is solved. Such variables are the **resources** (state variables) of the
+A constraint belongs to the latest stage ``r`` of its variables. When it also contains variables
+of an earlier stage ``s``, those variables couple the stages: the value chosen at stage ``s`` is
+fixed when the stage-``r`` problem is solved. Such variables are the **resources** (state variables) of the
 problem:
 
 .. code-block:: python
 
    previous = initial_level
    for t in range(T):
-       level = model.add_variable(t, "level", ub=5200)
-       release = model.add_variable(t, "release", ub=990)
-       spill = model.add_variable(t, "spill")
+       level = model.add_variable(t, "level", lb=0, ub=5200)
+       release = model.add_variable(t, "release", lb=0, ub=990)
+       spill = model.add_variable(t, "spill", lb=0)
        level == previous - release - spill + rand("inflow")
        previous = level
 
-Here ``level(t=t)`` is a resource of stage ``t``: it appears in the balance of stage ``t + 1``.
-A variable may also skip stages (a resource of stage ``s`` used in a constraint of stage
-``s + 3`` is carried through the stages in between).
-:meth:`DynamicOptimizer.resource_names` lists the resources leaving a stage; the value
-functions are functions of them, and their marginal values are the *shadow prices* reported by
-solutions and simulations.
+Here ``level(t=t)`` is a resource of stage ``t``: it appears in the balance of stage ``t + 1``. A
+variable may also skip stages (a resource of stage ``s`` used in a constraint of stage ``s + 3`` is
+carried through the stages in between).
+
+:meth:`DynamicOptimizer.resource_names` lists the resources leaving a stage. The value functions are
+functions of them, and their marginal values are the *shadow prices* reported by solutions and
+simulations.
 
 Bounded resources keep the stage LPs bounded. In the first iterations, before the value
 functions bound the future, an LP with an unbounded resource can be unbounded; the optimizer then

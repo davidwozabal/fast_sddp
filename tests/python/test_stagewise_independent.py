@@ -133,12 +133,12 @@ def inventory_model(num_stages):
     stock_prev = None
     for t in range(num_stages):
         if t >= 1:
-            sales = model.add_variable(t, "sales", ub=rand("demand"), obj=PRICE)
-            leftover = model.add_variable(t, "leftover", obj=-HOLD + (COST if t == last else 0.0))
+            sales = model.add_variable(t, "sales", lb=0, ub=rand("demand"), obj=PRICE)
+            leftover = model.add_variable(t, "leftover", lb=0, obj=-HOLD + (COST if t == last else 0.0))
             model.add_constraint(sales + leftover == stock_prev, "balance")
         if t < last:
-            order = model.add_variable(t, "order", obj=-COST)
-            stock = model.add_variable(t, "stock", ub=400.0)
+            order = model.add_variable(t, "order", lb=0, obj=-COST)
+            stock = model.add_variable(t, "stock", lb=0, ub=400.0)
             model.add_constraint(stock == order + (leftover if t >= 1 else 0.0), "restock")
             stock_prev = stock
     return model

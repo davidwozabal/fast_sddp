@@ -59,7 +59,7 @@ namespace {
 using DArray = py::array_t<double, py::array::c_style | py::array::forcecast>;
 using IArray = py::array_t<int, py::array::c_style | py::array::forcecast>;
 
-// ------------------------------------------------------------------------------ conversions
+// --- conversions ---
 
 std::vector<double> to_vec(const DArray& a) {
     std::vector<double> v(static_cast<std::size_t>(a.size()));
@@ -223,7 +223,7 @@ py::dict test_dict(const ConvergenceTest& t) {
     return d;
 }
 
-// ------------------------------------------------------------------------------ logging
+// --- logging ---
 
 // Log sink that forwards core messages to the Python logger "fast_sddp" (warning/info/debug). It
 // takes the GIL itself, so it may be called from worker threads; during interpreter shutdown it
@@ -252,7 +252,7 @@ void stderr_sink(int lvl, const std::string& msg) {
     std::fprintf(stderr, "%s%s\n", lvl == 0 ? "[WARN] " : lvl == 1 ? "[INFO] " : "[DEBUG] ", msg.c_str());
 }
 
-// ------------------------------------------------------------------------------ policy handle
+// --- policy handle ---
 
 // A policy that owns its optimizer (fsddp::Policy only references the Sddp), with the stop flag
 // of its simulations (set by request_stop from the Python thread that caught KeyboardInterrupt).
@@ -354,7 +354,7 @@ py::dict simulation_result(Simulation&& sim) {
 }
 
 // Lattice from raw arrays (node values per stage, optional root weights, forward transitions as
-// CSR triples of weights); finalize() normalises and prunes, validate() checks the result.
+// CSR triples of weights); finalize() normalizes and prunes, validate() checks the result.
 std::shared_ptr<Lattice> lattice_from_arrays(int T, int dim, std::vector<std::string> names, std::vector<int> K,
                                              const std::vector<DArray>& values, const DArray& root_prob,
                                              const std::vector<std::tuple<IArray, IArray, DArray>>& fwd,
@@ -410,7 +410,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
     // A simulation stopped through Policy.request_stop (a subclass of RuntimeError).
     py::register_exception<SimulationInterrupted>(m, "SimulationInterrupted", PyExc_RuntimeError);
 
-    // --------------------------------------------------------------------------- logging
+    // --- logging ---
     Log::sink = python_sink;
     m.def("set_log_level", [](int level) { Log::level = level; },
           "Core log level: 0 warnings only, 1 info, 2 debug (messages go to the Python logger 'fast_sddp').");
@@ -418,7 +418,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
     // Detach the sink before the interpreter shuts down (worker threads must not call into Python).
     py::module_::import("atexit").attr("register")(py::cpp_function([]() { Log::sink = stderr_sink; }));
 
-    // --------------------------------------------------------------------------- Coef
+    // --- Coef ---
     py::class_<Coef>(m, "Coef")
         .def(py::init<>())
         .def_static("constant", &Coef::constant)
@@ -439,7 +439,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
         .def("to_string", &Coef::to_string, py::arg("names") = std::vector<std::string>{})
         .def("__repr__", [](const Coef& c) { return "Coef(" + c.to_string({}) + ")"; });
 
-    // --------------------------------------------------------------------------- Model
+    // --- Model ---
     // Stage and name are fixed when the variable is added (the model's name index refers to them).
     py::class_<Var>(m, "Var")
         .def_readonly("stage", &Var::stage)
@@ -570,7 +570,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
         .def("to_lp", [](const Model& mo) { return mo.to_lp(nullptr); })
         .def("copy", [](const Model& mo) { return std::make_shared<Model>(mo); });
 
-    // --------------------------------------------------------------------------- distributions
+    // --- distributions ---
     py::class_<Distribution, std::shared_ptr<Distribution>>(m, "Distribution")
         .def_property_readonly("dim", &Distribution::dim)
         .def("sample", [](const Distribution& d, int sample_size, std::uint64_t seed) {
@@ -662,7 +662,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
                  return std::make_shared<CombinedDist>(std::move(distributions));
              }), py::arg("distributions"));
 
-    // --------------------------------------------------------------------------- processes
+    // --- processes ---
     py::class_<MarkovProcess, std::shared_ptr<MarkovProcess>>(m, "MarkovProcess")
         .def_property_readonly("num_stages", &MarkovProcess::num_stages)
         .def_property_readonly("dim", &MarkovProcess::dim)
@@ -779,7 +779,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
             return vec2(s.path(i), s.num_stages(), s.dim());
         });
 
-    // --------------------------------------------------------------------------- lattice
+    // --- lattice ---
     py::class_<Lattice, std::shared_ptr<Lattice>>(m, "Lattice")
         .def_readonly("T", &Lattice::T)
         .def_readonly("dim", &Lattice::dim)
@@ -900,7 +900,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
           py::arg("distance_weights") = py::none(), py::arg("num_threads") = 0,
           py::arg("seed") = 0);
 
-    // --------------------------------------------------------------------------- options
+    // --- options ---
     py::class_<SddpOptions>(m, "SddpOptions")
         .def(py::init<>())
         .def_readwrite("discount", &SddpOptions::discount)
@@ -1008,7 +1008,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
         .def_property("lp_log_level", [](const SddpOptions& o) { return o.lp.log_level; },
                       [](SddpOptions& o, int v) { o.lp.log_level = v; });
 
-    // --------------------------------------------------------------------------- policy
+    // --- policy ---
     py::class_<PolicyHandle>(m, "Policy")
         // Names of the decisions, duals and resources of a stage's solutions (constant per stage).
         .def("solution_names", [](const PolicyHandle& h, int stage) {
@@ -1079,7 +1079,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
                  return simulation_result(std::move(sim));
              }, py::arg("paths"), py::arg("num_stages") = 0, py::arg("num_threads") = 0);
 
-    // --------------------------------------------------------------------------- horizon solver
+    // --- horizon solver ---
     py::class_<HorizonOptions> horizon_options(m, "HorizonOptions");
     horizon_options.def(py::init<>())
         .def_readwrite("discount", &HorizonOptions::discount)
@@ -1195,7 +1195,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
                  return simulation_result(std::move(sim));
              }, py::arg("paths"), py::arg("num_stages") = 0, py::arg("num_threads") = 0);
 
-    // --------------------------------------------------------------------------- Sddp
+    // --- Sddp ---
     // Several stopping rules on one training run (for experiments, Sddp::evaluate_stopping_rule).
     // window_size, spending and spacing: the rule's own; None: those of the run.
     py::class_<StoppingRule>(m, "StoppingRule")
@@ -1413,7 +1413,7 @@ PYBIND11_MODULE(_fast_sddp, m) {
             }
             return py::make_tuple(counts, ids);
         }, py::arg("t"))
-        // Value and slope of the highest active cut of node (t, i) at x, in minimisation form (the
+        // Value and slope of the highest active cut of node (t, i) at x, in minimization form (the
         // oldest such cut on ties); None when the node has no cut.
         .def("cut_value", [](const Sddp& s, int t, int i, const DArray& x) -> py::object {
             const CutPool& pool = s.pool(t, i);

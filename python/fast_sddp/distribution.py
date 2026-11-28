@@ -164,7 +164,7 @@ class ProbabilityDist:
         return "%s(dim=%d)" % (type(self).__name__, self.dim)
 
 
-# ---------------------------------------------------------------------- parameter checks
+# --- parameter checks ---
 def _plain(value, name, cls):
     """value itself; TypeError for a Seasonal value (a distribution has no seasons)."""
     from .process import Seasonal
@@ -723,9 +723,11 @@ class GaussianCopula(ProbabilityDist):
     The rank correlation is converted to the Pearson correlation ``2 sin(pi rho / 6)`` of a latent
     normal vector. A draw takes a latent normal vector ``z`` with that correlation and returns, in
     every column ``i``, the sorted value of `data` of rank ``floor(Phi(z_i) n)`` (0-based, at most
-    ``n - 1``). Draws therefore only take observed values, each with probability ``1 / n``: the
-    marginal of a column is the empirical distribution of that column of `data`, and the mean is
-    the mean of the data.
+    ``n - 1``).
+
+    Draws therefore only take observed values, each with probability ``1 / n``: the marginal of a
+    column is the empirical distribution of that column of `data`, and the mean is the mean of the
+    data.
 
     Parameters
     ----------

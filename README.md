@@ -1,7 +1,7 @@
 # fast_sddp
 
 Stochastic dual dynamic programming (SDDP) on scenario lattices (Markov-chain SDDP), with a C++ core
-on a warm-started Clp dual simplex and a Python modelling layer.
+on a warm-started Clp dual simplex and a Python modeling layer.
 
 **Documentation: <https://davidwozabal.github.io/fast_sddp/>** (installation, quick start, user
 guide, tutorials and the API reference of every class).
@@ -34,7 +34,7 @@ the options of the build.
 ## Quick start
 
 A retailer buys goods every month, sells up to the random demand and carries the rest into the next
-month. The demand follows a geometric random walk. The model maximises the expected profit over
+month. The demand follows a geometric random walk. The model maximizes the expected profit over
 twelve months:
 
 ```python
@@ -45,13 +45,13 @@ T = 12            # months
 p, c = 1.1, 0.9   # selling price and purchase price per unit
 h = 0.1           # holding cost per unit carried into a month and not sold
 
-model = DecisionProblem("inventory")          # maximises by default
+model = DecisionProblem("inventory")          # maximizes by default
 I, b, s = [None] * T, [None] * T, [None] * T
-I[0] = model.add_variable(0, "I", ub=100)     # inventory, end of month 0
+I[0] = model.add_variable(0, "I", lb=0, ub=100)     # inventory, end of month 0
 for t in range(1, T):
-    I[t] = model.add_variable(t, "I", ub=100)  # inventory, end of month t
-    b[t] = model.add_variable(t, "b")          # purchases
-    s[t] = model.add_variable(t, "s")          # sales
+    I[t] = model.add_variable(t, "I", lb=0, ub=100)  # inventory, end of month t
+    b[t] = model.add_variable(t, "b", lb=0)          # purchases
+    s[t] = model.add_variable(t, "s", lb=0)          # sales
 model.obj = -c * I[0] + sum(p * s[t] - c * b[t] - h * (I[t - 1] - s[t])
                             for t in range(1, T))
 for t in range(1, T):

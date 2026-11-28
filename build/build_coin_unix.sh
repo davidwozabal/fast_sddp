@@ -100,9 +100,7 @@ while [ $# -gt 0 ]; do
     shift
 done
 
-# ------------------------------------------------------------------------------------------------
-# Pinned versions
-# ------------------------------------------------------------------------------------------------
+# --- Pinned versions ---
 [ -f "$VERSIONS_FILE" ] || die "$VERSIONS_FILE is missing"
 
 # Prints the fields after the first one of the first non-comment line whose first field is $1.
@@ -126,9 +124,7 @@ for ref in "$COINUTILS_REF" "$CLP_REF"; do
     [[ "$ref" =~ ^[A-Za-z0-9._/-]+$ ]] || die "invalid ref '$ref'"
 done
 
-# ------------------------------------------------------------------------------------------------
-# Compiler and flags
-# ------------------------------------------------------------------------------------------------
+# --- Compiler and flags ---
 CC=${CC:-cc}
 CXX=${CXX:-c++}
 NATIVE=${NATIVE:-0}
@@ -216,9 +212,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
     export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}"
 fi
 
-# ------------------------------------------------------------------------------------------------
-# Stamp and prefix
-# ------------------------------------------------------------------------------------------------
+# --- Stamp and prefix ---
 # The stamp records what a prefix holds; an identical request is a no-op (cheap with a cached
 # prefix in CI), and its hash names the repository-local prefix. "recipe" is a hash of this
 # script, so that a changed configure option or build step gets a new prefix as well.
@@ -322,9 +316,7 @@ echo "  flags       $OPT_FLAGS${MAKE_EXTRA_FLAGS:+ (make step:$MAKE_EXTRA_FLAGS)
 echo "  jobs        $JOBS"
 echo "  log         $LOG"
 
-# ------------------------------------------------------------------------------------------------
-# Sources
-# ------------------------------------------------------------------------------------------------
+# --- Sources ---
 tarball_name() { printf '%s-%s.tar.gz' "$1" "$(printf '%s' "$2" | tr '/' '-')"; }
 is_commit() { [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
 
@@ -423,9 +415,7 @@ else
     die "CoinUtils $COINUTILS_REF and Clp $CLP_REF do not have a known source layout (a release pair or a master pair)"
 fi
 
-# ------------------------------------------------------------------------------------------------
-# Configure, build, check
-# ------------------------------------------------------------------------------------------------
+# --- Configure, build, check ---
 STAGE="$COIN_WORK_DIR/stage"
 rm -rf "$STAGE"
 CONF_COMMON=(--prefix="$STAGE" --disable-shared --enable-static --disable-dependency-tracking
@@ -576,9 +566,7 @@ if [ -n "${COIN_LTO:-}" ] && [ "${COIN_LTO}" != 0 ]; then
     echo "  checked: libClp.a holds optimized bitcode (ClpSimplexDual.o)"
 fi
 
-# ------------------------------------------------------------------------------------------------
-# Install into the prefix
-# ------------------------------------------------------------------------------------------------
+# --- Install into the prefix ---
 # The libtool archives (.la) only describe the staging directory and are not installed; the
 # pkg-config files are rewritten for the prefix.
 find "$STAGE/lib" -name '*.la' -exec rm -f {} +

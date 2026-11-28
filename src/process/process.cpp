@@ -53,7 +53,7 @@ bool cholesky(const std::vector<double>& a, int n, std::vector<double>& l) {
 }
 
 // Cholesky factor of a symmetric positive semi-definite matrix: a tiny diagonal jitter is added when
-// the plain factorisation fails (singular but PSD input); throws when that fails too.
+// the plain factorization fails (singular but PSD input); throws when that fails too.
 std::vector<double> cholesky_psd(const std::vector<double>& a, int n, const std::string& what) {
     std::vector<double> l;
     if (cholesky(a, n, l)) return l;
@@ -112,7 +112,7 @@ std::vector<std::string> default_names(std::vector<std::string> names, int dim) 
 
 }  // namespace
 
-// ---------------------------------------------------------------- MarkovProcess
+// --- MarkovProcess ---
 
 bool MarkovProcess::expected_ahead(int t, const double* x, int n, double* out) const {
     const int d = dim();
@@ -131,7 +131,7 @@ bool MarkovProcess::expected_path(int n, double* out) const {
     return expected_ahead(0, out, n - 1, out + dim());
 }
 
-// ---------------------------------------------------------------- ConstantDist
+// --- ConstantDist ---
 
 ConstantDist::ConstantDist(std::vector<double> value) : value_(std::move(value)) {
     require(!value_.empty(), "ConstantDist: empty value");
@@ -140,7 +140,7 @@ int ConstantDist::dim() const { return static_cast<int>(value_.size()); }
 void ConstantDist::sample(double* out, Rng&) const { std::copy(value_.begin(), value_.end(), out); }
 void ConstantDist::mean(double* out) const { std::copy(value_.begin(), value_.end(), out); }
 
-// ---------------------------------------------------------------- UniformDist
+// --- UniformDist ---
 
 UniformDist::UniformDist(std::vector<double> lo, std::vector<double> hi) : lo_(std::move(lo)), hi_(std::move(hi)) {
     require(!lo_.empty() && lo_.size() == hi_.size(), "UniformDist: lo and hi must be non-empty and of equal size");
@@ -154,7 +154,7 @@ void UniformDist::mean(double* out) const {
     for (std::size_t i = 0; i < lo_.size(); ++i) out[i] = 0.5 * (lo_[i] + hi_[i]);
 }
 
-// ---------------------------------------------------------------- NormalDist
+// --- NormalDist ---
 
 NormalDist::NormalDist(std::vector<double> mu, std::vector<double> cov) : mu_(std::move(mu)), cov_(std::move(cov)) {
     const int n = static_cast<int>(mu_.size());
@@ -179,7 +179,7 @@ NormalDist::NormalDist(std::vector<double> mu, std::vector<double> cov) : mu_(st
     if (!cholesky(jittered, n, chol_)) throw std::runtime_error("NormalDist: covariance is not positive definite");
     // A component of zero variance (a zero row and column of a positive semi-definite matrix) gets a
     // zero row of the factor, so that it is exactly mu_i in every draw; the other rows, and so the
-    // other components of every draw, stay as the jittered factorisation gives them.
+    // other components of every draw, stay as the jittered factorization gives them.
     for (int i = 0; i < n; ++i)
         if (cov_[i * n + i] == 0.0) std::fill(chol_.begin() + i * n, chol_.begin() + (i + 1) * n, 0.0);
 }
@@ -209,7 +209,7 @@ void NormalDist::sample(double* out, Rng& rng) const {
 
 void NormalDist::mean(double* out) const { std::copy(mu_.begin(), mu_.end(), out); }
 
-// ---------------------------------------------------------------- LognormalDist
+// --- LognormalDist ---
 
 LognormalDist::LognormalDist(std::vector<double> mu_log, std::vector<double> cov_log)
     : normal_(std::move(mu_log), std::move(cov_log)) {}
@@ -226,7 +226,7 @@ void LognormalDist::mean(double* out) const {
     for (int i = 0; i < n; ++i) out[i] = std::exp(normal_.mu()[i] + 0.5 * normal_.cov()[i * n + i]);
 }
 
-// ---------------------------------------------------------------- EmpiricalDist
+// --- EmpiricalDist ---
 
 EmpiricalDist::EmpiricalDist(std::vector<double> rows, int dim, bool with_replacement)
     : rows_(std::move(rows)), dim_(dim), with_replacement_(with_replacement) {
@@ -265,7 +265,7 @@ void EmpiricalDist::mean(double* out) const {
     for (int d = 0; d < dim_; ++d) out[d] /= static_cast<double>(n);
 }
 
-// ---------------------------------------------------------------- StudentTDist
+// --- StudentTDist ---
 
 StudentTDist::StudentTDist(std::vector<double> mu, std::vector<double> loading, std::vector<double> df)
     : mu_(std::move(mu)), loading_(std::move(loading)), df_(std::move(df)) {
@@ -326,7 +326,7 @@ void StudentTDist::sample(double* out, Rng& rng) const {
 
 void StudentTDist::mean(double* out) const { std::copy(mu_.begin(), mu_.end(), out); }
 
-// ---------------------------------------------------------------- GaussianCopula
+// --- GaussianCopula ---
 
 GaussianCopula::GaussianCopula(std::vector<double> rows, int dim, std::vector<double> rank_correlation)
     : dim_(dim) {
@@ -380,7 +380,7 @@ void GaussianCopula::sample(double* out, Rng& rng) const {
 
 void GaussianCopula::mean(double* out) const { std::copy(mean_.begin(), mean_.end(), out); }
 
-// ---------------------------------------------------------------- CombinedDist
+// --- CombinedDist ---
 
 CombinedDist::CombinedDist(std::vector<std::shared_ptr<Distribution>> parts) : parts_(std::move(parts)) {
     require(!parts_.empty(), "CombinedDist: at least one distribution is required");
@@ -406,7 +406,7 @@ void CombinedDist::mean(double* out) const {
     }
 }
 
-// ---------------------------------------------------------------- AutoregressiveModel
+// --- AutoregressiveModel ---
 
 AutoregressiveModel::AutoregressiveModel(int num_stages, std::vector<std::string> names, Kind kind,
                                          std::vector<Params> params, int initial_season, std::vector<double> initial_state,
@@ -643,7 +643,7 @@ void AutoregressiveModel::log_recursion(int t, int n, std::vector<double>& m, st
     }
 }
 
-// ---------------------------------------------------------------- IndependentProcess
+// --- IndependentProcess ---
 
 IndependentProcess::IndependentProcess(int num_stages, std::vector<std::string> names,
                                        std::vector<std::shared_ptr<Distribution>> dists, int initial_season,
@@ -690,7 +690,7 @@ bool IndependentProcess::initial_mean(double* out) const {
     return true;
 }
 
-// ---------------------------------------------------------------- StateSpaceModel
+// --- StateSpaceModel ---
 
 StateSpaceModel::StateSpaceModel(std::shared_ptr<const MarkovProcess> hidden, std::vector<std::string> names,
                                  std::vector<Params> params, std::vector<bool> geometric, bool expose_hidden,
@@ -813,7 +813,7 @@ bool StateSpaceModel::initial_mean(double* out) const {
     return true;
 }
 
-// ---------------------------------------------------------------- CombinedProcess
+// --- CombinedProcess ---
 
 CombinedProcess::CombinedProcess(std::vector<std::shared_ptr<const MarkovProcess>> parts) : parts_(std::move(parts)) {
     require(!parts_.empty(), "CombinedProcess: at least one process is required");
@@ -902,7 +902,7 @@ bool CombinedProcess::is_stagewise_independent() const {
     return true;
 }
 
-// ---------------------------------------------------------------- TimeSeriesSample
+// --- TimeSeriesSample ---
 
 TimeSeriesSample::TimeSeriesSample(std::vector<double> data, int num_paths, int num_stages, std::vector<std::string> names)
     : data_(std::move(data)), num_paths_(num_paths), num_stages_(num_stages), names_(std::move(names)) {

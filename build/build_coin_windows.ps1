@@ -112,9 +112,7 @@ function Invoke-Native {
     try { & $Command } finally { $ErrorActionPreference = $saved }
 }
 
-# ------------------------------------------------------------------------------------------------
-# Pinned versions
-# ------------------------------------------------------------------------------------------------
+# --- Pinned versions ---
 $pins = @{}
 foreach ($line in (Get-Content $VersionsFile)) {
     $t = $line.Trim()
@@ -142,9 +140,7 @@ foreach ($ref in @($CoinUtilsRef, $ClpRef)) {
     if ($ref -notmatch '^[A-Za-z0-9._/-]+$') { throw "invalid ref '$ref'" }
 }
 
-# ------------------------------------------------------------------------------------------------
-# Visual Studio, toolset, flags, stamp, prefix
-# ------------------------------------------------------------------------------------------------
+# --- Visual Studio, toolset, flags, stamp, prefix ---
 . (Join-Path $PSScriptRoot "windows_toolset.ps1")
 $vs = Get-FsddpVisualStudio $VsInstance
 $Toolset = Resolve-FsddpToolset $Toolset $vs
@@ -263,9 +259,7 @@ Write-Host "  prefix     $Prefix"
 Write-Host "  toolset    $Toolset (Visual Studio $vsVersion, $($vs.Path))"
 Write-Host "  flags      $buildFlags"
 
-# ------------------------------------------------------------------------------------------------
-# Sources
-# ------------------------------------------------------------------------------------------------
+# --- Sources ---
 # The tar.exe of Windows (bsdtar); a GNU tar from Git for Windows would read "C:\..." as a remote
 # host specification.
 $tar = Join-Path $env:SystemRoot "System32\tar.exe"
@@ -387,9 +381,7 @@ if ($layouts[0] -ne $layouts[1]) {
     throw "CoinUtils $CoinUtilsRef and Clp $ClpRef do not have the same source layout (a release pair or a master pair)"
 }
 
-# ------------------------------------------------------------------------------------------------
-# Build into a staging prefix
-# ------------------------------------------------------------------------------------------------
+# --- Build into a staging prefix ---
 $stage = Join-Path $WorkDir "stage"
 $stageFwd = $stage.Replace('\', '/')
 $cmakeCommon = @(Get-FsddpCMakeGeneratorArgs $vs $Toolset) + @(
@@ -430,9 +422,7 @@ foreach ($lib in @("CoinUtils.lib", "Clp.lib")) {
     if (-not (Test-Path (Join-Path $stage "lib\$lib"))) { throw "the build installed no $lib" }
 }
 
-# ------------------------------------------------------------------------------------------------
-# Install into the prefix
-# ------------------------------------------------------------------------------------------------
+# --- Install into the prefix ---
 # The stamp says "incomplete" until the copy has finished: such a prefix is rebuilt by the next
 # run. Only the Coin-OR files of an earlier installation are removed (mimalloc may live in
 # <prefix>\mimalloc).

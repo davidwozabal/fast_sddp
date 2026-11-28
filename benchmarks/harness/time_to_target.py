@@ -2,15 +2,15 @@
 tolerance of the case's best known bound, read from the summary trajectories in results/.
 
 The best known bound of a case is the tightest final bound of its comparison runs (minimum upper bound
-for a maximisation, maximum lower bound for a minimisation): the runs with tags time*, StOpt's
+for a maximization, maximum lower bound for a minimization): the runs with tags time*, StOpt's
 NSIM sweep (time1_nsim<n>) included, not the ablation (abl_*), control-variate (cv*), time-budget
 (budget*), scaling (scale*, thr*) or determinism (det*) runs, whose options or stopping rules differ (until
 2026-10-28 every run counted, and an ablation run with experience replay set a target no timing run reached).
 Smoke, probe and dev runs are excluded. The main tolerance of the converged cases is 1e-3, the finer 1e-4 is for the
 appendix; the two cases that did not converge in the runs of the earlier deck (brazil50, brazil_small)
 use 1e-2 and 1e-3 of the best bound reached. A run reaches a tolerance at the first summary row whose
-bound is within it (bound - best <= tol |best| for a maximisation, best - bound <= tol |best| for a
-minimisation). Every runner now records a bound every iteration (fast-sddp and StOpt's NSIM runs always
+bound is within it (bound - best <= tol |best| for a maximization, best - bound <= tol |best| for a
+minimization). Every runner now records a bound every iteration (fast-sddp and StOpt's NSIM runs always
 did, SDDP.jl and MSPPy since 2026-10-28); older SDDP.jl and MSPPy results hold one only every 'interval'
 iterations (5-20), so their time is that of the first such row.
 
@@ -71,7 +71,7 @@ CONFIGS = [
 ]
 
 
-# the optimisation sense of each case (as in its export, BENCH_DATA/<case>.sddpjl.json, which is used when present)
+# the optimization sense of each case (as in its export, BENCH_DATA/<case>.sddpjl.json, which is used when present)
 MAXIMIZE = {"riskmeasure": True, "getting_started": True, "gas": True, "battery": True, "aggregate": True,
             "brazil_small": False, "brazil50": False, "brazil_sa100": False, "brazil_k1000": False,
             "portfolio100": True, "portfolio100_f05": True, "portfolio100_f1": True}

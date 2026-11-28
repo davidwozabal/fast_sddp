@@ -3,7 +3,7 @@
 # run, all with the tie-safe CVaR cuts (CVAR_FIX=1, result files msppy_cvarfix_*; the fix changes nothing in
 # the risk-neutral variants, which keeps the file names of all timing runs alike). Each run is capped at 2
 # hours. The fast_sddp runs at 1 thread that MSPPy is compared with come from harness/timing.sh. Under a
-# full Gurobi licence nothing is capped (msppy/README.md).
+# full Gurobi license nothing is capped (msppy/README.md).
 # (StOpt has its own timing pass, stopt/timing.sh; see stopt/README.md.)
 # Usage: harness/timing_msppy.sh
 # Env: MSPPY_PYTHON, BENCH_RESULTS (default benchmarks/results), BENCH_ENV (see harness/lib.sh).

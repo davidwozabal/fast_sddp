@@ -73,10 +73,10 @@ std::shared_ptr<Model> reservoir_model(int T, const char* storage1 = "s1") {
     const int b = m->state_id("b");
     int s1p = -1, s2p = -1;
     for (int t = 0; t < T; ++t) {
-        const int s1 = m->add_var(t, storage1), s2 = m->add_var(t, "s2");
-        const int h1 = m->add_var(t, "h1"), h2 = m->add_var(t, "h2");
-        const int p1 = m->add_var(t, "p1"), p2 = m->add_var(t, "p2");
-        const int g = m->add_var(t, "g");
+        const int s1 = m->add_var(t, storage1, 0.0), s2 = m->add_var(t, "s2", 0.0);
+        const int h1 = m->add_var(t, "h1", 0.0), h2 = m->add_var(t, "h2", 0.0);
+        const int p1 = m->add_var(t, "p1", 0.0), p2 = m->add_var(t, "p2", 0.0);
+        const int g = m->add_var(t, "g", 0.0);
         for (int v : {s1, s2}) m->var(v).ub = Coef::constant(10.0);
         for (int v : {h1, h2}) m->var(v).ub = Coef::constant(5.0);
         m->var(g).obj = Coef::constant(5.0);
@@ -330,7 +330,7 @@ TEST(value_function_errors) {
         auto m = std::make_shared<Model>(*reservoir_model(T));
         m->set_maximize(true);
         Sddp f(m, lattice, options(CutSelection::Level1, 0));
-        CHECK(contains(error_of([&] { load_value_function(f, file.path); }), "minimisation problem, this model is a maximisation"));
+        CHECK(contains(error_of([&] { load_value_function(f, file.path); }), "minimization problem, this model is a maximization"));
     }
     // Other lattice: same node counts with other values, other node counts.
     {

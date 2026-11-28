@@ -1,6 +1,6 @@
 """Test models with deterministic equivalents (shared by the test modules; not a test module).
 
-Every model is written with the public modelling API. The deterministic equivalents are the same
+Every model is written with the public modeling API. The deterministic equivalents are the same
 problems written out on the full scenario tree of a lattice and solved with
 ``scipy.optimize.linprog(method="highs")`` (scipy is needed only for these); an SDDP bound that converges to their optimum checks the
 whole pipeline (model compilation, stage LPs, cuts, risk measures, cut selection). The same
@@ -18,10 +18,10 @@ from fast_sddp import (AutoregressiveModel, DecisionProblem, DynamicOptimizer, E
 RULES = ("off", "dominance", "level1", "activity")
 
 
-# ------------------------------------------------------------------------------------ LP helper
+# --- LP helper ---
 
 class TreeLP:
-    """A minimisation LP collected column by column and row by row (deterministic equivalents)."""
+    """A minimization LP collected column by column and row by row (deterministic equivalents)."""
 
     def __init__(self):
         self.lb, self.ub, self.c = [], [], []
@@ -125,7 +125,7 @@ def rel_close(test, a, b, rel):
     test.assertLessEqual(abs(a - b), rel * max(1.0, abs(b)), "%r vs %r" % (a, b))
 
 
-# ------------------------------------------------------------------------------------ inventory
+# --- inventory ---
 
 ORDER_COST = (1.0, 1.8, 2.6, 3.4)
 
@@ -133,14 +133,14 @@ ORDER_COST = (1.0, 1.8, 2.6, 3.4)
 def inventory_model(T, demand=None, sense=1.0):
     """Order q_t (cost c_t, <= 15), inventory I_t (holding 0.5, <= 30, the state), unmet demand
     u_t (cost 10): I_t - I_{t-1} - q_t - u_t = -d_t with I_{-1} = 5; d_t is demand[t] or the
-    lattice state "d". sense = -1 writes the same problem as a maximisation of negated costs."""
+    lattice state "d". sense = -1 writes the same problem as a maximization of negated costs."""
     m = DecisionProblem("inventory")
     m.maximize = sense < 0
     prev = None
     for t in range(T):
-        q = m.add_variable(t, "q", ub=15.0, obj=sense * ORDER_COST[t])
-        inv = m.add_variable(t, "I", ub=30.0, obj=sense * 0.5)
-        u = m.add_variable(t, "u", obj=sense * 10.0)
+        q = m.add_variable(t, "q", lb=0, ub=15.0, obj=sense * ORDER_COST[t])
+        inv = m.add_variable(t, "I", lb=0, ub=30.0, obj=sense * 0.5)
+        u = m.add_variable(t, "u", lb=0, obj=sense * 10.0)
         lhs = inv - q - u
         if prev is not None:
             lhs = lhs - prev
@@ -154,7 +154,7 @@ def inventory_model(T, demand=None, sense=1.0):
 
 
 def inventory_tree_lp(tree, demand=None, discount=1.0, inv_in=0.0):
-    """inventory_model (minimisation) on a scenario tree [(stage, values, parent, probability)],
+    """inventory_model (minimization) on a scenario tree [(stage, values, parent, probability)],
     parents first. The root's stage t0 may be positive; its incoming inventory is then inv_in.
     Stage t is weighted by probability * discount ** (t - t0). Returns the optimum and the
     solution (q, I, u) of every tree node."""
@@ -211,7 +211,7 @@ def random_demand_process():
     return IndependentProcess("d", distribution=EmpiricalDist(rows), initial_state=0.0)
 
 
-# ------------------------------------------------------------------------------------ two reservoirs
+# --- two reservoirs ---
 
 def reservoir_model(T):
     """Two reservoirs in cascade: storages s1, s2 in [0, 10], releases h1, h2 in [0, 5], spills
@@ -222,10 +222,10 @@ def reservoir_model(T):
     in_a, in_b = rand.max(rand("a"), 0.0), rand.max(rand("b"), 0.0)
     s1p = s2p = None
     for t in range(T):
-        s1, s2 = m.add_variable(t, "s1", ub=10.0), m.add_variable(t, "s2", ub=10.0)
-        h1, h2 = m.add_variable(t, "h1", ub=5.0, obj=0.02), m.add_variable(t, "h2", ub=5.0)
-        p1, p2 = m.add_variable(t, "p1", obj=0.01), m.add_variable(t, "p2", obj=0.01)
-        g = m.add_variable(t, "g", obj=5.0)
+        s1, s2 = m.add_variable(t, "s1", lb=0, ub=10.0), m.add_variable(t, "s2", lb=0, ub=10.0)
+        h1, h2 = m.add_variable(t, "h1", lb=0, ub=5.0, obj=0.02), m.add_variable(t, "h2", lb=0, ub=5.0)
+        p1, p2 = m.add_variable(t, "p1", lb=0, obj=0.01), m.add_variable(t, "p2", lb=0, obj=0.01)
+        g = m.add_variable(t, "g", lb=0, obj=5.0)
         r1, r2 = s1 + h1 + p1, s2 + h2 + p2 - h1
         if t > 0:
             r1, r2 = r1 - s1p, r2 - s2p
@@ -278,24 +278,24 @@ def reservoir_tree_lp(tree):
     return lp.solve()[0]
 
 
-# ------------------------------------------------------------------------------------ state skipping a stage
+# --- state skipping a stage ---
 
 def capacity_model():
     """Inventory with a capacity cap bought at stage 0 (cost 0.8, <= 10) that only the stage-2
     production y (cost 0.1, y <= cap) uses: the state skips stage 1."""
     m = DecisionProblem("capacity")
     m.maximize = False
-    cap = m.add_variable(0, "cap", ub=10.0, obj=0.8)
+    cap = m.add_variable(0, "cap", lb=0, ub=10.0, obj=0.8)
     prev = None
     for t in range(3):
-        q = m.add_variable(t, "q", ub=15.0, obj=ORDER_COST[t])
-        inv = m.add_variable(t, "I", ub=30.0, obj=0.5)
-        u = m.add_variable(t, "u", obj=10.0)
+        q = m.add_variable(t, "q", lb=0, ub=15.0, obj=ORDER_COST[t])
+        inv = m.add_variable(t, "I", lb=0, ub=30.0, obj=0.5)
+        u = m.add_variable(t, "u", lb=0, obj=10.0)
         lhs = inv - q - u
         if prev is not None:
             lhs = lhs - prev
         if t == 2:
-            y = m.add_variable(2, "y", obj=0.1)
+            y = m.add_variable(2, "y", lb=0, obj=0.1)
             lhs = lhs - y
             m.add_constraint(y - cap <= 0.0, "capacity")
         m.add_constraint(lhs == (5.0 if t == 0 else -rand("d")), "bal")
@@ -329,7 +329,7 @@ def capacity_de(lattice):
     return value, sol[cap]
 
 
-# ------------------------------------------------------------------------------------ random coefficients
+# --- random coefficients ---
 
 def markov_lattice():
     """Lattice over (d, m, p): demand, retention factor of the inventory, order price; K = 1, 2, 3, 2."""
@@ -348,9 +348,9 @@ def random_coef_model(sense):
     m.maximize = sense < 0
     prev = None
     for t in range(4):
-        q = m.add_variable(t, "q", ub=15.0, obj=sense * rand("p"))
-        inv = m.add_variable(t, "I", ub=30.0, obj=sense * 0.5)
-        u = m.add_variable(t, "u", obj=sense * 10.0)
+        q = m.add_variable(t, "q", lb=0, ub=15.0, obj=sense * rand("p"))
+        inv = m.add_variable(t, "I", lb=0, ub=30.0, obj=sense * 0.5)
+        u = m.add_variable(t, "u", lb=0, obj=sense * 10.0)
         lhs = inv - q - u
         if prev is not None:
             lhs = lhs - rand("m") * prev
@@ -360,7 +360,7 @@ def random_coef_model(sense):
 
 
 def random_coef_tree_lp(tree, discount=1.0, inv_in=0.0):
-    """random_coef_model (minimisation) on a scenario tree [(stage, (d, m, p), parent,
+    """random_coef_model (minimization) on a scenario tree [(stage, (d, m, p), parent,
     probability)]; a root at stage t0 > 0 has the incoming inventory inv_in, stage t is weighted
     by probability * discount ** (t - t0). Returns the optimum and the solution (q, I, u) of every
     tree node."""
@@ -387,7 +387,7 @@ def random_coef_tree_lp(tree, discount=1.0, inv_in=0.0):
 
 
 def random_coef_de(lattice):
-    """Deterministic equivalent of random_coef_model (minimisation); optimum and stage-0 decisions."""
+    """Deterministic equivalent of random_coef_model (minimization); optimum and stage-0 decisions."""
     value, sol = random_coef_tree_lp(scenario_tree(lattice, 4))
     return value, sol[0]
 
@@ -399,7 +399,7 @@ def optimizer(problem, process, seed=7, threads=2, **kwargs):
     return DynamicOptimizer(problem, process, seed=seed, num_threads=threads, **kwargs)
 
 
-# ------------------------------------------------------------------------------------ hydro-thermal model
+# --- hydro-thermal model ---
 
 # The four-reservoir hydro-thermal system of the tutorial (docs/source/tutorials/hydro_from_data.ipynb)
 # and of cases/brazil/case.py: MSPPy's formulation with MSPPy's data (cases/brazil/data), energies in
@@ -461,7 +461,7 @@ def hydro_inflow():
 
 def hydro_model(T):
     """The hydro-thermal model of the tutorial and of cases/brazil/case.py with T monthly stages
-    (cost minimisation; stage 0 is January), with the undiscounted stage costs. The tutorial and
+    (cost minimization; stage 0 is January), with the undiscounted stage costs. The tutorial and
     the case pass MSPPy's monthly discount factor 0.9906 to the optimizer (``discount_factor``);
     the tests in test_robustness.py train the model undiscounted."""
     deck = hydro_deck()
@@ -471,16 +471,16 @@ def hydro_model(T):
     for t in range(T):
         v, gh, sp, gt, df = {}, {}, {}, {}, {}
         for i, r in enumerate(HYDRO_REGIONS):
-            v[r] = model.add_variable(t, "v_" + r, ub=deck["vmax"][i])
-            gh[r] = model.add_variable(t, "gh_" + r, ub=deck["ghmax"][i])
-            sp[r] = model.add_variable(t, "sp_" + r, obj=0.001)
+            v[r] = model.add_variable(t, "v_" + r, lb=0, ub=deck["vmax"][i])
+            gh[r] = model.add_variable(t, "gh_" + r, lb=0, ub=deck["ghmax"][i])
+            sp[r] = model.add_variable(t, "sp_" + r, lb=0, obj=0.001)
         for i, r in enumerate(HYDRO_REGIONS):
             gt[r] = [model.add_variable(t, "gt_%s_%d" % (r, k), lb=lb, ub=ub, obj=cost)
                      for k, (lb, ub, cost) in enumerate(deck["thermal"][i])]
         for i, r in enumerate(HYDRO_REGIONS):
-            df[r] = [model.add_variable(t, "df_%s_%d" % (r, j + 1), ub=depth * deck["demand"][t % 12, i], obj=cost)
+            df[r] = [model.add_variable(t, "df_%s_%d" % (r, j + 1), lb=0, ub=depth * deck["demand"][t % 12, i], obj=cost)
                      for j, (depth, cost) in enumerate(deck["deficit"])]
-        flow = {(a, b): model.add_variable(t, "f_%s_%s" % (a, b), ub=cap, obj=cost) for a, b, cap, cost in deck["arcs"]}
+        flow = {(a, b): model.add_variable(t, "f_%s_%s" % (a, b), lb=0, ub=cap, obj=cost) for a, b, cap, cost in deck["arcs"]}
         for i, r in enumerate(HYDRO_REGIONS):
             if t == 0:
                 model.add_constraint(v[r] + gh[r] + sp[r] == rand("inflow_" + r) + deck["v0"][i], "water_" + r)

@@ -159,10 +159,10 @@ Clp by default. The runners still accept `clp`.
 
 ### MSPPy
 
-MSPPy at its last commit and gurobipy 13.0.3 from pip, whose bundled size-limited licence (2000
+MSPPy at its last commit and gurobipy 13.0.3 from pip, whose bundled size-limited license (2000
 variables and 2000 constraints per model) suffices only for runs with few cuts; longer runs are
 capped (see [msppy/README.md](msppy/README.md)), and the results in `results_m1/` were made under a
-full licence; gurobipy 12 and 13 are the pip versions whose bundled licence is still valid:
+full license; gurobipy 12 and 13 are the pip versions whose bundled license is still valid:
 
 ```
 python3.11 -m venv ~/venv-msppy
@@ -202,7 +202,7 @@ The same setup was installed on an Apple M1 with macOS 26, everything outside th
   built in place with `setup.py build_ext --inplace` (Apple clang, Coin-OR LTO, automatic PGO).
 - SDDP.jl: `juliaup add 1.12.7`, then `Pkg.instantiate()` as above. `sddpjl/Project.toml` also
   lists Gurobi.jl 1.9.3, whose `Gurobi_jll` ships Gurobi 13.0.3 (the version of the MSPPy runs),
-  for `run_sddp.jl ... gurobi`. It needs a Gurobi licence (`~/gurobi.lic`).
+  for `run_sddp.jl ... gurobi`. It needs a Gurobi license (`~/gurobi.lic`).
 - MSPPy: install gurobipy first and MSPPy without build isolation, since MSPPy's `setup.py`
   imports gurobipy:
   `pip install gurobipy==13.0.3 setuptools wheel && pip install --no-build-isolation "git+https://github.com/lingquant/msppy.git@bdb10ef7a674a673d7838c3efc7ec58c33e431aa"`.
@@ -339,4 +339,4 @@ its comparison runs (tags `time*`, StOpt's NSIM sweep included). The tolerances 
 are compared at fixed wall times instead (`brazil_budget.py`). With `--with-build` the time to a
 tolerance also counts the build of the model (and the lattice, for fast_sddp), as the
 time-to-target table of the paper does. The script reads only the results (and the case's
-optimisation sense).
+optimization sense).

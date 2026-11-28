@@ -70,7 +70,7 @@ def table(case, seed):
     tt.VARIANT = "neutral"
     runs = tt.runs(case)
     if tt.maximize(case):
-        raise SystemExit("%s: the report assumes a minimisation (lower bounds)" % case)
+        raise SystemExit("%s: the report assumes a minimization (lower bounds)" % case)
     cks = CASES[case]
     ref, src = reference(case, runs, cks[-1])
     tag = "policy_s%d" % seed

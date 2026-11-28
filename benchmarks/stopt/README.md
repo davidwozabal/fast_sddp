@@ -33,7 +33,7 @@ cut, at the node it visited, computed from the LPs of that node's K children. Cu
 node: they are not shared between the nodes of a stage, and there is no cut selection. One
 iteration therefore costs about NSIM x K LP solves per stage for about NSIM new cuts (fast_sddp
 gets a cut at each of the K nodes of a stage from K LP solves). StOpt also rereads every cut of a
-date from its cut archive in every sweep, serially, so large NSIM wins mainly by amortising this
+date from its cut archive in every sweep, serially, so large NSIM wins mainly by amortizing this
 over more LP work per iteration.
 
 With one path per iteration StOpt converged only on `riskmeasure` and the three-asset portfolio (since replaced) within the
@@ -173,7 +173,7 @@ StOpt's). Besides the common fields of [../README.md](../README.md#results):
 
 The sweep runs stop at the fine target, so their final bounds are not converged values, and
 their summaries hold a bound every iteration where the other libraries report one every 5-20
-iterations (which favours StOpt in the time to target). The times exclude the convergence-check
+iterations (which favors StOpt in the time to target). The times exclude the convergence-check
 simulation of StOpt's own driver. Reports:
 
 ```

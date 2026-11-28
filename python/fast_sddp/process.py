@@ -52,12 +52,16 @@ class Seasonal:
 
     * stage ``t`` is in season ``(initial_season + t) % P``, where ``initial_season`` (an argument
       of every process, default 0) is the season of stage 0;
-    * the value of season ``s`` produces the values of the stages in season ``s``: an
-      :class:`AutoregressiveModel` uses the parameters of the season of stage ``t + 1`` for the
-      transition from stage ``t`` to ``t + 1``, a :class:`StateSpaceModel` uses those of the season
-      of stage ``t`` for its output at stage ``t``, and an :class:`IndependentProcess` draws stage
-      ``t`` from the distribution of the season of stage ``t``. Stage 0 is the initial state; its
-      season only fixes where the cycle starts.
+    * the value of season ``s`` produces the values of the stages in season ``s``:
+
+      1. an :class:`AutoregressiveModel` uses the parameters of the season of stage ``t + 1`` for
+         the transition from stage ``t`` to ``t + 1``,
+      2. a :class:`StateSpaceModel` uses those of the season of stage ``t`` for its output at
+         stage ``t``, and
+      3. an :class:`IndependentProcess` draws stage ``t`` from the distribution of the season of
+         stage ``t``.
+
+      Stage 0 is the initial state. Its season only fixes where the cycle starts.
 
     For monthly parameters with season 0 = January and stage 0 in December, ``initial_season=11``:
     stage 1 is in January and uses the January parameters.
@@ -290,7 +294,7 @@ class MarkovProcess:
 
     See Also
     --------
-    Lattice.from_process : discretise a process into a lattice.
+    Lattice.from_process : discretize a process into a lattice.
     Policy.simulate : evaluate a policy on a process.
 
     Examples
@@ -318,7 +322,7 @@ class MarkovProcess:
         self._num_stages = None if num_stages is None else check_int(num_stages, "num_stages", 1)
         self._cache = {}   # number of stages -> core process
 
-    # ------------------------------------------------------------------ core objects
+    # --- core objects ---
     def _create(self, num_stages):
         """The core process for the given number of stages (implemented by the subclasses)."""
         raise NotImplementedError
@@ -334,7 +338,7 @@ class MarkovProcess:
             self._cache[num_stages] = self._create(num_stages)
         return self._cache[num_stages]
 
-    # ------------------------------------------------------------------ public API
+    # --- public API ---
     @property
     def names(self):
         """Names of the state variables (a new list)."""
@@ -442,14 +446,17 @@ class MarkovProcess:
         """Expected states of every stage: ``E[x_s]``, or ``E[x_s | x_stage = state]``.
 
         Without `state` the expectations are unconditional, from the initial state (or its
-        distribution); with `state` they are conditional on the state at `stage` and cover the
-        stages ``stage .. num_stages - 1`` (the first row is `state` itself). Exact for linear,
-        multiplicative and log autoregressive models (a log model with normal errors: ``ln x`` is
-        a Gaussian recursion, ``E[x_i] = exp(m_i + C_ii / 2)`` with its mean ``m`` and covariance
-        ``C``), geometric ones with lognormal errors, independent processes and combinations of
-        these; geometric models with other errors and geometric rows of a state-space model chain
-        the one-step expectations (the plug-in approximation ``E[x_{s+1} | x_s = E[x_s]]``). An
-        unconditional path of a log model whose initial distribution is not lognormal starts at
+        distribution). With `state` they are conditional on the state at `stage` and cover the
+        stages ``stage .. num_stages - 1`` (the first row is `state` itself).
+
+        Exact for linear, multiplicative and log autoregressive models (a log model with normal
+        errors: ``ln x`` is a Gaussian recursion, ``E[x_i] = exp(m_i + C_ii / 2)`` with its mean
+        ``m`` and covariance ``C``), geometric ones with lognormal errors, independent processes
+        and combinations of these. Geometric models with other errors and geometric rows of a
+        state-space model chain the one-step expectations (the plug-in approximation
+        ``E[x_{s+1} | x_s = E[x_s]]``).
+
+        An unconditional path of a log model whose initial distribution is not lognormal starts at
         the logarithm of the expected initial state. These are the expectations of the
         :class:`~fast_sddp.Averager` on a process.
 
@@ -550,7 +557,7 @@ class MarkovProcess:
         return "%s(names=%s)" % (type(self).__name__, self._names)
 
 
-# ---------------------------------------------------------------------- parameter checks
+# --- parameter checks ---
 def _process(p, what):
     """p itself if it is a MarkovProcess; TypeError otherwise."""
     if not isinstance(p, MarkovProcess):
@@ -784,12 +791,13 @@ class AutoregressiveModel(MarkovProcess):
     * ``"geometric"``: ``x_{t+1} = exp(c + W ln x) o e``, where the error is the positive factor
       itself.
 
-    ``"linear"`` can produce negative values when the errors are wide; the stage problems must
-    then stay feasible for negative data. For one variable with weight 1 and intercept 0,
-    ``"log"`` with the error ``N(m, s^2)``, ``"multiplicative"`` with the same error and
-    ``"geometric"`` with the error ``exp(N(m, s^2))`` (a :class:`~fast_sddp.LognormalDist`) are the
-    same geometric random walk ``x_{t+1} = x_t exp(e)``; ``m = -s^2 / 2`` makes it a martingale
-    (``E[x_{t+1}] = x_t``).
+    ``"linear"`` can produce negative values when the errors are wide. The stage problems must
+    then stay feasible for negative data.
+
+    For one variable with weight 1 and intercept 0, ``"log"`` with the error ``N(m, s^2)``,
+    ``"multiplicative"`` with the same error and ``"geometric"`` with the error
+    ``exp(N(m, s^2))`` (a :class:`~fast_sddp.LognormalDist`) are the same geometric random walk
+    ``x_{t+1} = x_t exp(e)``. ``m = -s^2 / 2`` makes it a martingale (``E[x_{t+1}] = x_t``).
 
     **Lags.** With ``p > 1`` lags the state keeps the earlier values: its variables are the names
     followed by their lagged copies, lag by lag, ``a, b, a:1, b:1, ..., a:p-1, b:p-1`` (``D, D:1``
@@ -811,11 +819,16 @@ class AutoregressiveModel(MarkovProcess):
     names : str or sequence of str
         Names of the ``n`` variables (a single string for one variable).
     initial_state : float, array_like or ProbabilityDist
-        The state at stage 0: a number (every variable and lag); ``n`` values (one per variable,
-        the same for every lag); ``n * p`` values in the order of the state variables (the newest
-        values first: ``a, b, a:1, b:1, ...``; for one variable the ``p`` values ``D, D:1, ...``);
-        or the distribution of the state (dimension ``n`` for one lag, ``n * p`` in the order of
-        the state variables for more). The attribute :attr:`initial_state` has the same form.
+        The state at stage 0:
+
+        1. a number (every variable and lag),
+        2. ``n`` values (one per variable, the same for every lag),
+        3. ``n * p`` values in the order of the state variables (the newest values first:
+           ``a, b, a:1, b:1, ...``, and for one variable the ``p`` values ``D, D:1, ...``), or
+        4. the distribution of the state (dimension ``n`` for one lag, ``n * p`` in the order of
+           the state variables for more).
+
+        The attribute :attr:`initial_state` has the same form.
     lag_coefficients : float, array_like, Seasonal or dict
         The weights of the earlier values:
 
@@ -998,11 +1011,13 @@ class AutoregressiveModel(MarkovProcess):
         of season ``s`` produce the values of season ``s``, as in every process
         (:class:`Seasonal`). ``A_s`` is diagonal (one univariate regression per series, the
         default) or, with ``cross_lags=True``, a full matrix (one regression of each series on the
-        lagged values of all series). ``Sigma_s`` is the sample covariance of the residuals of
-        season ``s`` across the series (divisor ``n_s - 1``), so the errors keep the
-        contemporaneous correlation of the series. The result is the
-        :class:`AutoregressiveModel` of the given kind with ``intercept=Seasonal([a_0, ...])``,
-        ``lag_coefficients=Seasonal([A_0, ...])`` and ``error=Seasonal([N(0, Sigma_0), ...])``.
+        lagged values of all series).
+
+        ``Sigma_s`` is the sample covariance of the residuals of season ``s`` across the series
+        (divisor ``n_s - 1``), so the errors keep the contemporaneous correlation of the series.
+        The result is the :class:`AutoregressiveModel` of the given kind with
+        ``intercept=Seasonal([a_0, ...])``, ``lag_coefficients=Seasonal([A_0, ...])`` and
+        ``error=Seasonal([N(0, Sigma_0), ...])``.
 
         Parameters
         ----------
@@ -1065,17 +1080,20 @@ class AutoregressiveModel(MarkovProcess):
         **Estimation.** The regressions of different seasons are independent: season ``s`` uses
         only the pairs ``(y_{t-1}, y_t)`` with ``t`` in season ``s``. With ``n`` years of
         complete cycles every season has ``n`` pairs except season 0, which has ``n - 1`` (the
-        first observation has no predecessor); a missing year removes the 13 pairs that involve
-        it (two of season 0, one of every other season), and the cycles on either side of it are
-        not linked. Least squares is computed with :func:`numpy.linalg.lstsq` on the design
-        ``[1, y_{t-1}]``.
+        first observation has no predecessor).
+
+        A missing year removes the 13 pairs that involve it (two of season 0, one of every other
+        season), and the cycles on either side of it are not linked. Least squares is computed
+        with :func:`numpy.linalg.lstsq` on the design ``[1, y_{t-1}]``.
 
         **Coefficients of determination** (:class:`FitReport`). ``r2_log`` and ``r2_level`` are
         pooled over all seasons and series: ``1 - RSS / TSS`` with the total sum of squares taken
         around the mean of each series over all seasons, so the seasonal pattern counts as
-        explained variation. ``r2_log`` measures the fit of the regressions in logs (``kind
-        "log"`` only). ``r2_level`` compares the one-step-ahead forecast in levels with the
-        observations; for ``kind="log"`` the forecast is the lognormal conditional mean
+        explained variation.
+
+        ``r2_log`` measures the fit of the regressions in logs (``kind "log"`` only). ``r2_level``
+        compares the one-step-ahead forecast in levels with the observations. For ``kind="log"``
+        the forecast is the lognormal conditional mean
         ``exp(a_s + A_s y_{t-1} + Sigma_s[i, i] / 2)``.
 
         **Limitations.** An AR(1) model carries information one step back only. Persistence
@@ -1198,11 +1216,13 @@ def _r2(observed, predicted):
 class FitReport:
     """Diagnostics of :meth:`AutoregressiveModel.fit_periodic`.
 
-    Available as the attribute ``fit_report`` of a fitted model. Season ``m`` is the season of
-    the value produced: the arrays of season ``m`` have one row per observation ``y_t`` of season
-    ``m`` that has a predecessor in the data (in time order) and one column per series, and its
-    parameters are those the model uses to produce the values of season ``m``. "Model scale" means
-    logarithms for ``kind="log"`` and levels for ``kind="linear"``.
+    Available as the attribute ``fit_report`` of a fitted model.
+
+    Season ``m`` is the season of the value produced: the arrays of season ``m`` have one row per
+    observation ``y_t`` of season ``m`` that has a predecessor in the data (in time order) and one
+    column per series, and its parameters are those the model uses to produce the values of
+    season ``m``. "Model scale" means logarithms for ``kind="log"`` and levels for
+    ``kind="linear"``.
 
     Parameters
     ----------
@@ -1329,10 +1349,12 @@ class StateSpaceModel(MarkovProcess):
 
     Use a state-space model when the observed quantity (a price) is driven by unobserved factors
     (a short-term and a long-term component): the hidden process carries the dynamics, the output
-    equation maps it to the observation. By default the state consists of the outputs only, which
-    keeps the lattice small (it only resolves the outputs), but then the process is not Markov in
-    its state and conditional expectations are unavailable; with ``expose_hidden=True`` the hidden
-    state comes first (hidden names, then output names).
+    equation maps it to the observation.
+
+    By default the state consists of the outputs only, which keeps the lattice small (it only
+    resolves the outputs), but then the process is not Markov in its state and conditional
+    expectations are unavailable. With ``expose_hidden=True`` the hidden state comes first (hidden
+    names, then output names).
 
     `intercept`, `output_matrix` and `error` can be :class:`Seasonal`: the output at stage ``t``
     uses the values of the season of stage ``t``. The seasons are counted independently of those
@@ -1573,9 +1595,11 @@ class IndependentProcess(MarkovProcess):
     The values of the stages ``1, 2, ...`` are independent draws, identically distributed for one
     distribution: the distribution describes the values themselves, not the steps of a recursion.
     For values that depend on the previous stage (a random walk, mean reversion) use an
-    :class:`AutoregressiveModel`. With ``distribution=Seasonal([...])`` stage ``t`` draws from the
-    distribution of its season (see :class:`Seasonal`). Stage 0 is `initial_state`, or a draw of
-    the distribution of season `initial_season` when no initial state is given.
+    :class:`AutoregressiveModel`.
+
+    With ``distribution=Seasonal([...])`` stage ``t`` draws from the distribution of its season
+    (see :class:`Seasonal`). Stage 0 is `initial_state`, or a draw of the distribution of season
+    `initial_season` when no initial state is given.
 
     Parameters
     ----------
@@ -1624,7 +1648,7 @@ class IndependentProcess(MarkovProcess):
     probabilities, and the optimizer keeps one value function (cut pool) per stage instead of one
     per node (``share_cuts``, the default). Conditional expectations are the stage means.
 
-    Independence is recognised by class (:attr:`is_stagewise_independent`): an
+    Independence is recognized by class (:attr:`is_stagewise_independent`): an
     :class:`AutoregressiveModel` with zero coefficients draws independent values too, but its
     lattice gets transition rows counted per node, and its stages get one cut pool per node.
 
@@ -1754,7 +1778,7 @@ class TimeSeriesSample(MarkovProcess):
         proc.set_bootstrap(self._bootstrap)
         return proc
 
-    # ------------------------------------------------------------------ constructors
+    # --- constructors ---
     @classmethod
     def from_2d_array(cls, data, names, *, num_stages, sample_size=None):
         """Sample from a two-dimensional array with one row per (path, stage).
@@ -1900,7 +1924,7 @@ class TimeSeriesSample(MarkovProcess):
         df.index.names = ["path", "stage"]
         return cls.from_df(df)
 
-    # ------------------------------------------------------------------ data access
+    # --- data access ---
     @property
     def sample_size(self):
         """Number of stored paths, an ``int`` (the first dimension of :attr:`values`)."""

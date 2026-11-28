@@ -1,5 +1,5 @@
 // Cuts, trial-point tables, cut pools with their selection rules (dominance, level-1, activity),
-// cut cleaning, risk-measure merges and the cut synchronisation into stage LPs (sddp.hpp,
+// cut cleaning, risk-measure merges and the cut synchronization into stage LPs (sddp.hpp,
 // detail.hpp).
 //
 // CutPool bookkeeping in brief: a cut id is Free, Active or Archived. activate() gives a cut the
@@ -43,9 +43,7 @@ constexpr std::uint8_t kArchived = static_cast<std::uint8_t>(CutStatus::Archived
 
 double Cut::at(const double* x) const { return intercept + dot(slope, x); }
 
-// ---------------------------------------------------------------------------------------------
-// PointTable
-// ---------------------------------------------------------------------------------------------
+// --- PointTable ---
 
 int PointTable::add(const double* x) {
     if (dim_ == 0) return count_++;
@@ -58,9 +56,7 @@ void PointTable::clear() {
     count_ = 0;
 }
 
-// ---------------------------------------------------------------------------------------------
-// CutPool
-// ---------------------------------------------------------------------------------------------
+// --- CutPool ---
 
 CutPool::CutPool(int dim, CutSelection selection, int max_archived, std::shared_ptr<PointTable> points)
     : dim_(dim), selection_(selection), max_archived_(max_archived), table_(std::move(points)) {
@@ -565,9 +561,7 @@ void CutPool::replay_best(const std::vector<int>& active_ids, const std::vector<
         if (pt_best_[k] >= 0) ++nbest_[pt_best_[k]];
 }
 
-// ---------------------------------------------------------------------------------------------
-// Cut cleaning
-// ---------------------------------------------------------------------------------------------
+// --- Cut cleaning ---
 
 // A coefficient g_j is dropped when it is negligible by impact or relative size and the bound at
 // which g_j x_j is smallest is finite; the intercept absorbs g_j times that bound, so the cleaned
@@ -595,9 +589,7 @@ int clean_cut(Cut& cut, const double* lb, const double* ub, double impact_tol, d
     return dropped;
 }
 
-// ---------------------------------------------------------------------------------------------
-// RiskMeasure
-// ---------------------------------------------------------------------------------------------
+// --- RiskMeasure ---
 
 Cut RiskMeasure::merge(const double* probs, const std::vector<const Cut*>& children, const double* h,
                        int dim) const {
@@ -722,9 +714,7 @@ const char* to_string(TestTrigger t) {
     return "UNKNOWN";
 }
 
-// ---------------------------------------------------------------------------------------------
-// LP helpers
-// ---------------------------------------------------------------------------------------------
+// --- LP helpers ---
 
 namespace detail {
 

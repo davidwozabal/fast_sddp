@@ -10,7 +10,7 @@ Aggregate planning (aggregate), risk neutral and CVaR:
 
 Definitions (those of harness/time_to_target.py --with-build --compact):
 1. Common value: the tightest final bound of all comparison runs of the case and variant, i.e. every file whose tag
-   starts with "time" (StOpt's runs included), the minimum for these maximisations.
+   starts with "time" (StOpt's runs included), the minimum for these maximizations.
 2. Time of a run: the seconds of the first summary row whose bound is within 1e-3 |common value| of the common value,
    plus t_build, plus t_lattice where the run has one (fast_sddp). Seconds of a configuration: the median over its runs.
 3. Columns 3 and 4: seconds of fast_sddp with 1 and 4 threads. SDDP.jl and StOpt: multiples of fast_sddp with 4

@@ -67,11 +67,11 @@ def newsvendor(T):
     I, b, s = [None] * T, [None] * T, [None] * T
     demand = rand("demand")
     model = DecisionProblem()
-    I[0] = model.add_variable(0, "I", ub=100)
+    I[0] = model.add_variable(0, "I", lb=0, ub=100)
     for t in range(1, T):
-        I[t] = model.add_variable(t, "I", ub=100)
-        b[t] = model.add_variable(t, "b")
-        s[t] = model.add_variable(t, "s")
+        I[t] = model.add_variable(t, "I", lb=0, ub=100)
+        b[t] = model.add_variable(t, "b", lb=0)
+        s[t] = model.add_variable(t, "s", lb=0)
     model.obj = -0.9 * I[0] + sum((1.1 * s[t] - 0.9 * b[t] - 0.1 * (I[t - 1] - s[t])) for t in range(1, T))
     for t in range(1, T):
         I[t] == I[t - 1] + b[t] - s[t]

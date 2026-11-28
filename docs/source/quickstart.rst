@@ -43,7 +43,7 @@ goods and carries the rest into the next month.
 
 The decisions of month :math:`t` are the inventory :math:`I_t` at the end of the month, the
 purchases :math:`b_t` and the sales :math:`s_t`, all in units of the good. Month 0 has only
-:math:`I_0`. The random demand of month :math:`t` is :math:`D_t`. The retailer maximises the
+:math:`I_0`. The random demand of month :math:`t` is :math:`D_t`. The retailer maximizes the
 expected profit:
 
 .. math::
@@ -88,9 +88,10 @@ The script
 Step by step:
 
 1. :class:`~fast_sddp.DecisionProblem` collects the variables and constraints. Each variable belongs to a stage.
-   :meth:`add_variable(t, "I") <fast_sddp.DecisionProblem.add_variable>` creates the stage-``t``
-   copy of ``I``.
-2. :attr:`model.obj = ... <fast_sddp.DecisionProblem.obj>` sets the objective. The problem is a maximisation by default, so the
+   :meth:`add_variable(t, "I", lb=0, ub=100) <fast_sddp.DecisionProblem.add_variable>` creates
+   the stage-``t`` copy of ``I`` with :math:`0 \le I_t \le \bar I`. Variables are free by default,
+   so :paramref:`lb=0 <fast_sddp.DecisionProblem.add_variable.params.lb>` makes them nonnegative.
+2. :attr:`model.obj = ... <fast_sddp.DecisionProblem.obj>` sets the objective. The problem is a maximization by default, so the
    objective is a reward. Each term counts towards the stage objective of the stage of its
    variable.
 3. Comparisons between expressions create constraints at once
@@ -111,14 +112,14 @@ Step by step:
 
    The process is Markov: the demand of next month depends on the demand of this month. So the
    lattice's transition probabilities differ from node to node, and so do the value functions.
-5. :class:`DynamicOptimizer(model, demand, nodes_per_stage=50) <fast_sddp.DynamicOptimizer>` discretises the process into a lattice
+5. :class:`DynamicOptimizer(model, demand, nodes_per_stage=50) <fast_sddp.DynamicOptimizer>` discretizes the process into a lattice
    with 50 nodes per stage, keeps the process for evaluations away from the lattice nodes and
    prepares the stage LPs. :paramref:`seed=1 <fast_sddp.DynamicOptimizer.params.seed>` fixes the random seed. :paramref:`gap_tolerance=0.01 <fast_sddp.DynamicOptimizer.params.gap_tolerance>` asks for a
    policy within 1 % of the optimistic bound (the default is 5 %).
 6. :meth:`~fast_sddp.DynamicOptimizer.solve` iterates until a stopping rule fires.
    :attr:`~fast_sddp.DynamicOptimizer.summary` has a row for every iteration
    with the optimistic bound ``optimistic_bound`` and the estimate ``policy_value`` of the
-   policy's value from the forward paths of recent iterations. Since the problem maximises, the
+   policy's value from the forward paths of recent iterations. Since the problem maximizes, the
    optimistic bound is an upper bound of the optimal expected profit on the lattice.
 7. :meth:`policy.get_first_stage_solution() <fast_sddp.Policy.get_first_stage_solution>` gives
    the decisions of month 0.
@@ -169,10 +170,13 @@ two parts:
    comes at least 20 iterations later and not before iteration :math:`1.1\,l`
    (:paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_spacing`).
 
-Test :math:`j` of the run computes the lower confidence bound of the policy's expected profit at
-the level :math:`1 - 0.05 / (j (j + 1))` (:paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_spending`). That is 97.5 % for the first
-test, 99.17 % for the second and 99.88 % for the sixth. The error probabilities of all tests sum
-to at most 5 %, so 95 % is the level of the run, however many tests it runs.
+Test :math:`j` of the run computes the lower confidence bound of the policy's expected profit at the
+level :math:`1 - 0.05 / (j (j + 1))`
+(:paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_spending`). That is 97.5 % for the first
+test, 99.17 % for the second and 99.88 % for the sixth.
+
+The error probabilities of all tests sum to at most 5 %, so 95 % is the level of the run, however
+many tests it runs.
 
 A test simulates the first 1000 test paths. It doubles the sample until the half-width of its
 confidence bound is at most a quarter of the tolerance (:paramref:`~fast_sddp.DynamicOptimizer.params.bound_test_precision`). It fails at
@@ -215,7 +219,7 @@ The policy out of sample
 The optimistic bound is a bound for the lattice problem. The simulation evaluates the policy out
 of sample, on 1000 paths of the demand process (standard error about 0.5). Its profit lies 0.70
 below the bound of the lattice. This gap mixes the policy's suboptimality with the
-discretisation error of the lattice, so on the process it need not have this sign.
+discretization error of the lattice, so on the process it need not have this sign.
 
 The policy is an order-up-to rule whose level moves with the demand. After observing
 :math:`D_t`, the retailer carries on average about 7 % more than :math:`D_t` into the next month.
@@ -223,9 +227,11 @@ Over the 1000 paths, the correlation of the stock carried out of a month with th
 is at least 0.96 in every month from 1 to 10.
 
 Along the path in the table, the margin varies between -2 and +8 %, because off the lattice the
-decisions use the value function of the node nearest to the observed demand. Before the last
-month the retailer carries only about 81 % of the demand, since stock left over at the end has no
-value. With stagewise independent demand, the level would be the same at every node of a month.
+decisions use the value function of the node nearest to the observed demand.
+
+Before the last month the retailer carries only about 81 % of the demand, since stock left over at
+the end has no value. With stagewise independent demand, the level would be the same at every node
+of a month.
 
 Plotting the results
 --------------------
@@ -248,7 +254,7 @@ next to each other:
 The left panel shows the training:
 
 1. The optimistic bound (blue), an upper bound of the optimal expected profit on the lattice
-   since the problem maximises, comes down from far above and levels off at 38.60. The light blue
+   since the problem maximizes, comes down from far above and levels off at 38.60. The light blue
    band below it is the tolerance of 1 %.
 2. The orange line is the mean profit of the forward paths of the last 20 iterations. The light
    orange band around it is its one-sided normal confidence band at the level 95 % of the screen.
@@ -257,26 +263,29 @@ The left panel shows the training:
    for the sixth.
 
 The first three tests, at iterations 50, 100 and 123, lie entirely below the tolerance band. At
-iteration 200 the lower end of the error bar lies inside it, and the run stops. The y axis
-(:paramref:`ylim="auto" <fast_sddp.DynamicOptimizer.plot_convergence.params.ylim>`) frames the iterations from 40 on. Iteration 40 is the first whose window of the
-last 20 forward paths lies after the first tenth of the 200 iterations (20 + 20 = 40). The first
-bounds and estimates are far off and lie outside the frame.
+iteration 200 the lower end of the error bar lies inside it, and the run stops.
+
+The y axis (:paramref:`ylim="auto" <fast_sddp.DynamicOptimizer.plot_convergence.params.ylim>`)
+frames the iterations from 40 on. Iteration 40 is the first whose window of the last 20 forward
+paths lies after the first tenth of the 200 iterations (20 + 20 = 40). The first bounds and
+estimates are far off and lie outside the frame.
 
 The right panel is a fan chart of the cumulative profit of the 10,000 paths. Its bands contain
 90 %, 80 %, ..., 10 % of the paths (the 5-95 %, 10-90 %, ..., 45-55 % quantile ranges of every
 month, darker towards the median), and the line is the mean.
 
 The profit starts at -21.63, which is :math:`-(c + h)\, I_0`. It consists of the purchase of the
-initial stock, :math:`-c\, I_0`, and the term :math:`-h\, I_0` of the holding cost of month 1.
-That term counts in month 0, since :math:`I_0` is a variable of month 0 (step 2 above). The mean
-rises by about 3.6 per month and jumps in the last two months, when the stock is sold and no
-longer replaced. Its value after the last month, 38.12, is the expected profit of the policy on
+initial stock, :math:`-c\, I_0`, and the term :math:`-h\, I_0` of the holding cost of month 1. That
+term counts in month 0, since :math:`I_0` is a variable of month 0 (step 2 above).
+
+The mean rises by about 3.6 per month and jumps in the last two months, when the stock is sold and
+no longer replaced. Its value after the last month, 38.12, is the expected profit of the policy on
 the demand process.
 
 Where to go next
 ----------------
 
-* :doc:`user_guide/modelling`: variables, constraints, random coefficients and state variables.
+* :doc:`user_guide/modeling`: variables, constraints, random coefficients and state variables.
 * :doc:`user_guide/uncertainty`: distributions, autoregressive and state-space processes, lattices.
 * :doc:`user_guide/optimizer`: stopping rules, cut selection, risk measures, forward passes.
 * :doc:`user_guide/policies`: solutions, simulations and their data frames.

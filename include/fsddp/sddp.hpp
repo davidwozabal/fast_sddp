@@ -6,7 +6,7 @@
 // and simulation on the process instead of the lattice). Each node (t, i) owns a CutPool (the
 // nodes of a stage with one shared transition row share one, see share_cuts), the
 // piecewise-linear lower approximation V_{t,i}(x) = max_k (c_k + g_k . x) of its expected future
-// cost as a function of the final resources x of stage t (minimisation form; maximisation models
+// cost as a function of the final resources x of stage t (minimization form; maximization models
 // are negated at the boundary). One training iteration is:
 //   1. forward pass: sample a lattice path (or a process path), solve the stage LPs along it with
 //      the current value functions and record the trial points x_out[t] (ForwardPassType: or
@@ -40,7 +40,7 @@
 
 namespace fsddp {
 
-/// One supporting hyperplane in minimisation form: V(x) >= intercept + slope . x, taken at anchor.
+/// One supporting hyperplane in minimization form: V(x) >= intercept + slope . x, taken at anchor.
 /// Used for the latest cut of a node and for merged cuts before they enter a pool (pools store
 /// cuts as structure of arrays).
 struct Cut {
@@ -371,7 +371,7 @@ const char* to_string(ReplaySelection s);
 /// Control variate of the convergence check (SddpOptions::control_variate): which tangents
 /// every node (t, i), t >= 1, stores as the surrogate of its stage value.
 /// Last: the tangents of the last control_variate_size trial solves of the node (a ring buffer).
-/// All: every tangent. Level1: the Level 1 dominance rule of the cut pools in minimisation form:
+/// All: every tangent. Level1: the Level 1 dominance rule of the cut pools in minimization form:
 /// the node keeps the incoming states of its own trial solves (with SinglePath the trial states of
 /// its stage) and, at each, the highest tangent (a new tangent takes over a point where it is
 /// higher by more than 1e-12 relative); a tangent that is the highest at no stored point is
@@ -466,7 +466,7 @@ struct SddpOptions {
     double bound_test_spacing = 0.1;
     // Convergence check with the control variate: false is the classic
     // check (Shapiro 2011) on the raw objectives; true screens and tests the adjusted objectives,
-    // the objective minus the centred controls of per-node tangent surrogates of the stage values
+    // the objective minus the centered controls of per-node tangent surrogates of the stage values
     // (lattice paths only: forward_on_process keeps the raw objectives, AllNodes a raw screen).
     // The Python wrapper's default turns it on when a convergence check can run (bound_test, risk
     // neutral, iterations not fixed, lattice paths) and off otherwise, so that runs without a check
@@ -484,7 +484,7 @@ struct SddpOptions {
 };
 
 /// One row of the training summary, written after every iteration. Values are in the user's
-/// sense (rewards for maximisation, costs for minimisation).
+/// sense (rewards for maximization, costs for minimization).
 struct SummaryRow {
     int iteration = 0;           // iterations so far
     double optimistic_bound = kNaN;  // root bound (lower bound on costs, upper bound on rewards)
@@ -517,7 +517,7 @@ struct SummaryRow {
 
 /// One test of the convergence check (Sddp::convergence_tests): after iteration `iteration`, the
 /// current policy on the first n test paths of the run. Values in the user's sense (rewards for
-/// maximisation, costs for minimisation), with the control variate the adjusted objectives.
+/// maximization, costs for minimization), with the control variate the adjusted objectives.
 struct ConvergenceTest {
     int iteration = 0;
     TestTrigger trigger = TestTrigger::None;
@@ -529,8 +529,8 @@ struct ConvergenceTest {
     double level = kNaN;             // gamma_j, the level of the test (SddpOptions::bound_test_spending)
     double half_width = kNaN;        // h_n = q_j s_n / sqrt(n), q_j the gamma_j-quantile of the standard
                                      // normal distribution (0 for n = 1 and for a sample without spread)
-    // The gap the test certifies: (z - (m_n - h_n)) / |z| for maximisation, ((m_n + h_n) - z) / |z|
-    // for minimisation; NaN for z = 0. The test passes exactly when it is at most gap_tolerance.
+    // The gap the test certifies: (z - (m_n - h_n)) / |z| for maximization, ((m_n + h_n) - z) / |z|
+    // for minimization; NaN for z = 0. The test passes exactly when it is at most gap_tolerance.
     double certified_gap = kNaN;
     double variance_ratio = kNaN;    // with the control variate: the sample's adjusted over raw variance
     bool passed = false;
@@ -576,7 +576,7 @@ struct StoppingRuleResult {
 /// Solution of one stage LP at a given state (Policy::solve).
 struct Solution {
     int stage = 0;
-    std::vector<double> state;           // realised state values (dim)
+    std::vector<double> state;           // realized state values (dim)
     std::vector<int> decision_ids;       // model var ids (stored variables of the stage)
     std::vector<double> decisions;
     std::vector<int> dual_ids;           // model row ids with report
@@ -624,13 +624,13 @@ struct Simulation {
 
 /// Result of Sddp::evaluate_control_variate (a diagnostic of the control variate).
 /// N lattice paths, T stages; per-stage arrays are path-major (entry p * T + t). All values are
-/// discounted and in the user's sense (rewards for maximisation, costs for minimisation).
+/// discounted and in the user's sense (rewards for maximization, costs for minimization).
 struct ControlVariateSample {
     int N = 0, T = 0;
     double bound = kNaN;                 // v = sum_r q_r V_0^r, the optimistic bound
     std::vector<double> objective;       // N: Y, the discounted objective of the path
     std::vector<double> root_value;      // N: V_0 of the path's root
-    /// N * T: the centred controls C_t of the stored tangents (stage 0: the root control
+    /// N * T: the centered controls C_t of the stored tangents (stage 0: the root control
     /// V_0 - bound); the adjusted objective is objective - sum_t control.
     std::vector<double> control;
     /// With exact: N * T transition noise gamma^t (V_t(x) - expected V_t(x)) and local gaps
@@ -709,7 +709,7 @@ public:
     /// and appends a summary row with their status; returns the last row. A final status does not
     /// end the call (the iterations run also beyond max_iterations), except Interrupted: a stop
     /// request ends the call after the running iteration (the first one for a request made before
-    /// the call), whose row has that status. In a replay iteration the request is honoured between
+    /// the call), whose row has that status. In a replay iteration the request is honored between
     /// stages: the remaining stages run without replay, so that it ends as an ordinary iteration.
     SummaryRow iterate(int num_iterations);
     /// Runs one iteration at a time (iterate(1)) until a row's status is not Unfinished, and
@@ -729,7 +729,7 @@ public:
     /// over the nodes of an AllNodes iteration), one entry per iteration.
     const std::vector<double>& forward_objective() const;
     /// With control_variate: the adjusted objective of every forward pass so far (user sense), the
-    /// forward objective minus the centred controls of the surrogates the path met (stored before
+    /// forward objective minus the centered controls of the surrogates the path met (stored before
     /// the path was drawn); the forward objective itself where no control applies
     /// (forward_on_process, AllNodes). Without control_variate: forward_objective().
     const std::vector<double>& adjusted_forward_objective() const;
@@ -774,7 +774,7 @@ public:
     /// Number of tangents node (t, i) stores for the control variate (0 for t = 0 and without
     /// control_variate); std::out_of_range for a bad index.
     int num_tangents(int t, int i) const;
-    /// Surrogate of node (t, i), t >= 1, at incoming state x (minimisation form): the maximum of
+    /// Surrogate of node (t, i), t >= 1, at incoming state x (minimization form): the maximum of
     /// its stored tangents, 0 when it stores none; std::out_of_range for a bad index.
     double tangent_value(int t, int i, const double* x) const;
     /// Cut pool (value function) of node (t, i); throws std::out_of_range for a bad index. All
@@ -790,7 +790,7 @@ public:
     const CutPool& pool_for_state(int t, const double* state) const;
     /// Trial points of stage t (anchors of the stage's cuts).
     const PointTable& points(int t) const;
-    /// Adds a cut (minimisation form) to pool (t, i): the anchor is appended to the stage's point
+    /// Adds a cut (minimization form) to pool (t, i): the anchor is appended to the stage's point
     /// table, the cut is cleaned (cut_impact_tolerance, cut_coef_tolerance) and added with the
     /// pool's selection; the imported cut stays active (CutPool::add with keep_active), so that an
     /// imported value function is used as given.

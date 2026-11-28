@@ -95,9 +95,9 @@ def gas_storage_model(num_stages):
     initial_storage, max_storage, max_inject, max_withdraw, loss, price_spread = 0.0, 1.0, 0.3, 0.3, 0.01, 0.02
     model = DecisionProblem()
     for t in range(num_stages):
-        inject = model.add_variable(t, "inject", ub=max_inject)
-        withdraw = model.add_variable(t, "withdraw", ub=max_withdraw)
-        storage = model.add_variable(t, "storage", ub=max_storage)
+        inject = model.add_variable(t, "inject", lb=0, ub=max_inject)
+        withdraw = model.add_variable(t, "withdraw", lb=0, ub=max_withdraw)
+        storage = model.add_variable(t, "storage", lb=0, ub=max_storage)
         storage == initial_storage + (1 - loss) * inject - (1 + loss) * withdraw
         initial_storage = storage
         model.obj += (1. - price_spread / 2.) * rand("price") * withdraw - (1. + price_spread / 2.) * rand("price") * inject

@@ -8,8 +8,8 @@ Env:   ITERS=<n>  override the variant's iteration count (forward passes)
        TIE_COUNT=1 (check runs) count the CVaR cut computations that CVAR_FIX would change
        FIT=1      if the run would exceed the size-limited Gurobi license (2000 constraints per
                   model; every cut is a constraint), cap the iterations to what fits instead of
-                  aborting. The limit applies only when the licence is size-limited (pip's bundled
-                  licence); under a full licence (e.g. ~/gurobi.lic) nothing is capped
+                  aborting. The limit applies only when the license is size-limited (pip's bundled
+                  license); under a full license (e.g. ~/gurobi.lic) nothing is capped
        SEED=<n>   (threads = 1 only) the forward sampling of iteration i draws from RandomState([n, i])
                   instead of MSPPy's RandomState(i) (recorded as "seed", null without it)
        TIME_LIMIT=<s> time budget: MSPPy's max_time, no iteration limit; the policy evaluation is
@@ -66,11 +66,11 @@ def progress(**rec):
         f.flush()
         os.fsync(f.fileno())
 
-SIZE_LIMIT = 2000                 # rows and columns per model under pip's bundled licence
+SIZE_LIMIT = 2000                 # rows and columns per model under pip's bundled license
 
 
 def license_limit():
-    """SIZE_LIMIT under a size-limited Gurobi licence, None under a full one: a model with
+    """SIZE_LIMIT under a size-limited Gurobi license, None under a full one: a model with
     SIZE_LIMIT + 1 constraints either solves or fails with SIZE_LIMIT_EXCEEDED."""
     try:
         with gurobipy.Env(params={"OutputFlag": 0}) as env, gurobipy.Model(env=env) as m:

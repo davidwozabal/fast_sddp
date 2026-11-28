@@ -1,6 +1,6 @@
 """Inventory management.
 
-T = 12 stages (0..11), purchase cost c = 0.9, sales price p = 1.1, holding cost h = 0.1, maximised,
+T = 12 stages (0..11), purchase cost c = 0.9, sales price p = 1.1, holding cost h = 0.1, maximized,
 undiscounted (discount factor 1, set explicitly). Stage 0: initial inventory I_0 >= 0 bought at
 cost c. Stages t = 1..11: inventory I_t, purchases b_t, sales s_t (all >= 0, the default bounds),
     I_t = I_{t-1} + b_t - s_t,     s_t <= I_{t-1},     s_t <= D_t (random upper bound),
@@ -30,11 +30,11 @@ def build_problem(lib):
     model.maximize = True
     b, s, I = ([None] * T for _ in range(3))
     D_t = lib.rand("D")
-    I[0] = model.add_variable(0, "I")
+    I[0] = model.add_variable(0, "I", lb=0)
     for t in range(1, T):
-        I[t] = model.add_variable(t, "I")
-        b[t] = model.add_variable(t, "b")
-        s[t] = model.add_variable(t, "s")
+        I[t] = model.add_variable(t, "I", lb=0)
+        b[t] = model.add_variable(t, "b", lb=0)
+        s[t] = model.add_variable(t, "s", lb=0)
     model.obj = -C * I[0] + sum((P * s[t] - C * b[t] - H * (I[t - 1] - s[t])) for t in range(1, T))
     for t in range(1, T):
         I[t] == I[t - 1] + b[t] - s[t]      # expressions on the right: constraints
@@ -63,7 +63,7 @@ def variants():
         # comparison.
         "neutral_pernode": {"iterations": 200, "interval": 10, "fast": dict(disc, share_cuts=False)},
         # Nested CVaR with the parameters of the brazil50 template, to compare the risk measures on a
-        # maximisation problem (lower tail of profits).
+        # maximization problem (lower tail of profits).
         "cvar": {"iterations": 300, "interval": 10,
                  "fast": dict(disc, risk_measure="nested_cvar", cvar_alpha=0.1, cvar_lambda=0.25)},
     }

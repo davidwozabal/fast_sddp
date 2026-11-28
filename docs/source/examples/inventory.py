@@ -27,7 +27,7 @@ from fast_sddp import (
     rand,
 )
 
-# ---------------------------------------------------------------- data
+# --- data ---
 T = 12                  # stages 0, ..., T - 1
 P = 1.1                 # sales price
 C = 0.9                 # purchase cost
@@ -35,17 +35,17 @@ H = 0.1                 # holding cost
 MU, SIGMA = 3.0, 0.2    # mean and standard deviation of ln D_t
 NODES = 100             # nodes per stage of the lattice
 
-# ---------------------------------------------------------------- model
+# --- model ---
 model = DecisionProblem("Inventory")
 model.maximize = True
 I = [None] * T          # I[t]: stock at the end of stage t
 b = [None] * T          # b[t]: purchases in stage t
 s = [None] * T          # s[t]: sales in stage t
-I[0] = model.add_variable(0, "I")
+I[0] = model.add_variable(0, "I", lb=0)
 for t in range(1, T):
-    I[t] = model.add_variable(t, "I")
-    b[t] = model.add_variable(t, "b")
-    s[t] = model.add_variable(t, "s")
+    I[t] = model.add_variable(t, "I", lb=0)
+    b[t] = model.add_variable(t, "b", lb=0)
+    s[t] = model.add_variable(t, "s", lb=0)
 # Each term counts in the stage of its variable: -H I[t - 1] in stage t - 1.
 model.obj = -C * I[0] + sum(
     P * s[t] - C * b[t] - H * (I[t - 1] - s[t]) for t in range(1, T)
@@ -55,7 +55,7 @@ for t in range(1, T):
     s[t] <= I[t - 1]                # with a variable: a constraint
     s[t] <= rand("D")               # with a random value: the bound D_t
 
-# ---------------------------------------------------------------- demand
+# --- demand ---
 # ln D_t ~ N(MU, SIGMA^2), independent for t = 1, ..., T - 1. The stage-0
 # value is the mean exp(MU + SIGMA^2 / 2), which the model does not use.
 demand = IndependentProcess(
@@ -72,7 +72,7 @@ lattice = Lattice.from_process(
     seed=1,
 )
 
-# ---------------------------------------------------------------- training
+# --- training ---
 # The two variants of the benchmarks, with the seed 1. With min_iterations
 # equal to max_iterations, each runs exactly this many iterations.
 neutral = DynamicOptimizer(

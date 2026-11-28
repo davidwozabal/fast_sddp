@@ -6,14 +6,14 @@ The case is MSPPy's hydro-thermal example: MSPPy's data, copied unchanged, MSPPy
 
 **Model** (`case.py`, README section 3).
 - Four energy-equivalent reservoirs (SE, S, NE, N) plus the transshipment node IM.
-- 120 monthly stages starting in a January; zero terminal value, minimisation of the expected discounted cost `sum_t 0.9906**t c_t` (stage 0 undiscounted). The weights of the 120 stages sum to 72.13, 60.1 % of 120.
+- 120 monthly stages starting in a January; zero terminal value, minimization of the expected discounted cost `sum_t 0.9906**t c_t` (stage 0 undiscounted). The weights of the 120 stages sum to 72.13, 60.1 % of 120.
 - Per stage: storage `v` (state), hydro generation, spillage (cost 0.001), the 95 thermal plants one by one with their must-run levels, 4 deficit tiers per region and 10 interconnections.
 - Size: 133 variables and 9 rows per stage (15 960 variables, 1 080 rows in total).
 - All inflow enters the water balances as `rand("inflow_r")` on the right-hand side; the demand of stage `t` is row `t % 12` of `demand.csv`.
 
 **Costs.**
 - Discounted: the bound (LB), the forward-path costs and their moving average (MA100), and the policy value on simulated paths ("sim", the discounted sum of the simulated stage costs).
-- Undiscounted, and labelled so: the operational statistics (cost of months 13-24 of the historical windows, deficits, storage) and every total marked "undiscounted".
+- Undiscounted, and labeled so: the operational statistics (cost of months 13-24 of the historical windows, deficits, storage) and every total marked "undiscounted".
 
 **Deck** (`data/`, README section 4). MSPPy's data, unchanged; nothing assumed, nothing tuned.
 - Mean demand 74 651 MWm against a mean inflow of 59 094 MWm (record without 1983); thermal capacity 21 834 MWm, of which 4 198 MWm must run.
@@ -199,8 +199,8 @@ The case originates from two papers (full citations in `README.md`). MSPPy's exa
 | UB at K = 10 over UB at K = 100 | +3.2 % (MA100), +4.0 % (sim) | +5.7 % |
 | mean SE storage by calendar month: minimum, maximum | November, April | May, October |
 
-* **Gap and K.** In both, the gap narrows with K and does not close in 1000 iterations. At K = 100 the gaps agree. At K = 10 ours is wider, and the LB rises more from K = 10 to K = 100: our K = 10 lattice understates the cost more. A possible cause is the lattice construction (the stochastic-approximation step rule), whose centres at small K may sit too close to the middle of the distribution and so understate dry states; this was not tested.
-* **Seasonal pattern (open point).** Our curve has its minimum in November and its maximum in April, following the SE wet season of the inflow data (section 4). The reading of the paper's Figure 10 has the minimum in May and the maximum in October, a shift of about six months. It is not settled whether the shift lies in the figure's axis labelling, in the reading, or in a difference between the models.
+* **Gap and K.** In both, the gap narrows with K and does not close in 1000 iterations. At K = 100 the gaps agree. At K = 10 ours is wider, and the LB rises more from K = 10 to K = 100: our K = 10 lattice understates the cost more. A possible cause is the lattice construction (the stochastic-approximation step rule), whose centers at small K may sit too close to the middle of the distribution and so understate dry states; this was not tested.
+* **Seasonal pattern (open point).** Our curve has its minimum in November and its maximum in April, following the SE wet season of the inflow data (section 4). The reading of the paper's Figure 10 has the minimum in May and the maximum in October, a shift of about six months. It is not settled whether the shift lies in the figure's axis labeling, in the reading, or in a difference between the models.
 
 ## 8. TS variant: not run yet
 

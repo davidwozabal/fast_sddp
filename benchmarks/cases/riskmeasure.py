@@ -5,14 +5,14 @@ p = 1, s free (lb = -inf, so that the lattice solution matches the analytic one 
 demand),
     s <= b                (constraint, b is the stage-0 resource)
     s <= D                (random upper bound of s)
-maximise -c b + E[p s]. Undiscounted (discount factor 1, set explicitly).
+maximize -c b + E[p s]. Undiscounted (discount factor 1, set explicitly).
 
 Demand: D ~ N(mu = 10, sigma = 2.5), stagewise independent (IndependentProcess with
 NormalDist(mean=10, std=2.5) and initial_state=[mu]). The lattice has 100 nodes at stage 1 and one
 node at stage 0 (the demand mean). The stage-0 demand appears nowhere in the problem.
 
 Analytic solutions (continuous normal demand): risk neutral b* = F^{-1}((p - c)/p) = 12.1041. Nested
-CVaR, alpha = 0.1, lambda = 0.5, i.e. maximise (1 - lambda) E + lambda CVaR_alpha of the profit: for
+CVaR, alpha = 0.1, lambda = 0.5, i.e. maximize (1 - lambda) E + lambda CVaR_alpha of the profit: for
 b* above the alpha-quantile of D, (1 - lambda)(p (1 - F(b)) - c) - lambda c = 0, so
 F(b*) = 1 - c/(p (1 - lambda)) = 0.6 and b* = 10.6334. On the lattice the optimum is a lattice
 node: 12.134512 (bound 7.2988962) and 10.626420 (bound 5.3279341).
@@ -32,7 +32,7 @@ LAMBDA = 0.5
 def build_problem(lib):
     problem = lib.DecisionProblem("Newsvendor")
     problem.maximize = True
-    buy = problem.add_variable(0, "buy")
+    buy = problem.add_variable(0, "buy", lb=0)
     sell = problem.add_variable(1, "sell", lb=float("-inf"))
     problem.obj = PRICE * sell - COST * buy
     sell <= buy                    # constraint (variable on the right)

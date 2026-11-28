@@ -2,16 +2,17 @@
 
 ``DynamicOptimizer(problem, process, **options)`` runs SDDP on a scenario lattice: the process
 itself when it is a :class:`~fast_sddp.Lattice`, otherwise a lattice built from the process (or
-given as ``lattice=``). ``solve()`` iterates until a stopping rule fires; ``policy`` evaluates the
+given as ``lattice=``). ``solve()`` iterates until a stopping rule fires. ``policy`` evaluates the
 trained value functions at arbitrary states and simulates them.
+
 ``Averager(problem, process)`` and ``Clairvoyant(problem, process)`` compute the benchmarks that
 bracket the optimum without value functions: the expected-value problem and the rolling-horizon
 lookahead policy, and the clairvoyant (perfect-foresight) solutions.
 
 Sense convention: every number this module reports (bounds, objectives, value functions, duals,
-shadow prices) is in the sense of the decision problem, i.e. rewards for a maximisation problem
-and costs for a minimisation problem. The SDDP bound (``optimistic_bound``) is then an upper bound
-(maximisation) or a lower bound (minimisation) of the optimal value on the lattice.
+shadow prices) is in the sense of the decision problem, i.e. rewards for a maximization problem
+and costs for a minimization problem. The SDDP bound (``optimistic_bound``) is then an upper bound
+(maximization) or a lower bound (minimization) of the optimal value on the lattice.
 
 Objects of this module:
 
@@ -136,15 +137,18 @@ class DynamicOptimizer:
     """SDDP on a scenario lattice.
 
     Stochastic dual dynamic programming for a multistage :class:`~fast_sddp.DecisionProblem` whose
-    random coefficients follow a Markov process discretised by a :class:`~fast_sddp.Lattice`. Every
+    random coefficients follow a Markov process discretized by a :class:`~fast_sddp.Lattice`. Every
     lattice node of stages ``0 .. T-2`` carries a piecewise-linear approximation (a set of
     *cuts*) of the expected future objective as a function of the resources (state variables)
-    leaving the stage. An iteration samples a forward path, solves the stage problems along it to
-    obtain trial points (the forward pass), and then adds one cut per node at the trial point of
-    its stage, in a backward pass over all nodes of every stage. The objective of the stage-0
-    problem under the current cuts (``optimistic_bound``) is a bound on the optimal value: an
-    upper bound for maximisation, a lower bound for minimisation. The objective of the forward
-    paths (``policy_value``) estimates the value of the current policy.
+    leaving the stage.
+
+    An iteration samples a forward path, solves the stage problems along it to obtain trial
+    points (the forward pass), and then adds one cut per node at the trial point of its stage, in
+    a backward pass over all nodes of every stage.
+
+    The objective of the stage-0 problem under the current cuts (``optimistic_bound``) is a bound
+    on the optimal value: an upper bound for maximization, a lower bound for minimization. The
+    objective of the forward paths (``policy_value``) estimates the value of the current policy.
 
     The typical workflow is: build the problem, build (or let the optimizer build) a lattice,
     construct the optimizer, call :meth:`solve`, and evaluate :attr:`policy` with
@@ -157,19 +161,22 @@ class DynamicOptimizer:
     raises :class:`TypeError`. Option values such as ``"level1"`` are accepted in any case and
     reported in lower case.
 
-    **Process and lattice.** The optimizer trains on a lattice. Given a
-    :class:`~fast_sddp.Lattice` as `process`, it trains on that lattice and has no process
-    attached (:attr:`process` is ``None``). Given any other process, it attaches the process
-    (:attr:`process`) and trains on `lattice`, or on a lattice it builds from the process. The
-    attached process provides the forward paths of `forward_on_process` and the expectations of
-    ``avg()`` coefficients at states that are not lattice nodes (simulations on the process,
-    :meth:`Policy.get_solution` at arbitrary values); without it such solves raise
+    **Process and lattice.** The optimizer trains on a lattice:
+
+    1. Given a :class:`~fast_sddp.Lattice` as `process`, it trains on that lattice and has no
+       process attached (:attr:`process` is ``None``).
+    2. Given any other process, it attaches the process (:attr:`process`) and trains on
+       `lattice`, or on a lattice it builds from the process.
+
+    The attached process provides the forward paths of `forward_on_process` and the expectations
+    of ``avg()`` coefficients at states that are not lattice nodes (simulations on the process,
+    :meth:`Policy.get_solution` at arbitrary values). Without it such solves raise
     :class:`RuntimeError`.
 
     **Sense convention.** Every number the optimizer reports (bounds, objectives, value
     functions, duals, shadow prices) is in the sense of the decision problem: rewards for a
-    maximisation problem (:attr:`DecisionProblem.maximize` ``True``, the default) and costs for a
-    minimisation problem.
+    maximization problem (:attr:`DecisionProblem.maximize` ``True``, the default) and costs for a
+    minimization problem.
 
     Parameters
     ----------
@@ -178,12 +185,15 @@ class DynamicOptimizer:
         it needs at least one variable.
     process : MarkovProcess or Lattice
         The uncertainty model (see "Process and lattice" above). A :class:`~fast_sddp.Lattice` is
-        trained on as it is. Any other process is attached; the optimizer trains on `lattice`, or
-        without it on ``Lattice.from_process(process, num_stages=T,
-        nodes_per_stage=nodes_per_stage, seed=seed, num_threads=num_threads)`` with the default
-        sample sizes (100000 paths per phase; this can take seconds to minutes for many nodes). The
-        lattice must have at least the ``T`` stages of the problem; a longer lattice is used for
-        its first ``T`` stages.
+        trained on as it is.
+
+        Any other process is attached. The optimizer trains on `lattice`, or without it on
+        ``Lattice.from_process(process, num_stages=T, nodes_per_stage=nodes_per_stage, seed=seed,
+        num_threads=num_threads)`` with the default sample sizes (100000 paths per phase). This
+        can take seconds to minutes for many nodes.
+
+        The lattice must have at least the ``T`` stages of the problem. A longer lattice is used
+        for its first ``T`` stages.
     lattice : Lattice, optional
         The lattice to train on when `process` is not a lattice, for example one built from the
         process with other sample sizes or loaded with :meth:`Lattice.load`. Its state variable
@@ -214,13 +224,17 @@ class DynamicOptimizer:
     confidence_level : float, default 0.95
         Level ``gamma`` in ``[0.5, 1]`` of the convergence check, in the normal approximation.
         Each test computes a one-sided confidence bound of the policy value: a lower bound of the
-        expected objective of a maximisation, an upper bound of the expected cost of a
-        minimisation. With `bound_test_spending` (the default with the control variate), test
-        ``j`` computes it at the level ``1 - (1 - gamma) / (j (j + 1))``, so that ``gamma`` holds
-        for the run: it stops at a policy whose gap exceeds the tolerance with a probability of at
-        most ``1 - gamma``. Without (the default of the classic check), every test computes it at
-        the level ``gamma``, and the fixed test paths keep the error of a run close to that of
-        one test. The screen uses ``gamma`` (see Notes).
+        expected objective of a maximization, an upper bound of the expected cost of a
+        minimization.
+
+        1. With `bound_test_spending` (the default with the control variate), test ``j``
+           computes it at the level ``1 - (1 - gamma) / (j (j + 1))``, so that ``gamma`` holds
+           for the run: it stops at a policy whose gap exceeds the tolerance with a probability
+           of at most ``1 - gamma``.
+        2. Without (the default of the classic check), every test computes it at the level
+           ``gamma``, and the fixed test paths keep the error of a run close to that of one test.
+
+        The screen uses ``gamma`` (see Notes).
     min_iterations : int, default 5
         No convergence check before this many iterations (``>= 0``); a value above
         `max_iterations` counts as `max_iterations`.
@@ -236,11 +250,14 @@ class DynamicOptimizer:
     window_size : int, default 20
         Number ``w >= 1`` of recent iterations whose forward objectives form the policy estimate
         of a summary row (``policy_value``, ``std_error``) and the window that the convergence
-        check screens, and the waiting period after a test. The screen runs after every
-        iteration from ``max(w, min_iterations)`` on; a passed screen triggers a test on the test
-        paths unless the last test ran fewer than ``w`` iterations ago, so the tests are at least
-        ``w`` iterations apart, and `bound_test_spacing` can space them further (see Notes). A
-        larger ``w`` makes the screen less noisy and the tests fewer, but no test can run before
+        check screens, and the waiting period after a test.
+
+        The screen runs after every iteration from ``max(w, min_iterations)`` on. A passed screen
+        triggers a test on the test paths unless the last test ran fewer than ``w`` iterations
+        ago, so the tests are at least ``w`` iterations apart, and `bound_test_spacing` can space
+        them further (see Notes).
+
+        A larger ``w`` makes the screen less noisy and the tests fewer, but no test can run before
         iteration ``w``: 20 suits runs of tens to a few hundred iterations, 100 runs of thousands.
     bound_test_initial_sample_size : int, default 1000
         Number (``>= 1``) of test paths of the first batch of a test; every further batch
@@ -248,18 +265,22 @@ class DynamicOptimizer:
     bound_test_precision : float, default 0.25
         Factor ``r >= 0`` of the precision of a test: its sample grows until the half-width of
         the confidence bound is at most ``r * gap_tolerance * |v|``, relative to the bound ``v``.
+
         With the default, a quarter of the tolerance, a policy whose gap is half the tolerance
         passes a test that reaches this precision with a probability of at least the level of the
         test (see Notes).
     bound_test_fail_level : float, default 0.999
         Level in ``[0.5, 1]`` of the one-sided bound with which a test fails at once, before
         its sample is precise enough: when the end of the interval at this level that is better
-        for the policy misses the target. Every test simulates the same test paths, so an early
-        failure that their first paths caused by chance would repeat in every later test, and
-        the run could not stop. A level above `confidence_level` makes this rare (see Notes):
-        with 0.999 a test fails at once only when the target lies more than 3.09 standard
-        errors beyond the mean. Setting it to `confidence_level` without `bound_test_spending`
-        fails at once at the level of the pass.
+        for the policy misses the target.
+
+        Every test simulates the same test paths, so an early failure that their first paths
+        caused by chance would repeat in every later test, and the run could not stop. A level
+        above `confidence_level` makes this rare (see Notes): with 0.999 a test fails at once only
+        when the target lies more than 3.09 standard errors beyond the mean.
+
+        Setting it to `confidence_level` without `bound_test_spending` fails at once at the level
+        of the pass.
     bound_test_max_sample_size : int, default 100000
         Maximum number (``>= 1``) of test paths per test; the last batch is cut to reach it
         exactly. A test with this many paths decides, also when it is not as precise as
@@ -272,46 +293,64 @@ class DynamicOptimizer:
     bound_test_spending : bool, optional
         Whether the convergence check spends its error probability ``1 - confidence_level`` over
         the tests of a run: test ``j = 1, 2, ...`` computes its confidence bound at the level
-        ``1 - (1 - confidence_level) / (j (j + 1))``, at the default level 97.5 %, 99.17 % and
-        99.58 % for the first three tests (quantiles 1.960, 2.394 and 2.638) and 99.95 % for the
-        tenth (3.317). The probabilities ``(1 - confidence_level) / (j (j + 1))`` sum to
+        ``1 - (1 - confidence_level) / (j (j + 1))``. At the default level these are 97.5 %,
+        99.17 % and 99.58 % for the first three tests (quantiles 1.960, 2.394 and 2.638) and
+        99.95 % for the tenth (3.317).
+
+        The probabilities ``(1 - confidence_level) / (j (j + 1))`` sum to
         ``1 - confidence_level``, so a run stops at a policy whose gap exceeds the tolerance with
         a probability of at most ``1 - confidence_level``, however many tests it runs and however
-        their errors depend on each other (see Notes). The later tests need more test paths
-        (their number grows with the square of the quantile), which `bound_test_spacing` keeps
-        moderate. ``False``: every test at `confidence_level`. Default: ``True`` exactly when
-        the check uses the control variate (`control_variate` on lattice paths), whose tests
-        err largely independently, and ``False`` for the classic check, whose tests on the
-        fixed test paths err together (see Notes); :attr:`options` shows the value in effect.
+        their errors depend on each other (see Notes).
+
+        The later tests need more test paths (their number grows with the square of the
+        quantile), which `bound_test_spacing` keeps moderate.
+
+        ``False``: every test at `confidence_level`. Default: ``True`` exactly when the check
+        uses the control variate (`control_variate` on lattice paths), whose tests err largely
+        independently, and ``False`` for the classic check, whose tests on the fixed test paths
+        err together (see Notes). :attr:`options` shows the value in effect.
     bound_test_spacing : float, default 0.1
         Relative spacing ``g >= 0`` (finite) of the tests: after a test at iteration ``l`` the
         next one runs at the earliest at iteration ``(1 + g) l``, rounded up, in addition to the
-        waiting period of `window_size` iterations. The number of tests then grows with the
-        logarithm of the iterations: with the default 0.1, a run tests at most 25 times between
-        iterations 1,000 and 10,000 (``1.1**24 < 10 < 1.1**25``). ``0``: no relative spacing.
+        waiting period of `window_size` iterations.
+
+        The number of tests then grows with the logarithm of the iterations: with the default
+        0.1, a run tests at most 25 times between iterations 1,000 and 10,000
+        (``1.1**24 < 10 < 1.1**25``). ``0``: no relative spacing.
     control_variate : bool, optional
-        Which convergence check runs (see Notes). ``True``: the check on the *adjusted*
-        objectives, the objective of a lattice path minus a control with expectation zero that
-        removes most of the noise of the transitions, built from the tangents of the stage values
-        that the backward pass computes anyway (no extra LP solves). The adjusted objectives
-        estimate the same policy value, usually with a much smaller variance, so a small gap is
-        certified with fewer test paths and earlier. ``False``: the classic check, the criterion
-        of Shapiro (2011), on the objectives of the paths. The training is the same with both
-        checks. Default: ``True`` when a convergence check can run on lattice paths (`bound_test`,
-        risk neutral, ``max(window_size, min_iterations) < max_iterations``, not
-        `forward_on_process`), ``False`` otherwise, so that runs without a check do not keep the
-        tangent store; :attr:`options` shows the value in effect.
+        Which convergence check runs (see Notes):
+
+        1. ``True``: the check on the *adjusted* objectives, the objective of a lattice path
+           minus a control with expectation zero that removes most of the noise of the
+           transitions, built from the tangents of the stage values that the backward pass
+           computes anyway (no extra LP solves).
+
+           The adjusted objectives estimate the same policy value, usually with a much smaller
+           variance, so a small gap is certified with fewer test paths and earlier.
+        2. ``False``: the classic check, the criterion of Shapiro (2011), on the objectives of
+           the paths.
+
+        The training is the same with both checks. Default: ``True`` when a convergence check can
+        run on lattice paths (`bound_test`, risk neutral,
+        ``max(window_size, min_iterations) < max_iterations``, not `forward_on_process`),
+        ``False`` otherwise, so that runs without a check do not keep the tangent store.
+        :attr:`options` shows the value in effect.
     control_variate_cuts : {"last", "all", "level1"}, default "last"
-        The tangents every node stores for `control_variate`: ``"last"`` those of the last
-        `control_variate_size` iterations (bounded memory and cost), ``"all"`` every tangent
-        (the most accurate surrogates as long as no cuts are removed; memory grows with the
-        iterations), ``"level1"`` the Level 1 dominance rule (the node keeps the incoming
-        states of its own trial solves, with ``forward_pass="single_path"`` the trial states of
-        its stage, and, at each, the tightest tangent; a tangent that is the tightest at no
-        stored state is removed for good). ``"level1"`` keeps a subset of the tangents of
-        ``"all"``; at the stored states both give the same surrogate while no cuts are removed
-        (``cut_selection="off"``), and under cut selection the surrogate of ``"level1"`` can be
-        looser there. Ignored without `control_variate`.
+        The tangents every node stores for `control_variate`:
+
+        1. ``"last"``: those of the last `control_variate_size` iterations (bounded memory and
+           cost).
+        2. ``"all"``: every tangent. These give the most accurate surrogates as long as no cuts
+           are removed. Memory grows with the iterations.
+        3. ``"level1"``: the Level 1 dominance rule. The node keeps the incoming states of its
+           own trial solves (with ``forward_pass="single_path"`` the trial states of its stage)
+           and, at each, the tightest tangent. A tangent that is the tightest at no stored state
+           is removed for good.
+
+        ``"level1"`` keeps a subset of the tangents of ``"all"``. At the stored states both give
+        the same surrogate while no cuts are removed (``cut_selection="off"``), and under cut
+        selection the surrogate of ``"level1"`` can be looser there. Ignored without
+        `control_variate`.
     control_variate_size : int, default 20
         Tangents per node (``>= 1``) of ``control_variate_cuts="last"``; ignored otherwise.
     log_interval : int, default 5
@@ -331,14 +370,14 @@ class DynamicOptimizer:
         which a cut leaves the LP.
     cut_rejection_threshold : float, default 1e-9
         A new cut is added only if it improves the node's value function at its trial point (raises
-        it for a minimisation, lowers it for a maximisation) by more than this fraction of the size
+        it for a minimization, lowers it for a maximization) by more than this fraction of the size
         of the cut's terms there, ``|intercept| + sum_j |slope_j x_j|`` (``>= 0``; relative, so it
         means the same for objectives of any magnitude; 0 adds every improving cut).
     cut_impact_tolerance : float, default 1e-9
         Cut cleaning: a cut coefficient whose largest effect over the resource's bounds is below
         ``cut_impact_tolerance * max(1, |value at the trial point|)`` is set to zero and the
-        intercept moved so that the cut stays valid (lowered for a minimisation, raised for a
-        maximisation). ``0`` disables the rule.
+        intercept moved so that the cut stays valid (lowered for a minimization, raised for a
+        maximization). ``0`` disables the rule.
     cut_coef_tolerance : float, default 1e-9
         Cut cleaning: a coefficient below ``cut_coef_tolerance * max(1, largest coefficient)`` is
         dropped in the same way (protects the LP numerics). ``0`` disables the rule.
@@ -348,21 +387,26 @@ class DynamicOptimizer:
         the cuts at a batch of trial points of earlier iterations in every stage. ``0`` switches
         replay off; then the training is exactly the ordinary one.
     replay_batch_size : int or None, default 20
-        Trial points per stage in the batch of a replay iteration (``>= 1``); ``None`` replays
-        all stored trial points of the stage (the full batch). A replay costs ``batch x (nodes
-        per stage) x (stages - 1)`` extra LP solves. A fixed batch bounds the cost of a replay
-        iteration; the full batch grows with the stored points, per iteration and stage one with
-        ``"single_path"`` and up to one per node with ``"all_nodes"``. With one point per
-        iteration, ``N`` iterations with ``replay_interval=Z`` cost about ``N / (2 Z)`` times the
-        solves of the ordinary training on top of it, with ``m`` points up to ``m`` times as much
-        (see Notes).
+        Trial points per stage in the batch of a replay iteration (``>= 1``). ``None`` replays
+        all stored trial points of the stage (the full batch).
+
+        A replay costs ``batch x (nodes per stage) x (stages - 1)`` extra LP solves. A fixed
+        batch bounds the cost of a replay iteration. The full batch grows with the stored points,
+        per iteration and stage one with ``"single_path"`` and up to one per node with
+        ``"all_nodes"``.
+
+        With one point per iteration, ``N`` iterations with ``replay_interval=Z`` cost about
+        ``N / (2 Z)`` times the solves of the ordinary training on top of it, with ``m`` points
+        up to ``m`` times as much (see Notes).
     replay_selection : {"cyclic", "random", "recent", "best", "worst"}, default "cyclic"
         How the batch of a stage is chosen among its stored trial points (details in Notes):
-        ``"cyclic"`` in insertion order, oldest first, continuing where the previous replay
-        stopped (every point is replayed in turn); ``"random"`` uniformly without replacement
-        (reproducible with `seed`); ``"recent"`` the most recent points; ``"best"`` and
-        ``"worst"`` the points whose most recent cut is closest to and farthest below the current
-        value function, which need ``cut_selection="level1"``.
+
+        1. ``"cyclic"``: in insertion order, oldest first, continuing where the previous replay
+           stopped (every point is replayed in turn).
+        2. ``"random"``: uniformly without replacement (reproducible with `seed`).
+        3. ``"recent"``: the most recent points.
+        4. ``"best"`` and ``"worst"``: the points whose most recent cut is closest to and
+           farthest below the current value function. They need ``cut_selection="level1"``.
     risk_measure : {"expectation", "nested_cvar", "worst_case"}, default "expectation"
         Risk measure applied in every stage transition (nested); see Notes.
     cvar_alpha : float, optional
@@ -380,30 +424,38 @@ class DynamicOptimizer:
         How an iteration chooses its trial points:
 
         * ``"single_path"``: one forward path; its trial points serve every node of a stage.
-        * ``"all_nodes"``: no sampled paths; every node of the lattice is solved in every
+        * ``"all_nodes"``: no sampled paths. Every node of the lattice is solved in every
           iteration, stage by stage (the nodes of a stage in parallel). A stage-0 node starts
-          from the initial resources; a node of stage ``t >= 1`` starts from the resources
+          from the initial resources. A node of stage ``t >= 1`` starts from the resources
           leaving one of its predecessors, drawn with the posterior probability
-          ``P(m | i) = p(m) P(m -> i) / p(i)``. Every node thus has a trial point of its own, a
-          state the policy reaches at that node, and gets its cut there in the backward pass.
-          The children's cuts it merges were computed at the children's own incoming states, so
-          only children that drew this node as their predecessor contribute cuts that are tight
-          at its trial point. The iteration's forward objective (:attr:`forward_objective`,
-          ``policy_value``) is the probability-weighted sum over all nodes,
-          ``sum_t gamma**t sum_i p(t, i) r(t, i)``, an unbiased and much less noisy estimate of
-          the policy's value on the lattice than one path. An iteration costs about two LP
-          solves per node (forward and backward), against ``T`` forward solves plus one per node
-          for ``"single_path"``. It pays off when nodes have one or few predecessors: on a
-          scenario tree it is nested Benders decomposition and converges in far fewer iterations
-          and solves than ``"single_path"``. On densely connected lattices most merges use cuts
-          computed at other nodes' states, and the bound grows more slowly per iteration and per
-          solve than with ``"single_path"`` and can stall slightly below the optimum
-          (measurements in the user guide). Not with `forward_on_process`
-          (:class:`ValueError`). Results do not depend on the number of threads.
+          ``P(m | i) = p(m) P(m -> i) / p(i)``.
+
+          Every node thus has a trial point of its own, a state the policy reaches at that node,
+          and gets its cut there in the backward pass. The children's cuts it merges were
+          computed at the children's own incoming states, so only children that drew this node
+          as their predecessor contribute cuts that are tight at its trial point.
+
+          The iteration's forward objective (:attr:`forward_objective`, ``policy_value``) is the
+          probability-weighted sum over all nodes, ``sum_t gamma**t sum_i p(t, i) r(t, i)``, an
+          unbiased and much less noisy estimate of the policy's value on the lattice than one
+          path.
+
+          An iteration costs about two LP solves per node (forward and backward), against ``T``
+          forward solves plus one per node for ``"single_path"``. It pays off when nodes have one
+          or few predecessors: on a scenario tree it is nested Benders decomposition and
+          converges in far fewer iterations and solves than ``"single_path"``.
+
+          On densely connected lattices most merges use cuts computed at other nodes' states,
+          and the bound grows more slowly per iteration and per solve than with
+          ``"single_path"`` and can stall slightly below the optimum (measurements in the user
+          guide). Not with `forward_on_process` (:class:`ValueError`). Results do not depend on
+          the number of threads.
     forward_on_process : bool, default False
         Sample the forward paths from the attached process instead of the lattice: the stage
         problems use the sampled values of the random coefficients and the value function of the
-        nearest node. This trains on the continuous process and makes ``policy_value`` an
+        nearest node.
+
+        This trains on the continuous process and makes ``policy_value`` an
         estimate of the policy's value on it (and the convergence check compares the bound with
         that value). Needs a `process` that is not a lattice (:class:`ValueError` otherwise).
     error_dir : str or os.PathLike, optional
@@ -419,12 +471,15 @@ class DynamicOptimizer:
         One value function (cut pool) for all nodes of a stage whose transition probabilities are
         equal (every stage of a lattice that ``Lattice.from_process`` builds for a stagewise
         independent process, :attr:`MarkovProcess.is_stagewise_independent`): their expected
-        cost-to-go functions are the same function. The stage's cuts are merged once instead of
-        once per node and stored once (``K`` times less cut memory, ``summary["num_cuts"]`` counts
-        them once), and the stage LPs keep their cut rows from node to node. With the default
-        ``"single_path"`` forward pass the value functions are the same as with separate pools;
-        with ``"all_nodes"`` every node of the stage gets the cuts at all of the stage's trial
-        points. ``False`` keeps one pool per node.
+        cost-to-go functions are the same function.
+
+        The stage's cuts are merged once instead of once per node and stored once (``K`` times
+        less cut memory, ``summary["num_cuts"]`` counts them once), and the stage LPs keep their
+        cut rows from node to node.
+
+        With the default ``"single_path"`` forward pass the value functions are the same as with
+        separate pools. With ``"all_nodes"`` every node of the stage gets the cuts at all of the
+        stage's trial points. ``False`` keeps one pool per node.
     lp_options : dict, optional
         Options of the stage LPs; values are converted with the type in parentheses (so pass
         real booleans, ``bool("False")`` is ``True``), unknown keys give a warning and are
@@ -456,11 +511,13 @@ class DynamicOptimizer:
         numeric option has a non-numeric value.
     ValueError
         For values out of range, unknown option values, ``"nested_cvar"`` without `cvar_alpha` and
-        `cvar_lambda`, `forward_on_process` without an attached process (a lattice given as
-        `process`) or with ``forward_pass="all_nodes"``, a lattice as `process` together with
-        `lattice`, `nodes_per_stage` together with a given lattice, a `lattice` whose state names
-        differ from those of `process`, a problem without variables, or ``"best"`` or ``"worst"``
-        replay (with a positive `replay_interval`) under a cut selection other than ``"level1"``.
+        `cvar_lambda`, a problem without variables, or ``"best"`` or ``"worst"`` replay (with a
+        positive `replay_interval`) under a cut selection other than ``"level1"``.
+    ValueError
+        For `forward_on_process` without an attached process (a lattice given as `process`) or
+        with ``forward_pass="all_nodes"``, a lattice as `process` together with `lattice`,
+        `nodes_per_stage` together with a given lattice, or a `lattice` whose state names differ
+        from those of `process`.
     RuntimeError
         If the problem cannot be compiled into stage LPs (for example random coefficients whose
         state variable names the lattice does not have).
@@ -468,7 +525,7 @@ class DynamicOptimizer:
     Warns
     -----
     UserWarning
-        For a non-zero objective constant (it is not part of the optimisation), unknown
+        For a non-zero objective constant (it is not part of the optimization), unknown
         `lp_options` keys, and ``control_variate=True`` given with `forward_on_process` (the check
         then uses the raw objectives; the tangents are still stored, for
         :meth:`evaluate_control_variate`).
@@ -484,73 +541,109 @@ class DynamicOptimizer:
     Notes
     -----
     **Stopping rules.** After every iteration ``k`` the optimizer appends a row to
-    :attr:`summary` and checks, in this order: a stop request (``INTERRUPTED``), the time limit
-    (``TIME_LIMIT``), ``k < min_iterations`` (continue), ``k >= max_iterations``
-    (``ITERATION_LIMIT``) and, for risk-neutral problems with `bound_test` on, the convergence
-    check (``BOUNDS_CONVERGED``). With ``v`` the bound of the row and ``eps`` the
-    `gap_tolerance`, its target is ``v - eps * |v|`` for a maximisation and ``v + eps * |v|`` for
-    a minimisation. For ``n`` objectives with mean ``m`` and standard deviation ``s``, the
-    half-width ``h = z * s / sqrt(n)``, with ``z`` the quantile of a level of the standard
-    normal distribution, gives the one-sided confidence bound of their expectation at that level
-    in the normal approximation: ``m - h`` for a maximisation, ``m + h`` for a minimisation. The
-    check first screens the forward objectives of the last ``w`` iterations (``w`` is
-    `window_size`; no LP solves) at the level `confidence_level`: unless their confidence bound
-    reaches the target or a scheduled test is due (below), training continues. Otherwise the current policy is tested
-    on the *test paths* of the run: one fixed sequence of lattice paths (paths of the process with
-    `forward_on_process`) that the training never uses (path ``i`` is drawn from a random stream
-    of the seed and ``i`` when a test first needs
-    it), so that every test simulates the first ``n`` paths of the same sequence. Test ``j`` of
-    the run (``j = 1, 2, ...``) computes its confidence bound at the level ``gamma_j``: with the
-    control variate ``gamma_j = 1 - (1 - confidence_level) / (j (j + 1))``, in the classic check
-    ``gamma_j = confidence_level`` (`bound_test_spending`, by default on exactly with the control
-    variate). It starts with `bound_test_initial_sample_size` paths and
-    doubles the sample until ``h`` (at ``gamma_j``) is at most ``bound_test_precision * eps *
-    |v|`` or `bound_test_max_sample_size` paths have been simulated; it then passes, and the run
-    stops, if the confidence bound reaches the target.
-    It fails at once when the other end of the interval at the stricter level
-    `bound_test_fail_level` (``m + h_f`` for a maximisation, ``m - h_f`` for a minimisation, with
-    ``h_f`` the half-width at that level) misses the target, and it never passes before the
-    sample is precise enough or complete. The stricter level matters because the test paths are
-    fixed: an early failure that the first paths cause by chance would repeat in every later
-    test, so a policy within the tolerance could never pass. At the level of the pass this
-    happens to about 1.5 % of the runs whose policy has converged on a case whose path
-    objectives spread by 0.6 times the bound (``eps`` = 1 %, 1,000 paths), at 0.999 to about
-    0.01 %. If the gap of the policy exceeds the tolerance, test ``j`` passes with a
-    probability of at most about ``1 - gamma_j``; with the default precision, a policy at half
-    the tolerance passes a test that reaches the precision with a probability of at least
-    ``gamma_j``. A run tests several times, and the first test that passes stops it. With
-    spending, the probabilities ``1 - gamma_j = (1 - confidence_level) / (j (j + 1))`` sum to
-    ``1 - confidence_level`` over all tests, so by the union bound a run stops at a policy whose
-    gap exceeds the tolerance with a probability of at most about ``1 - confidence_level``,
-    whatever the dependence between its tests. The check with the control variate needs this:
-    the tangents of the surrogates are replaced between tests, so the adjusted objectives of
-    the same test paths change, and every test draws a largely new error. The classic check
-    relies on the fixed test paths instead: their objectives change little from test to test,
-    so the tests err together, and a run errs about as often as one test at
-    `confidence_level`. On the Brazilian case of the benchmarks the objective of a test path
-    changed between two tests 20 to 100 iterations apart by 0.01 to 0.03 times the standard
-    deviation of the objectives, the adjusted one by 0.85 to 0.88 times (0 would be the same
-    test, 1.41 an independent one). The later tests of a spending check need more test paths
-    (their number grows with the square of the quantile of ``gamma_j``), and the relative
-    spacing `bound_test_spacing` keeps their number moderate. The tolerance is relative to the bound: for a bound at or near zero the precision
-    cannot be reached, every test runs to `bound_test_max_sample_size`, and at ``v = 0`` a test
-    passes only if the confidence bound reaches ``v`` itself, so such problems are better
-    stopped by `max_iterations` or `time_limit`. The check runs at the iterations with
-    ``k >= w``, ``k - k' >= w`` and ``k >= (1 + g) k'``, where ``k'`` is the iteration of the
-    last test (0 before the first) and ``g`` the `bound_test_spacing`: after every iteration
-    from ``max(w, min_iterations)`` on, except in the *waiting period* after a test (``w - 1``
-    iterations, longer once ``g k' > w``), whose screens could trigger no test and are
-    skipped. A failed screen has no waiting period, so a run can stop at any iteration; the
-    tests are at least ``w`` iterations apart, and the first screen after a test sees only
-    iterations after it. In addition to the screen, scheduled tests run (`bound_test_schedule`,
-    default 50): from iteration ``s_j`` on (50, 100, 200, ...) a test is due until any test
-    runs, so a due test in a waiting period runs at its end, and a test triggered by the screen
-    at or after ``s_j`` satisfies the scheduled one. The schedule catches a policy that is good
-    enough while the noisy screen fails; only tests on the test paths can stop a run. Every row
-    of :attr:`summary` reports the window, also at a test. The column ``fresh_test`` shows which
-    iterations ran a test and its trigger, the columns ``test_value``, ``test_std_error``,
-    ``test_sample_size`` and ``test_variance_ratio`` the sample of the test, and
-    :attr:`convergence_tests` records every test. The complete specification (formulas, what
+    :attr:`summary` and checks, in this order:
+
+    1. a stop request (``INTERRUPTED``),
+    2. the time limit (``TIME_LIMIT``),
+    3. ``k < min_iterations`` (continue),
+    4. ``k >= max_iterations`` (``ITERATION_LIMIT``) and,
+    5. for risk-neutral problems with `bound_test` on, the convergence check
+       (``BOUNDS_CONVERGED``).
+
+    With ``v`` the bound of the row and ``eps`` the `gap_tolerance`, the target of the
+    convergence check is ``v - eps * |v|`` for a maximization and ``v + eps * |v|`` for a
+    minimization.
+
+    For ``n`` objectives with mean ``m`` and standard deviation ``s``, the half-width
+    ``h = z * s / sqrt(n)``, with ``z`` the quantile of a level of the standard normal
+    distribution, gives the one-sided confidence bound of their expectation at that level in the
+    normal approximation: ``m - h`` for a maximization, ``m + h`` for a minimization.
+
+    The check first screens the forward objectives of the last ``w`` iterations (``w`` is
+    `window_size`, no LP solves) at the level `confidence_level`. Unless their confidence bound
+    reaches the target or a scheduled test is due (below), training continues.
+
+    Otherwise the current policy is tested on the *test paths* of the run: one fixed sequence of
+    lattice paths (paths of the process with `forward_on_process`) that the training never uses.
+    Path ``i`` is drawn from a random stream of the seed and ``i`` when a test first needs it, so
+    that every test simulates the first ``n`` paths of the same sequence.
+
+    Test ``j`` of the run (``j = 1, 2, ...``) works as follows:
+
+    1. It computes its confidence bound at the level ``gamma_j``: with the control variate
+       ``gamma_j = 1 - (1 - confidence_level) / (j (j + 1))``, in the classic check
+       ``gamma_j = confidence_level`` (`bound_test_spending`, by default on exactly with the
+       control variate).
+    2. It starts with `bound_test_initial_sample_size` paths and doubles the sample until ``h``
+       (at ``gamma_j``) is at most ``bound_test_precision * eps * |v|`` or
+       `bound_test_max_sample_size` paths have been simulated. It then passes, and the run stops,
+       if the confidence bound reaches the target.
+    3. It fails at once when the other end of the interval at the stricter level
+       `bound_test_fail_level` (``m + h_f`` for a maximization, ``m - h_f`` for a minimization,
+       with ``h_f`` the half-width at that level) misses the target, and it never passes before
+       the sample is precise enough or complete.
+
+    The stricter level matters because the test paths are fixed: an early failure that the first
+    paths cause by chance would repeat in every later test, so a policy within the tolerance
+    could never pass.
+
+    At the level of the pass this happens to about 1.5 % of the runs whose policy has converged
+    on a case whose path objectives spread by 0.6 times the bound (``eps`` = 1 %, 1,000 paths),
+    at 0.999 to about 0.01 %.
+
+    If the gap of the policy exceeds the tolerance, test ``j`` passes with a probability of at
+    most about ``1 - gamma_j``. With the default precision, a policy at half the tolerance passes
+    a test that reaches the precision with a probability of at least ``gamma_j``. A run tests
+    several times, and the first test that passes stops it.
+
+    With spending, the probabilities ``1 - gamma_j = (1 - confidence_level) / (j (j + 1))`` sum
+    to ``1 - confidence_level`` over all tests, so by the union bound a run stops at a policy
+    whose gap exceeds the tolerance with a probability of at most about ``1 - confidence_level``,
+    whatever the dependence between its tests.
+
+    The check with the control variate needs this: the tangents of the surrogates are replaced
+    between tests, so the adjusted objectives of the same test paths change, and every test draws
+    a largely new error. The classic check relies on the fixed test paths instead: their
+    objectives change little from test to test, so the tests err together, and a run errs about
+    as often as one test at `confidence_level`.
+
+    On the Brazilian case of the benchmarks the objective of a test path changed between two
+    tests 20 to 100 iterations apart by 0.01 to 0.03 times the standard deviation of the
+    objectives, the adjusted one by 0.85 to 0.88 times (0 would be the same test, 1.41 an
+    independent one).
+
+    The later tests of a spending check need more test paths (their number grows with the square
+    of the quantile of ``gamma_j``), and the relative spacing `bound_test_spacing` keeps their
+    number moderate.
+
+    The tolerance is relative to the bound: for a bound at or near zero the precision cannot be
+    reached, every test runs to `bound_test_max_sample_size`, and at ``v = 0`` a test passes only
+    if the confidence bound reaches ``v`` itself, so such problems are better stopped by
+    `max_iterations` or `time_limit`.
+
+    The check runs at the iterations with ``k >= w``, ``k - k' >= w`` and ``k >= (1 + g) k'``,
+    where ``k'`` is the iteration of the last test (0 before the first) and ``g`` the
+    `bound_test_spacing`.
+
+    That is, it runs after every iteration from ``max(w, min_iterations)`` on, except in the
+    *waiting period* after a test (``w - 1`` iterations, longer once ``g k' > w``), whose screens
+    could trigger no test and are skipped.
+
+    A failed screen has no waiting period, so a run can stop at any iteration. The tests are at
+    least ``w`` iterations apart, and the first screen after a test sees only iterations after it.
+
+    In addition to the screen, scheduled tests run (`bound_test_schedule`, default 50). From
+    iteration ``s_j`` on (50, 100, 200, ...) a test is due until any test runs. So a due test in
+    a waiting period runs at its end, and a test triggered by the screen at or after ``s_j``
+    satisfies the scheduled one.
+
+    The schedule catches a policy that is good enough while the noisy screen fails. Only tests on
+    the test paths can stop a run.
+
+    Every row of :attr:`summary` reports the window, also at a test. The column ``fresh_test``
+    shows which iterations ran a test and its trigger, the columns ``test_value``,
+    ``test_std_error``, ``test_sample_size`` and ``test_variance_ratio`` the sample of the test,
+    and :attr:`convergence_tests` records every test. The complete specification (formulas, what
     the summary rows report) is the section "Stopping rules" of the user guide
     (``docs/source/user_guide/optimizer.rst``).
 
@@ -560,123 +653,156 @@ class DynamicOptimizer:
     rule.
 
     **Control variate.** The objective of a path varies with the outcomes of the random data,
-    and this noise does not vanish as the training converges; it decides how many test paths
-    the check needs. With ``control_variate=True`` the check uses the adjusted objective of a
-    lattice path, its objective minus ``sum_t gamma**t C_t``: ``C_t`` is the surrogate of the
-    stage value (the tightest stored tangent) of the node the path reaches at stage ``t``,
-    minus its expectation over the successors of the previous node, both at the path's
-    incoming resources; at stage 0, ``C_0`` is the root value minus the probability-weighted
-    root values. The surrogates are fixed before a path is drawn, so every ``C_t`` has
-    expectation zero and the adjusted objectives are unbiased estimates of the policy value;
-    their variance is that of the surrogates' errors instead of the spread of the outcomes.
-    It is the default wherever a check can run on lattice paths. Both the screen and the
-    tests on the test paths then run on the adjusted objectives
-    (:attr:`adjusted_forward_objective`), with the same bounds and tolerances; the summary
-    column ``variance_ratio`` reports the variance of the adjusted objectives over that of the
-    raw ones (``NaN`` where the raw objectives are used). The raw objectives remain in use
-    with ``forward_on_process=True`` (process paths have no lattice nodes; the default is then
-    ``False``, and an explicit ``True`` gives a warning)
-    and, with ``forward_pass="all_nodes"``, in the screen (the forward objective is not the
-    objective of a path). The derivation and the three settings of `control_variate_cuts` are
-    in the section "The control variate" of the user guide.
+    and this noise does not vanish as the training converges. It decides how many test paths
+    the check needs.
+
+    With ``control_variate=True`` the check uses the adjusted objective of a lattice path, its
+    objective minus ``sum_t gamma**t C_t``. ``C_t`` is the surrogate of the stage value (the
+    tightest stored tangent) of the node the path reaches at stage ``t``, minus its expectation
+    over the successors of the previous node, both at the path's incoming resources. At stage 0,
+    ``C_0`` is the root value minus the probability-weighted root values.
+
+    The surrogates are fixed before a path is drawn, so every ``C_t`` has expectation zero and
+    the adjusted objectives are unbiased estimates of the policy value. Their variance is that of
+    the surrogates' errors instead of the spread of the outcomes.
+
+    The control variate is the default wherever a check can run on lattice paths. Both the
+    screen and the tests on the test paths then run on the adjusted objectives
+    (:attr:`adjusted_forward_objective`), with the same bounds and tolerances. The summary column
+    ``variance_ratio`` reports the variance of the adjusted objectives over that of the raw ones
+    (``NaN`` where the raw objectives are used).
+
+    The raw objectives remain in use with ``forward_on_process=True`` (process paths have no
+    lattice nodes; the default is then ``False``, and an explicit ``True`` gives a warning) and,
+    with ``forward_pass="all_nodes"``, in the screen (the forward objective is not the objective
+    of a path). The derivation and the three settings of `control_variate_cuts` are in the
+    section "The control variate" of the user guide.
 
     **Cut selection.** Every backward pass adds a cut to every node, so without selection
-    the stage LPs grow with the number of iterations. The value function of a node is, at every
-    point, its tightest cut there: the highest cut for a minimisation (the value function is the
-    maximum of the cuts, a convex lower approximation of the future cost) and the lowest cut for
-    a maximisation (the minimum of the cuts, a concave upper approximation of the future reward).
-    "Tightest" below has this meaning in both senses.
+    the stage LPs grow with the number of iterations.
+
+    The value function of a node is, at every point, its tightest cut there: the highest cut for
+    a minimization (the value function is the maximum of the cuts, a convex lower approximation of
+    the future cost) and the lowest cut for a maximization (the minimum of the cuts, a concave
+    upper approximation of the future reward). "Tightest" below has this meaning in both senses.
 
     * ``"level1"`` (default): every node keeps the trial points at which it was refined and, for
-      each, the cut that is tightest there; a cut stays in the LP while it is the tightest at one
-      stored point at least. The value function is kept exactly at all trial points; between
-      them it may become slightly less tight (lower for a minimisation, higher for a
-      maximisation). Gave the best policies at equal training time in the benchmarks of this
-      library; its bookkeeping grows with the number of trial points.
+      each, the cut that is tightest there. A cut stays in the LP while it is the tightest at one
+      stored point at least.
+
+      The value function is kept exactly at all trial points. Between them it may become
+      slightly less tight (lower for a minimization, higher for a maximization). Gave the best
+      policies at equal training time in the benchmarks of this library. Its bookkeeping grows
+      with the number of trial points.
     * ``"dominance"``: a new cut removes the cuts that it is at least as tight as at their own
       trial points. Cheap, but a removed cut may have been the tightest elsewhere, so the bound
-      can become slightly more optimistic (decrease for a minimisation, increase for a
-      maximisation).
+      can become slightly more optimistic (decrease for a minimization, increase for a
+      maximization).
     * ``"activity"``: a cut whose LP row was not binding in any solve of the node during the last
       `activity_window` iterations leaves the LP. Smallest LPs and fastest bound progress, but
       clearly worse policies in the benchmarks.
     * ``"off"``: every cut stays; LPs grow with the number of iterations; the bound is monotone.
 
     **Risk measures.** The cut of a node combines the cuts of its successors with weights:
-    ``"expectation"`` uses the transition probabilities; ``"nested_cvar"`` uses
-    ``(1 - lambda) E + lambda CVaR_alpha``, the convex combination of the expectation and the
-    conditional value-at-risk of the worst ``alpha`` fraction of outcomes, in every stage;
-    ``"worst_case"`` puts all weight on the worst successor. "Worst" means the lowest reward for
-    a maximisation and the highest cost for a minimisation. With a risk measure other than the
-    expectation the bound is that of the risk-adjusted objective and the convergence check is
-    skipped (use `max_iterations` or `time_limit` to stop).
+
+    1. ``"expectation"`` uses the transition probabilities.
+    2. ``"nested_cvar"`` uses ``(1 - lambda) E + lambda CVaR_alpha``, the convex combination of
+       the expectation and the conditional value-at-risk of the worst ``alpha`` fraction of
+       outcomes, in every stage.
+    3. ``"worst_case"`` puts all weight on the worst successor.
+
+    "Worst" means the lowest reward for a maximization and the highest cost for a minimization.
+    With a risk measure other than the expectation the bound is that of the risk-adjusted
+    objective and the convergence check is skipped (use `max_iterations` or `time_limit` to
+    stop).
 
     **Experience replay** (batch learning; D. Ávila, A. Papavasiliou and N. Löhndorf, "Batch
     Learning SDDP for Long-Term Hydrothermal Planning", IEEE Transactions on Power Systems
     39(1), 2024, 614-625). In an ordinary iteration the cut of a node at its trial point is built
-    from the value functions of the next stage as they are at that moment. Early in the training
-    these are poor, so the early cuts of early stages are weak, and an ordinary iteration improves
-    them only when a forward path comes close to their trial points again; the approximation
-    error of late stages thus propagates backwards. A replay iteration revisits trial points of
-    earlier iterations: going backwards through the stages, every node of stage ``t`` is also
-    solved at every point of the batch of stage ``t - 1`` (with the value functions of stage
-    ``t`` already refreshed in the same backward pass), and every node of stage ``t - 1`` merges
-    these solutions into a new cut at each of those points, exactly as at the trial point of the
-    iteration (risk measure, cut cleaning, `cut_rejection_threshold`, cut selection); the stage-0
-    value functions are refreshed at the batch of stage 0. Replay pays off when the bound
-    improves slowly over many stages, typically for long horizons with storage (hydro
-    reservoirs); the paper reports tighter gaps in less time on hydro-thermal systems with 120
-    stages, risk-neutral and under nested CVaR.
+    from the value functions of the next stage as they are at that moment.
+
+    Early in the training these are poor, so the early cuts of early stages are weak, and an
+    ordinary iteration improves them only when a forward path comes close to their trial points
+    again. The approximation error of late stages thus propagates backwards.
+
+    A replay iteration revisits trial points of earlier iterations. Going backwards through the
+    stages:
+
+    1. every node of stage ``t`` is also solved at every point of the batch of stage ``t - 1``
+       (with the value functions of stage ``t`` already refreshed in the same backward pass), and
+    2. every node of stage ``t - 1`` merges these solutions into a new cut at each of those
+       points, exactly as at the trial point of the iteration (risk measure, cut cleaning,
+       `cut_rejection_threshold`, cut selection).
+
+    The stage-0 value functions are refreshed at the batch of stage 0.
+
+    Replay pays off when the bound improves slowly over many stages, typically for long horizons
+    with storage (hydro reservoirs). The paper reports tighter gaps in less time on hydro-thermal
+    systems with 120 stages, risk-neutral and under nested CVaR.
 
     *Cost and threads.* A replay iteration adds ``B x K x (T - 1)`` LP solves for a batch of
     ``B`` points per stage, ``K`` nodes per stage and ``T`` stages, i.e. ``B`` times the solves of
-    an ordinary backward pass; with ``replay_interval=Z`` the training costs about ``1 + B / Z``
-    times as much per iteration (``1 + 20 / Z`` with the default batch). The full batch
-    (``replay_batch_size=None``) is not bounded: a stage stores the distinct trial points of every
-    iteration, one with ``"single_path"`` and up to ``K`` with ``"all_nodes"``. With one point per
-    iteration the replay at iteration ``p`` solves at about ``p`` points per stage, and ``N``
-    iterations cost about ``N / (2 Z)`` times the ordinary training on top of it (50 times for
-    ``N = 1000``, ``Z = 10``); with ``m`` points per iteration the table and this cost grow up to
-    ``m`` times as fast. The full batch suits short runs; with ``"all_nodes"`` use a fixed batch.
+    an ordinary backward pass. With ``replay_interval=Z`` the training costs about ``1 + B / Z``
+    times as much per iteration (``1 + 20 / Z`` with the default batch).
+
+    The full batch (``replay_batch_size=None``) is not bounded: a stage stores the distinct trial
+    points of every iteration, one with ``"single_path"`` and up to ``K`` with ``"all_nodes"``.
+    With one point per iteration the replay at iteration ``p`` solves at about ``p`` points per
+    stage, and ``N`` iterations cost about ``N / (2 Z)`` times the ordinary training on top of it
+    (50 times for ``N = 1000``, ``Z = 10``).
+
+    With ``m`` points per iteration the table and this cost grow up to ``m`` times as fast. The
+    full batch suits short runs. With ``"all_nodes"`` use a fixed batch.
+
     The replay solves of a stage are handed out to the threads as tasks of one node and a few
-    points, so a replay iteration keeps many cores busy between the synchronisation points of the
+    points, so a replay iteration keeps many cores busy between the synchronization points of the
     stages (an ordinary backward pass has only ``K`` solves per stage). Every solve starts from
     its node's saved basis, so results stay bit-identical for any number of threads.
+
     :attr:`num_replay_solves` and the summary column ``num_replay_solves`` count the replay solves
     (``num_solves`` includes them).
 
     *Selection of the batch.* The candidates of a stage are its stored trial points (a point equal
     to an earlier one counts once), except those equal to a trial point of the current
-    iteration, which the ordinary part of the backward pass handles. ``"cyclic"`` (default) takes
-    `replay_batch_size` candidates in insertion order, oldest first, starting where the previous
-    replay of the stage stopped and wrapping around, so every point is refreshed in turn.
-    ``"random"`` draws them uniformly without replacement from a stream of their own (derived
-    from the seed, the iteration and the stage). ``"recent"`` takes the most recently stored
-    ones. ``"best"`` and ``"worst"`` rank the points ``x_b`` by
-    ``delta_b = sum_i p_i (V_i(x_b) - y_ib)`` over the nodes ``i`` of the stage, where ``p_i`` is
-    the probability of node ``i``, ``V_i(x_b)`` the value of its value function at ``x_b`` and
-    ``y_ib`` the value at ``x_b`` of the cut most recently merged for it at ``x_b`` (recorded
-    whether or not that cut was accepted; nodes without one do not contribute, and a point no node
-    has merged at, such as all points after :meth:`load_value_function`, counts as
-    ``delta = +inf``). ``"best"`` replays the smallest deltas (cuts that still define the value
-    function at their point), ``"worst"`` the largest (cuts that the value function has moved
-    far above), ties by age. Both read the values from the bookkeeping of ``"level1"``. The paper
-    found its "best" rule ahead early in the training and like the full batch later, and its
-    random and "worst" rules behind.
+    iteration, which the ordinary part of the backward pass handles. The rules:
 
-    *Cut selection.* Replayed cuts go through the same rule as every other cut: under
-    ``"level1"`` a refreshed cut that is higher at its point takes over that point and the old
-    cut is archived (or deleted) when it is the best nowhere; ``"dominance"`` deletes the older
-    cut at the same point; under ``"activity"`` replay solves count as training solves, so the
-    cuts binding at replayed points stay; ``"off"`` keeps every replayed cut, and the stage LPs
-    grow faster.
+    1. ``"cyclic"`` (default) takes `replay_batch_size` candidates in insertion order, oldest
+       first, starting where the previous replay of the stage stopped and wrapping around, so
+       every point is refreshed in turn.
+    2. ``"random"`` draws them uniformly without replacement from a stream of their own (derived
+       from the seed, the iteration and the stage).
+    3. ``"recent"`` takes the most recently stored ones.
+    4. ``"best"`` and ``"worst"`` rank the points ``x_b`` by
+       ``delta_b = sum_i p_i (V_i(x_b) - y_ib)`` over the nodes ``i`` of the stage, where ``p_i``
+       is the probability of node ``i``, ``V_i(x_b)`` the value of its value function at ``x_b``
+       and ``y_ib`` the value at ``x_b`` of the cut most recently merged for it at ``x_b``
+       (recorded whether or not that cut was accepted).
+
+       Nodes without such a cut do not contribute, and a point no node has merged at, such as
+       all points after :meth:`load_value_function`, counts as ``delta = +inf``. ``"best"`` replays
+       the smallest deltas (cuts that still define the value function at their point),
+       ``"worst"`` the largest (cuts that the value function has moved far above), ties by age.
+       Both read the values from the bookkeeping of ``"level1"``.
+
+    The paper found its "best" rule ahead early in the training and like the full batch later,
+    and its random and "worst" rules behind.
+
+    *Cut selection.* Replayed cuts go through the same rule as every other cut:
+
+    1. Under ``"level1"`` a refreshed cut that is higher at its point takes over that point, and
+       the old cut is archived (or deleted) when it is the best nowhere.
+    2. ``"dominance"`` deletes the older cut at the same point.
+    3. Under ``"activity"`` replay solves count as training solves, so the cuts binding at
+       replayed points stay.
+    4. ``"off"`` keeps every replayed cut, and the stage LPs grow faster.
 
     *Persistence and interrupts.* The replay state (the position of the cyclic selection and the
     values behind ``"best"`` and ``"worst"``) is not part of a value-function file: an optimizer
     that loads one starts the cyclic selection at the oldest point and ranks every point as
-    unknown; its replay iterations are those of its own iteration count. Ctrl-C during a replay
-    iteration is honoured between stages: the remaining stages run without replay, so the
-    iteration ends as an ordinary one.
+    unknown. Its replay iterations are those of its own iteration count.
+
+    Ctrl-C during a replay iteration is honored between stages: the remaining stages run without
+    replay, so the iteration ends as an ordinary one.
 
     **Threads, the GIL and reproducibility.** The compiled core releases the GIL while it
     compiles the stage LPs, iterates, solves stage problems, simulates, and reads or writes
@@ -697,11 +823,11 @@ class DynamicOptimizer:
     >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
     ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem()
-    >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
     >>> for t in range(1, 6):
-    ...     I = m.add_variable(t, "I", ub=100)
-    ...     b = m.add_variable(t, "b", obj=-0.9)
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     I = m.add_variable(t, "I", lb=0, ub=100)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     c1 = I == I_prev + b - s
     ...     c2 = s <= I_prev
     ...     I_prev = I
@@ -715,7 +841,7 @@ class DynamicOptimizer:
     >>> list(opt.summary.columns)[:3]
     ['optimistic_bound', 'policy_value', 'std_error']
 
-    The bound is an upper bound (maximisation); a simulation on the lattice estimates the value
+    The bound is an upper bound (maximization); a simulation on the lattice estimates the value
     of the policy:
 
     >>> sim = opt.policy.simulate(2000, seed=1)
@@ -787,7 +913,7 @@ class DynamicOptimizer:
         if T < 1:
             raise ValueError("the decision problem has no variables")
         if not problem._obj_const._is(0.0):
-            warnings.warn("the objective constant %s is not part of the optimisation" % problem._obj_const)
+            warnings.warn("the objective constant %s is not part of the optimization" % problem._obj_const)
 
         # Options. None keeps the core's default (the same value as the default above).
         o = _fast_sddp.SddpOptions()
@@ -919,7 +1045,7 @@ class DynamicOptimizer:
         self._thread = None
         self._error = None
 
-    # ------------------------------------------------------------------ helpers
+    # --- helpers ---
     @staticmethod
     def _set_replay(o, interval, size, selection):
         """Experience-replay options (see the class docstring); None keeps the core's default, except
@@ -962,24 +1088,32 @@ class DynamicOptimizer:
         ids = self._sddp.resource_ids(t)
         return [str(self._problem._vars[i]) for i in ids]
 
-    # ------------------------------------------------------------------ running
+    # --- running ---
     def iterate(self, num_iterations=1):
         """Runs num_iterations SDDP iterations and returns the summary row of the last one.
 
-        Each iteration is a forward pass followed by a backward pass (see the class description);
-        after every iteration the stage-0 problems are solved again to obtain the new bound, the
+        Each iteration is a forward pass followed by a backward pass (see the class description).
+        After every iteration the stage-0 problems are solved again to obtain the new bound, the
         stopping rules are evaluated (the row's ``status``) and a row is appended to
-        :attr:`summary`, so a call adds `num_iterations` rows. A final status does not stop
-        :meth:`iterate`: it runs the requested iterations, also beyond `max_iterations` or after a
-        final status (`max_iterations` caps :meth:`solve`, not explicit ``iterate`` calls); only
-        a stop request (:meth:`stop`) ends it after the running iteration, whose row then has the
-        status ``"INTERRUPTED"``. :meth:`solve` runs iterations until a row's status is final;
-        call :meth:`iterate` directly to drive the training yourself, for example to log,
-        checkpoint or evaluate the policy between calls. Training is the same either way: the
-        convergence checks do not change it (with the default `per_node_basis`).
+        :attr:`summary`, so a call adds `num_iterations` rows.
+
+        A final status does not stop :meth:`iterate`: it runs the requested iterations, also
+        beyond `max_iterations` or after a final status (`max_iterations` caps :meth:`solve`, not
+        explicit ``iterate`` calls). Only a stop request (:meth:`stop`) ends it after the running
+        iteration, whose row then has the status ``"INTERRUPTED"``.
+
+        :meth:`solve` runs iterations until a row's status is final. Call :meth:`iterate` directly
+        to drive the training yourself, for example to log, checkpoint or evaluate the policy
+        between calls. Training is the same either way: the convergence checks do not change it
+        (with the default `per_node_basis`).
 
         The GIL is released during the iterations. A convergence check (see the class Notes) may
         simulate test paths after an iteration.
+
+        When a stage LP cannot be solved, the message of the :class:`RuntimeError` (see Raises)
+        names the stage, the node, the status and the file the failing LP was written to,
+        ``fast_sddp_error_<status>_stage<t>_node<i>.mps`` in `error_dir` (default: the system
+        temporary directory).
 
         Parameters
         ----------
@@ -1006,10 +1140,7 @@ class DynamicOptimizer:
             ``lp_options={"artificial_bounds": False}``) even after the recovery ladder (a
             re-solve, the dual simplex with steepest-edge pricing, the primal simplex from an
             all-slack basis and a rebuild of the LP), which handles the round-off failures of
-            feasible LPs; a model with complete recourse does not raise it. The message names the
-            stage, the node, the status and the file the failing LP was written to,
-            ``fast_sddp_error_<status>_stage<t>_node<i>.mps`` in `error_dir` (default: the system
-            temporary directory).
+            feasible LPs. A model with complete recourse does not raise it.
         TypeError, ValueError
             If `num_iterations` is not an integer ``>= 1``.
 
@@ -1023,11 +1154,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1053,7 +1184,7 @@ class DynamicOptimizer:
     def _iterate_core(self, n):
         """n core iterations; appends their summary rows to self._stats and their tests to
         self._tests (also those of the iterations finished before an error) and returns the last
-        row. Adds a modelling hint to
+        row. Adds a modeling hint to
         the error of an unbounded stage LP."""
         try:
             self._sddp.iterate(n)
@@ -1137,11 +1268,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1265,7 +1396,7 @@ class DynamicOptimizer:
         """
         return self._stats[-1]["status"] if self._stats else None
 
-    # ------------------------------------------------------------------ results
+    # --- results ---
     @property
     def summary(self):
         """Training progress as a ``pandas.DataFrame``.
@@ -1280,8 +1411,8 @@ class DynamicOptimizer:
         problem's sense):
 
         * ``optimistic_bound`` (float64): the bound, the (discounted) objective of the stage-0
-          problem under the current value functions; an upper bound for maximisation, a lower
-          bound for minimisation (of the risk-adjusted objective with a risk measure);
+          problem under the current value functions; an upper bound for maximization, a lower
+          bound for minimization (of the risk-adjusted objective with a risk measure);
         * ``policy_value``, ``std_error`` (float64), ``sample_size`` (int64): mean, standard
           error and sample size of the window, the forward objectives of the last `window_size`
           iterations (all so far while fewer; see :attr:`forward_objective`), in every row, also
@@ -1289,14 +1420,14 @@ class DynamicOptimizer:
           where they apply (:attr:`adjusted_forward_objective`). The screen of the convergence
           check compares this estimate with the target (see the class Notes);
         * ``variance_ratio`` (float64): with `control_variate`, the sample variance of the
-          adjusted objectives of the window over that of their raw objectives (below 1 when the
-          control variate reduces the noise; the number of test paths needed for a given
-          precision shrinks by this factor, down to `bound_test_initial_sample_size`); ``NaN``
-          where the window holds raw objectives
-          (without `control_variate`, on the process, the window of ``"all_nodes"``), for
-          fewer than two values and for raw objectives without spread (a standard deviation of
-          at most ``1e-9`` times the largest magnitude of the bound and the values, which is
-          round-off);
+          adjusted objectives of the window over that of their raw objectives. It is below 1 when
+          the control variate reduces the noise, and the number of test paths needed for a given
+          precision shrinks by this factor, down to `bound_test_initial_sample_size`.
+
+          ``NaN`` where the window holds raw objectives (without `control_variate`, on the
+          process, the window of ``"all_nodes"``), for fewer than two values and for raw
+          objectives without spread (a standard deviation of at most ``1e-9`` times the largest
+          magnitude of the bound and the values, which is round-off);
         * ``seconds`` (float64): cumulative training time in seconds;
         * ``num_cuts``, ``num_archived`` (int64): active and archived cuts over all value
           functions (a shared one of a stage, `share_cuts`, counted once);
@@ -1337,11 +1468,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1390,11 +1521,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1441,8 +1572,8 @@ class DynamicOptimizer:
         * ``half_width`` (float64): ``h = z * s / sqrt(n)``, with ``z`` the ``level``-quantile of
           the standard normal distribution (``0`` for ``n = 1`` and for a sample without spread);
         * ``certified_gap`` (float64): the gap that the confidence bound of the test certifies,
-          ``(v - (m - h)) / |v|`` for a maximisation and ``((m + h) - v) / |v|`` for a
-          minimisation (``NaN`` for ``v = 0``); a test passes when it is at most
+          ``(v - (m - h)) / |v|`` for a maximization and ``((m + h) - v) / |v|`` for a
+          minimization (``NaN`` for ``v = 0``); a test passes when it is at most
           `gap_tolerance`;
         * ``variance_ratio`` (float64): as ``variance_ratio`` in :attr:`summary`, for the sample
           of the test (``test_variance_ratio`` of its row);
@@ -1462,11 +1593,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1492,8 +1623,8 @@ class DynamicOptimizer:
                          show_fresh=True, legend=True, bound_color=None, policy_color=None):
         """Plot the bounds and the convergence checks over the training (requires matplotlib).
 
-        Draws the columns of :attr:`summary`, with these legend entries for a maximisation (a
-        minimisation swaps upper and lower):
+        Draws the columns of :attr:`summary`, with these legend entries for a maximization (a
+        minimization swaps upper and lower):
 
         * "Upper bound": ``optimistic_bound`` (a blue line).
         * "Lower bound": ``policy_value`` of every row, the mean objective of the last
@@ -1503,16 +1634,19 @@ class DynamicOptimizer:
           rows whose ``fresh_test`` is not ``"NONE"`` (orange dots with error bars).
         * "Confidence band": ``policy_value ± z * std_error``, from the first full window on, as
           the intervals of the checks are very wide before it, with ``z`` the
-          `confidence`-quantile of the standard normal distribution. Its ends are one-sided normal
-          confidence bounds at the level `confidence`, by default `confidence_level`, the level
-          of the screen, so that the end on the side worse for the policy is the bound that the
-          screen compares with the target. The error bar of a test is ``± h``, its half-width in
-          :attr:`convergence_tests` at the level of the test (column ``level``: with the control
-          variate higher for every later test, in the classic check `confidence_level`, see
-          `bound_test_spending`), so that its end on the side worse
-          for the policy is the bound that the test compared with the target; a given
-          `confidence` draws the bars at that level instead. The entry names the level of the
-          band, ``gamma = confidence``.
+          `confidence`-quantile of the standard normal distribution.
+
+          Its ends are one-sided normal confidence bounds at the level `confidence`, by default
+          `confidence_level`, the level of the screen, so that the end on the side worse for the
+          policy is the bound that the screen compares with the target.
+
+          The error bar of a test is ``± h``, its half-width in :attr:`convergence_tests` at the
+          level of the test (column ``level``: with the control variate higher for every later
+          test, in the classic check `confidence_level`, see `bound_test_spending`), so that its
+          end on the side worse for the policy is the bound that the test compared with the
+          target. A given `confidence` draws the bars at that level instead.
+
+          The entry names the level of the band, ``gamma = confidence``.
         * "Tolerance": where a convergence check can run (`bound_test`, no risk measure and
           ``max(window_size, min_iterations)`` below `max_iterations`), the band of width
           ``gap_tolerance * |bound|`` on the policy's side of the bound, the target of the
@@ -1548,13 +1682,17 @@ class DynamicOptimizer:
             `window_size`, the y-range covers the bound and the policy estimates of the
             iterations from ``max(w, min(ceil(K / 10) + w, ceil(K / 2)))`` on (from
             ``ceil(K / 2)`` while ``K < w``), with 6 % of their span added below and above.
+
             ``ceil(K / 10) + w`` is the first iteration whose window of the last ``w`` forward
             objectives lies after the first tenth of the iterations, and the frame covers at least
             the second half of the run. The first bounds, and the estimates whose windows still
-            hold the first forward paths, are far off and leave the view. The bands and the error
-            bars do not set the range: a band widened by one outlying forward path would zoom
-            out, and narrow bands would zoom in on the noise of the estimate. ``None`` shows all
-            values (matplotlib's limits); a pair sets the limits.
+            hold the first forward paths, are far off and leave the view.
+
+            The bands and the error bars do not set the range: a band widened by one outlying
+            forward path would zoom out, and narrow bands would zoom in on the noise of the
+            estimate.
+
+            ``None`` shows all values (matplotlib's limits). A pair sets the limits.
         show_fresh : bool, default True
             Mark the estimates of the convergence checks: a dot with its error bar drawn over it
             in a darker shade, with caps (visible also when the bar is shorter than the dot),
@@ -1566,8 +1704,8 @@ class DynamicOptimizer:
             the checks); a matplotlib location such as ``"lower right"``: a legend inside the axes;
             ``False``: no legend.
         bound_color, policy_color : str, optional
-            Colours of the bound and of the policy estimate (a name of
-            :func:`fast_sddp.plotting.get_color` or any matplotlib colour; default: the blue
+            Colors of the bound and of the policy estimate (a name of
+            :func:`fast_sddp.plotting.get_color` or any matplotlib color; default: the blue
             and orange of :mod:`fast_sddp.plotting`).
 
         Returns
@@ -1647,13 +1785,15 @@ class DynamicOptimizer:
 
     def optimistic_bound(self):
         """The SDDP bound: the objective of the first-stage problem(s) under the current value
-        functions (an upper bound for maximisation, a lower bound for minimisation).
+        functions (an upper bound for maximization, a lower bound for minimization).
 
         Solves the stage-0 problem of every root node with the current cuts (the GIL is
         released) and waits while a background training runs. Equals the ``optimistic_bound``
         of the last summary row (up to rounding in the last digits) when no training happened
-        since; before any training the value functions are empty and the result is the optimum
-        of stage 0 alone (with artificial bounds where the stage-0 LP is unbounded). "Optimistic"
+        since.
+
+        Before any training the value functions are empty and the result is the optimum of
+        stage 0 alone (with artificial bounds where the stage-0 LP is unbounded). "Optimistic"
         because the value functions over-estimate what the future can bring (rewards) or
         under-estimate what it costs (costs), so the bound is never worse than the optimal value
         on the lattice.
@@ -1675,11 +1815,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1751,14 +1891,16 @@ class DynamicOptimizer:
         the discounted sum of the controls ``C_t`` of its path (see the class Notes): the
         surrogates at the nodes the path visits, at its incoming resources, minus their
         expectations, and at stage 0 the root value minus the probability-weighted root values.
+
         The surrogates are those stored before the path was drawn (tangents of earlier backward
         passes, root values of the previous iteration's bound), so each entry has the same
         expectation as the forward objective. The first entry equals the forward objective
-        (nothing is stored yet, all controls are 0). The window of the convergence check and the
-        ``policy_value`` of its rows use these values. Where no control applies the entry is the
-        forward objective itself: with ``forward_on_process=True`` and with
-        ``forward_pass="all_nodes"``. Without `control_variate`, the same values as
-        :attr:`forward_objective`.
+        (nothing is stored yet, all controls are 0).
+
+        The window of the convergence check and the ``policy_value`` of its rows use these
+        values. Where no control applies the entry is the forward objective itself: with
+        ``forward_on_process=True`` and with ``forward_pass="all_nodes"``. Without
+        `control_variate`, the same values as :attr:`forward_objective`.
 
         A new float64 array of shape ``(iterations,)``, oldest first; it reads under the lock of
         the optimizer, so it waits while a background training runs an iteration.
@@ -1770,15 +1912,17 @@ class DynamicOptimizer:
         """Diagnostic: evaluates the current policy on lattice paths with the control variate.
 
         The policy is rolled out along `sample_size` paths of the lattice, drawn with `seed` and
-        simulated as the test paths of a convergence check (the training is not changed). For
-        every path the result holds the discounted objective ``Y`` and the centred controls
-        ``C_t`` of stages ``t >= 1``: the
-        surrogate of the realised node (the tightest of its stored tangents, see
-        `control_variate_cuts`) minus its expectation over the successors of the previous node,
-        both at the incoming resources of the stage, discounted. Stage 0 holds the root control
-        ``V_0 - bound``. The adjusted objectives ``Y - sum_t C_t`` have the same expectation as
-        ``Y``, the expected objective of the policy on the lattice, and a smaller variance when
-        the surrogates approximate the stage values well. The convergence check with
+        simulated as the test paths of a convergence check (the training is not changed).
+
+        For every path the result holds the discounted objective ``Y`` and the centered controls
+        ``C_t`` of stages ``t >= 1``: the surrogate of the realized node (the tightest of its
+        stored tangents, see `control_variate_cuts`) minus its expectation over the successors
+        of the previous node, both at the incoming resources of the stage, discounted. Stage 0
+        holds the root control ``V_0 - bound``.
+
+        The adjusted objectives ``Y - sum_t C_t`` have the same expectation as ``Y``, the
+        expected objective of the policy on the lattice, and a smaller variance when the
+        surrogates approximate the stage values well. The convergence check with
         ``control_variate=True`` uses the same controls with all stored tangents (and the root
         values of the last bound). The derivation is in the user guide, section "The control
         variate".
@@ -1851,11 +1995,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1903,11 +2047,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -1924,15 +2068,20 @@ class DynamicOptimizer:
     def options(self):
         """The effective options as a ``dict`` keyed by the keyword names of the constructor.
 
-        The values are those in effect after the defaults were applied: ``num_threads`` is the
-        actual thread count, the option values are lower-case strings (for example
-        ``cut_selection`` and ``risk_measure``), ``max_iterations`` and ``time_limit`` are
-        ``None`` when unlimited, ``replay_batch_size`` is ``None`` for the full batch,
-        ``control_variate`` and ``bound_test_spending`` are the values in effect (by default the
-        check spends its error probability exactly when it uses the control variate), ``seed`` is
-        the given seed (``None`` when none was given), and ``lp_options`` holds every stage-LP
-        option. The arguments that name objects (`problem`, `process`, `lattice`),
-        `nodes_per_stage` and `error_dir` are not part of it.
+        The values are those in effect after the defaults were applied:
+
+        1. ``num_threads`` is the actual thread count,
+        2. the option values are lower-case strings (for example ``cut_selection`` and
+           ``risk_measure``),
+        3. ``max_iterations`` and ``time_limit`` are ``None`` when unlimited,
+        4. ``replay_batch_size`` is ``None`` for the full batch,
+        5. ``control_variate`` and ``bound_test_spending`` are the values in effect (by default
+           the check spends its error probability exactly when it uses the control variate),
+        6. ``seed`` is the given seed (``None`` when none was given), and
+        7. ``lp_options`` holds every stage-LP option.
+
+        The arguments that name objects (`problem`, `process`, `lattice`), `nodes_per_stage` and
+        `error_dir` are not part of it.
 
         The dict holds only numbers, strings, booleans, ``None`` and the ``lp_options`` dict, so
         ``json.dumps`` writes it as it is: store it with the results of a run to document it, and
@@ -1943,7 +2092,7 @@ class DynamicOptimizer:
         --------
         >>> from fast_sddp import DecisionProblem, DynamicOptimizer, Lattice
         >>> m = DecisionProblem()
-        >>> x = m.add_variable(0, "x", ub=1, obj=1.0)
+        >>> x = m.add_variable(0, "x", lb=0, ub=1, obj=1.0)
         >>> lattice = Lattice.from_arrays("D", values=[[0.0]], transitions=[])
         >>> opt = DynamicOptimizer(m, lattice, cut_selection="DOMINANCE",
         ...                        max_iterations=10)
@@ -1979,7 +2128,7 @@ class DynamicOptimizer:
             "lp_options": {k: getattr(o, attr) for k, (attr, _) in _LP_OPTIONS.items()},
         }
 
-    # ------------------------------------------------------------------ value functions
+    # --- value functions ---
     def _node_of(self, index):
         """(stage, local index) of a running node index."""
         K = self._lattice.nodes_per_stage
@@ -1996,18 +2145,26 @@ class DynamicOptimizer:
         A JSON object with one entry per non-leaf node, keyed by the node's running index
         (:attr:`Node.index <fast_sddp.Node.index>`, as a string), holding its active cuts, oldest
         first: ``{node index: [{"objval": value at the anchor, "decision": {resource: anchor
-        value}, "gradient": {resource: slope}}, ...]}``. A cut is the affine function ``objval +
-        gradient . (x - decision)`` of the resources ``x`` leaving the node's stage (names of
-        :meth:`resource_names`); values are in the user's sense (rewards for maximisation, costs
-        for minimisation) and undiscounted. Archived cuts are not exported. The key
-        ``"trial_points"`` holds the level-1 state: ``{"stages": {stage: {"names": [resource,
-        ...], "points": [[value, ...], ...]`` (the stage's point table, in id order),
-        ``"stored": [point id, ...]`` (the point list shared by most nodes of the stage; omitted
-        when it is the whole table)``}}, "nodes": {node index: [point id, ...]}`` (nodes whose
-        point list differs from their stage's), ``"anchors": {node index: [point id, ...]}``
-        (anchor of each exported cut, same order)``}``. With cut selection ``"off"`` or
-        ``"dominance"`` the pools keep no point lists, and every node is written with its stage's
-        whole point table.
+        value}, "gradient": {resource: slope}}, ...]}``.
+
+        A cut is the affine function ``objval + gradient . (x - decision)`` of the resources
+        ``x`` leaving the node's stage (names of :meth:`resource_names`). Values are in the
+        user's sense (rewards for maximization, costs for minimization) and undiscounted.
+        Archived cuts are not exported.
+
+        The key ``"trial_points"`` holds the level-1 state, an object with three keys:
+
+        1. ``"stages"``: ``{stage: {"names": [resource, ...], "points": [[value, ...], ...],
+           "stored": [point id, ...]}}``. ``"points"`` is the stage's point table, in id order.
+           ``"stored"`` is the point list shared by most nodes of the stage. It is omitted when
+           it is the whole table.
+        2. ``"nodes"``: ``{node index: [point id, ...]}``, the nodes whose point list differs
+           from their stage's.
+        3. ``"anchors"``: ``{node index: [point id, ...]}``, the anchor of each exported cut, in
+           the same order.
+
+        With cut selection ``"off"`` or ``"dominance"`` the pools keep no point lists, and every
+        node is written with its stage's whole point table.
 
         The export formats all cuts of a stage in one step (seconds for a million cuts) and waits
         while a background training runs. For large value functions the binary files of
@@ -2031,11 +2188,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -2053,7 +2210,7 @@ class DynamicOptimizer:
         >>> abs(other.optimistic_bound() - opt.optimistic_bound()) < 1e-9
         True
         """
-        # The core works in minimisation form; sign converts to the user's sense and back.
+        # The core works in minimization form; sign converts to the user's sense and back.
         sign = -1.0 if self._sddp.maximize else 1.0
         # The text is assembled node by node ('"<node index>": [<cuts>]'), without building the
         # whole document as Python objects first; it equals json.dumps of that document.
@@ -2105,20 +2262,25 @@ class DynamicOptimizer:
         """Replaces value functions by those of JSON text (as :meth:`export_value_function` writes it).
 
         The value function must come from an optimizer with the same decision problem and
-        lattice. With ``"trial_points"`` (text written by this library) every node is restored:
-        the point tables and point lists are rebuilt and the cuts are added through the level-1
-        bookkeeping (not cleaned again, not kept active), so the imported value function, its
-        active cuts and its values at the stored points equal the exported ones, and further
-        training archives and re-activates them like any other cut. Without ``"trial_points"``
-        (value functions of other tools): every listed node's cuts are replaced, every cut is
-        cleaned (`cut_impact_tolerance`, `cut_coef_tolerance`), its anchor becomes a trial point
-        of its node, and it stays active (it is never archived by the cut selection); nodes that
-        are not listed keep their cuts. On a stage whose nodes share one value function
-        (`share_cuts`) the stage's first node is imported for all of them (an export lists the
-        shared cuts at every node). The import is dominated by :func:`json.loads` and waits
-        while a background training runs. With ``"trial_points"`` the import clears the
-        surrogates of the control variate as :meth:`load_value_function` does; without them it
-        keeps them (the controls keep expectation zero with any surrogates).
+        lattice.
+
+        1. With ``"trial_points"`` (text written by this library) every node is restored: the
+           point tables and point lists are rebuilt and the cuts are added through the level-1
+           bookkeeping (not cleaned again, not kept active). So the imported value function, its
+           active cuts and its values at the stored points equal the exported ones, and further
+           training archives and re-activates them like any other cut.
+        2. Without ``"trial_points"`` (value functions of other tools): every listed node's cuts
+           are replaced, every cut is cleaned (`cut_impact_tolerance`, `cut_coef_tolerance`), its
+           anchor becomes a trial point of its node, and it stays active (it is never archived by
+           the cut selection). Nodes that are not listed keep their cuts.
+
+        On a stage whose nodes share one value function (`share_cuts`) the stage's first node is
+        imported for all of them (an export lists the shared cuts at every node). The import is
+        dominated by :func:`json.loads` and waits while a background training runs.
+
+        With ``"trial_points"`` the import clears the surrogates of the control variate as
+        :meth:`load_value_function` does. Without them it keeps them (the controls keep
+        expectation zero with any surrogates).
 
         Parameters
         ----------
@@ -2230,27 +2392,34 @@ class DynamicOptimizer:
         The file holds what the JSON export holds (per non-leaf node its active cuts, oldest first,
         the trial-point tables and point lists, the anchor id of every cut) plus the keep flag of
         each cut, with exact intercepts, and with include_archive=True also the archived cuts
-        ("level1", "activity" with max_archived_cuts != 0). It records the model (stage count,
-        objective sense, resource variables per stage) and the lattice (node counts and a hash of
-        the node values and transition probabilities) it belongs to, so it can only be loaded into
-        an optimizer with the same model and the same lattice (Lattice.save / Lattice.load keep a
-        lattice bit for bit). With cut selection "level1" the file also holds the best cut at every
-        stored point, so loading needs no recomputation. It also holds the state of the stage LPs
-        that decides which of several optimal solutions the simplex method returns: the LP row
-        (slot) of every cut, the number of cut rows per stage and the basis of every node. A policy
-        loaded from the file therefore makes the same decisions as the saving one, bit for bit, for
-        the same paths and thread count (the stage LPs of models like the hydro-thermal one are
-        degenerate; on an earlier version of that model, without this state about one path in six
-        differed in its decisions). On an earlier version of the Brazilian case this
-        added about 11 % to the file.
+        ("level1", "activity" with max_archived_cuts != 0).
+
+        It records the model (stage count, objective sense, resource variables per stage) and the
+        lattice (node counts and a hash of the node values and transition probabilities) it
+        belongs to, so it can only be loaded into an optimizer with the same model and the same
+        lattice (Lattice.save / Lattice.load keep a lattice bit for bit).
+
+        With cut selection "level1" the file also holds the best cut at every stored point, so
+        loading needs no recomputation. It also holds the state of the stage LPs that decides
+        which of several optimal solutions the simplex method returns: the LP row (slot) of every
+        cut, the number of cut rows per stage and the basis of every node.
+
+        A policy loaded from the file therefore makes the same decisions as the saving one, bit
+        for bit, for the same paths and thread count.
+
+        The stage LPs of models like the hydro-thermal one are degenerate: on an earlier version
+        of that model, without this state about one path in six differed in its decisions. On an
+        earlier version of the Brazilian case this added about 11 % to the file.
 
         Use it to checkpoint a long training, to continue it later or in another process, and to
         evaluate a trained policy without training again. On that version of the Brazilian case
         the file was 3.7 times smaller than the JSON export and written and read more than 100
-        times faster. The file carries an XXH64 checksum of
-        its content, so any damaged or truncated file is rejected when it is loaded; the checksum
-        adds a few milliseconds per save and load. The GIL is released while the file is
-        written; the call waits for a running ``solve(background=True)`` to end.
+        times faster.
+
+        The file carries an XXH64 checksum of its content, so any damaged or truncated file is
+        rejected when it is loaded. The checksum adds a few milliseconds per save and load. The
+        GIL is released while the file is written. The call waits for a running
+        ``solve(background=True)`` to end.
 
         Parameters
         ----------
@@ -2285,11 +2454,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, Lattice, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -2327,27 +2496,34 @@ class DynamicOptimizer:
         """Replaces the value functions by those of a file written by save_value_function.
 
         Raises RuntimeError when the file belongs to another model or lattice, has another format
-        version or is truncated or corrupt; the optimizer is unchanged then. Otherwise every node is
-        restored as by the JSON import with trial points (every saved active cut is active, the
-        values at all stored points and the bound equal the saved optimizer's, exactly), archived
-        cuts in the file are restored as archived ("level1", "activity") or skipped ("off",
-        "dominance"), and further training treats the cuts like its own. Returns a dict with the
-        file's cut selection rule and the numbers of cuts, archived cuts and trial points. The GIL
-        is released while the file is read and the pools are rebuilt.
+        version or is truncated or corrupt. The optimizer is unchanged then.
+
+        Otherwise every node is restored as by the JSON import with trial points (every saved
+        active cut is active, the values at all stored points and the bound equal the saved
+        optimizer's, exactly), archived cuts in the file are restored as archived ("level1",
+        "activity") or skipped ("off", "dominance"), and further training treats the cuts like
+        its own.
+
+        Returns a dict with the file's cut selection rule and the numbers of cuts, archived cuts
+        and trial points. The GIL is released while the file is read and the pools are rebuilt.
 
         The file also restores the LP rows of the cuts and the basis of every node, so that a fresh
         optimizer with the same model, lattice and options simulates exactly like the saving one
-        (same decisions for the same paths and thread count). The loading optimizer may use other
-        options than the saving one (cut selection, risk measure, stopping rules, threads); only the
-        model and the lattice must match. Only files of this library's format version are read. The
-        summary and the forward objectives are not part of the file:
-        the loaded optimizer starts its own :attr:`summary`, and a continued training draws other
-        forward paths than the saving optimizer would have. Neither are the surrogates of the
-        control variate (`control_variate`): a load clears those that depend on the replaced
-        value functions (the stored tangents of the stages ``1 .. T-2`` and the root values;
-        the tangents of the last stage, whose problem has no value function, stay), so the
-        controls of these stages are 0 until the next iterations store new ones. The file and its
-        format do not depend on `control_variate`.
+        (same decisions for the same paths and thread count).
+
+        The loading optimizer may use other options than the saving one (cut selection, risk
+        measure, stopping rules, threads). Only the model and the lattice must match. Only files
+        of this library's format version are read. The summary and the forward objectives are not
+        part of the file: the loaded optimizer starts its own :attr:`summary`, and a continued
+        training draws other forward paths than the saving optimizer would have.
+
+        Neither are the surrogates of the control variate (`control_variate`): a load clears
+        those that depend on the replaced value functions (the stored tangents of the stages
+        ``1 .. T-2`` and the root values; the tangents of the last stage, whose problem has no
+        value function, stay), so the controls of these stages are 0 until the next iterations
+        store new ones.
+
+        The file and its format do not depend on `control_variate`.
 
         Parameters
         ----------
@@ -2428,11 +2604,11 @@ class DynamicOptimizer:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -2479,16 +2655,18 @@ class ValueFunction:
     """Piecewise-linear value function of one node (expected future objective after the stage as
     a function of the resources leaving it; order of resource_names(stage)).
 
-    The value function is the maximum of its cuts in minimisation form; for a maximisation
+    The value function is the maximum of its cuts in minimization form; for a maximization
     problem it is reported as the minimum of the corresponding (concave) cuts. It is a view on
     the optimizer: it reflects later training.
 
     The value at a resource level ``x`` approximates the expected objective of the stages after
     the node's stage (risk-adjusted with a risk measure), given the node and the resources ``x``
-    leaving its stage. It is not multiplied by the discount factor; the stage problem adds
-    ``discount_factor`` times this value. For a maximisation problem it is an over-estimate (an
-    outer approximation from above), for a minimisation problem an under-estimate. Obtain
-    instances with :meth:`DynamicOptimizer.get_value_function`; the constructor is internal.
+    leaving its stage. It is not multiplied by the discount factor. The stage problem adds
+    ``discount_factor`` times this value.
+
+    For a maximization problem it is an over-estimate (an outer approximation from above), for a
+    minimization problem an under-estimate. Obtain instances with
+    :meth:`DynamicOptimizer.get_value_function`. The constructor is internal.
 
     Parameters
     ----------
@@ -2516,11 +2694,11 @@ class ValueFunction:
     >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
     ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
-    >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
     >>> for t in range(1, 4):
-    ...     I = m.add_variable(t, "I", ub=100)
-    ...     b = m.add_variable(t, "b", obj=-0.9)
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     I = m.add_variable(t, "I", lb=0, ub=100)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
@@ -2534,7 +2712,7 @@ class ValueFunction:
     >>> vf.resource_names, vf.size > 0, len(vf) == vf.size
     (['I'], True, True)
     >>> value, slope = vf.get_value([25.0]), vf.get_slope([25.0])
-    >>> # the cuts are an upper bound (maximisation):
+    >>> # the cuts are an upper bound (maximization):
     >>> # the tangent at 25 lies above the function
     >>> bool(vf.get_value([30.0]) <= value + 5.0 * slope[0] + 1e-9)
     True
@@ -2553,7 +2731,7 @@ class ValueFunction:
             return self._opt._sddp.num_cuts(self.stage, self._i)
 
     def _tight(self, resources):
-        """Value and slope of the highest cut at the resources (minimisation form, in which the
+        """Value and slope of the highest cut at the resources (minimization form, in which the
         core stores the cuts of both senses; the oldest cut on exact ties), evaluated in the core
         without copying the cuts."""
         x = np.asarray(resources, dtype=float).reshape(-1)
@@ -2594,7 +2772,7 @@ class ValueFunction:
 
         At a kink (several cuts tight at the point) it is the slope of one of the tight cuts: the
         one whose computed value is tightest, the oldest on exact ties. This is a supergradient
-        (maximisation) or subgradient (minimisation), but other tight cuts have other slopes, and
+        (maximization) or subgradient (minimization), but other tight cuts have other slopes, and
         any convex combination of them is a slope of the value function as well.
 
         Parameters
@@ -2640,7 +2818,7 @@ class Solution:
     Returned by :meth:`Policy.get_solution` and :meth:`Policy.get_first_stage_solution` (and by
     the same methods of :class:`LookaheadPolicy`, where the stage problem is the horizon LP of the
     remaining stages and ``V`` below its deterministic future). All values are in the user's
-    sense (rewards for maximisation, costs for minimisation).
+    sense (rewards for maximization, costs for minimization).
 
     The core returns the values as arrays; the name-keyed dictionaries are built on first access,
     so that rolling a policy forward stage by stage pays only for what it reads.
@@ -2652,17 +2830,19 @@ class Solution:
     * :attr:`duals`: rate of change of :attr:`objective` per unit increase of the right-hand
       side of a named constraint, where the right-hand side is the constant side after all
       variable terms were moved to the left (as ``str(constraint)`` prints it). For a
-      maximisation a positive dual means that relaxing a ``<=`` row raises the reward; for a
-      minimisation a negative dual means that it lowers the cost.
+      maximization a positive dual means that relaxing a ``<=`` row raises the reward; for a
+      minimization a negative dual means that it lowers the cost.
     * :attr:`shadow_prices`: slope of ``V`` at ``x`` per resource, the marginal future reward
-      (or cost) of one more unit of the resource leaving the stage; not multiplied by the
+      (or cost) of one more unit of the resource leaving the stage, not multiplied by the
       discount factor. ``NaN`` while the node's value function has no cuts (before training).
+
       ``V`` is piecewise linear, and an LP optimum often lies at a kink, where several cuts are
-      tight; the shadow price is then the slope of one of them (the cut whose computed value is
-      tightest at ``x``, the one in the lowest LP slot on exact ties). The marginal value that
-      the LP's duals imply (for example the dual of a balance constraint that carries the
-      resource) can lie anywhere between the slopes of the tight cuts, so the two can differ at a
-      kink.
+      tight. The shadow price is then the slope of one of them (the cut whose computed value is
+      tightest at ``x``, the one in the lowest LP slot on exact ties).
+
+      The marginal value that the LP's duals imply (for example the dual of a balance constraint
+      that carries the resource) can lie anywhere between the slopes of the tight cuts, so the
+      two can differ at a kink.
 
     The dictionaries are cached: every access returns the same ``OrderedDict``. A
     :class:`Solution` does not change when the optimizer trains further; solve again for
@@ -2701,11 +2881,11 @@ class Solution:
     >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
     ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
-    >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
     >>> for t in range(1, 4):
-    ...     I = m.add_variable(t, "I", ub=100)
-    ...     b = m.add_variable(t, "b", obj=-0.9)
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     I = m.add_variable(t, "I", lb=0, ub=100)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
@@ -2874,11 +3054,11 @@ class Policy:
     >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
     ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
-    >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
     >>> for t in range(1, 4):
-    ...     I = m.add_variable(t, "I", ub=100)
-    ...     b = m.add_variable(t, "b", obj=-0.9)
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     I = m.add_variable(t, "I", lb=0, ub=100)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
@@ -2953,11 +3133,11 @@ class Policy:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -3026,11 +3206,11 @@ class Policy:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -3082,19 +3262,23 @@ class Policy:
         with a process, the stage problems use the sampled values (out-of-sample evaluation) and
         the value functions of the nearest nodes.
 
-        On the lattice a path starts at a root node drawn by the root probabilities; with a
-        process it starts at the process's initial state (fixed or drawn). The mean of
-        :attr:`Simulation.total_objective` on the lattice estimates the value of the policy on the
-        lattice, which a converged training brings close to the bound (for an undiscounted,
-        risk-neutral problem); on the process it estimates the value on the process, which is
-        what the policy achieves in practice if the process is a good model. No cuts are added.
+        On the lattice a path starts at a root node drawn by the root probabilities. With a
+        process it starts at the process's initial state (fixed or drawn).
+
+        The mean of :attr:`Simulation.total_objective` on the lattice estimates the value of the
+        policy on the lattice, which a converged training brings close to the bound (for an
+        undiscounted, risk-neutral problem). On the process it estimates the value on the process,
+        which is what the policy achieves in practice if the process is a good model. No cuts are
+        added.
 
         The paths are distributed over the threads with per-path random streams, so with a seed
         the result is identical for any `num_threads` (with the optimizer's default
         ``per_node_basis=True``; without it, repeated simulations agree for the same thread
-        count). The GIL is released. Ctrl-C stops the simulation: the paths being evaluated are
-        finished, no further path is started, and :class:`KeyboardInterrupt` is raised (there is
-        no partial result); the optimizer and the policy stay usable.
+        count). The GIL is released.
+
+        Ctrl-C stops the simulation: the paths being evaluated are finished, no further path is
+        started, and :class:`KeyboardInterrupt` is raised (there is no partial result). The
+        optimizer and the policy stay usable.
 
         Parameters
         ----------
@@ -3144,11 +3328,11 @@ class Policy:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -3194,19 +3378,22 @@ class Policy:
         Every path is evaluated exactly once, in order: path ``i`` of the input is path ``i`` of
         the result. At stage ``t`` the stage problem is solved with the coefficients evaluated at
         the path's values ``paths[i, t]`` and the value function of the nearest lattice node,
-        starting from the path's stage-0 values (they need not equal the lattice root). No random
-        numbers are drawn, so the result depends only on the paths (and is the same for any
-        `num_threads`).
+        starting from the path's stage-0 values (they need not equal the lattice root).
+
+        No random numbers are drawn, so the result depends only on the paths (and is the same for
+        any `num_threads`).
 
         **Input layout.** The array has shape ``(n, T_paths, dim)``: paths first, then stages,
         then the state variables in the order of the lattice's names (``opt.lattice.names``). A
         C-contiguous float64 array is read in place without a copy (for example
         :attr:`TimeSeriesSample.values <fast_sddp.TimeSeriesSample.values>`, or the result of
-        :meth:`MarkovProcess.simulate <fast_sddp.MarkovProcess.simulate>`); any other dtype or
-        memory layout is converted first. For a single state variable an array ``(n, T_paths)``
-        is accepted. To evaluate one historical series, pass it as one path: ``(1, T_paths,
-        dim)``. A :class:`~fast_sddp.TimeSeriesSample` is matched by name: its columns may be in
-        any order, and columns the lattice does not have are ignored.
+        :meth:`MarkovProcess.simulate <fast_sddp.MarkovProcess.simulate>`). Any other dtype or
+        memory layout is converted first.
+
+        For a single state variable an array ``(n, T_paths)`` is accepted. To evaluate one
+        historical series, pass it as one path: ``(1, T_paths, dim)``. A
+        :class:`~fast_sddp.TimeSeriesSample` is matched by name: its columns may be in any order,
+        and columns the lattice does not have are ignored.
 
         The GIL is released. Ctrl-C stops the evaluation after the paths being evaluated and
         raises :class:`KeyboardInterrupt` (no partial result), as in :meth:`simulate`.
@@ -3247,11 +3434,11 @@ class Policy:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -3289,11 +3476,12 @@ class Simulation:
     Returned by :meth:`Policy.simulate` and :meth:`Policy.simulate_paths`, and by the
     benchmarks (:meth:`Averager.solve`, :meth:`LookaheadPolicy.simulate`,
     :meth:`LookaheadPolicy.simulate_paths`, :meth:`Clairvoyant.simulate`,
-    :meth:`Clairvoyant.simulate_paths`); the constructor is internal. Entries are ``NaN`` where a
-    quantity does not exist at a stage (for example a variable that is defined only at some
-    stages, or shadow prices at the last stage). Stage objectives are the undiscounted immediate
-    objectives of the stages (user sense: rewards for a maximisation, costs for a minimisation);
-    duals and shadow prices follow the conventions of :class:`Solution`.
+    :meth:`Clairvoyant.simulate_paths`). The constructor is internal.
+
+    Entries are ``NaN`` where a quantity does not exist at a stage (for example a variable that is
+    defined only at some stages, or shadow prices at the last stage). Stage objectives are the
+    undiscounted immediate objectives of the stages (user sense: rewards for a maximization, costs
+    for a minimization). Duals and shadow prices follow the conventions of :class:`Solution`.
 
     All values live in one contiguous float64 block of shape ``(quantities, sample_size,
     num_stages)`` written by the compiled core; the arrays of :attr:`stage_objective`,
@@ -3303,9 +3491,11 @@ class Simulation:
 
     The quantities in block order are: the stage objectives, one series per stored decision
     variable name, per named constraint (duals), per resource name (shadow prices) and per state
-    variable. Every array of shape ``(sample_size, num_stages)`` is a C-contiguous, writeable
-    float64 view of one block row; use ``.copy()`` for an independent array. The block stays
-    alive as long as any view of it (an array, the data frame, a polars frame) is referenced.
+    variable.
+
+    Every array of shape ``(sample_size, num_stages)`` is a C-contiguous, writeable float64 view
+    of one block row. Use ``.copy()`` for an independent array. The block stays alive as long as
+    any view of it (an array, the data frame, a polars frame) is referenced.
 
     Parameters
     ----------
@@ -3329,11 +3519,11 @@ class Simulation:
     >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
     ...                        IndependentProcess, NormalDist, rand)
     >>> m = DecisionProblem("inventory")
-    >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
     >>> for t in range(1, 4):
-    ...     I = m.add_variable(t, "I", ub=100)
-    ...     b = m.add_variable(t, "b", obj=-0.9)
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     I = m.add_variable(t, "I", lb=0, ub=100)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
@@ -3392,7 +3582,7 @@ class Simulation:
         """Stage objectives, ``numpy.ndarray`` of shape ``(sample_size, num_stages)``.
 
         Immediate (undiscounted) objective of every stage of every path in the problem's sense
-        (rewards for a maximisation, costs for a minimisation). A writeable float64 view of the
+        (rewards for a maximization, costs for a minimization). A writeable float64 view of the
         simulation's block.
         """
         return self._stage_objective
@@ -3432,11 +3622,12 @@ class Simulation:
         """Resource name -> array ``(sample_size, num_stages)`` of shadow prices (see :class:`Solution`).
 
         Slope of the value function's tightest cut at the resources leaving the stage
-        (undiscounted, user sense; at a kink the slope of one of the tight cuts, see
-        :class:`Solution`); ``NaN`` at the last stage and where a node had no cuts. In the results of the
-        benchmarks (:class:`Averager`, :class:`Clairvoyant`), the dual of the equation that
-        carries the resource into the next stage of the deterministic LP (the same marginal
-        value under that LP's future). Writeable float64 views of the block.
+        (undiscounted, user sense, and at a kink the slope of one of the tight cuts, see
+        :class:`Solution`). ``NaN`` at the last stage and where a node had no cuts.
+
+        In the results of the benchmarks (:class:`Averager`, :class:`Clairvoyant`), the dual of
+        the equation that carries the resource into the next stage of the deterministic LP (the
+        same marginal value under that LP's future). Writeable float64 views of the block.
         """
         return self._shadow
 
@@ -3528,11 +3719,11 @@ class Simulation:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -3570,10 +3761,11 @@ class Simulation:
             ``False`` (wide form): one row per path and stage with the columns ``path``,
             ``stage`` and one float column per quantity, named ``"stage_objective"`` and
             ``"<kind>.<name>"`` (for example ``"decisions.v_SE"``, ``"shadow_prices.v_SE"``,
-            ``"state.inflow_SE"``); the float columns share the simulation's memory where polars
+            ``"state.inflow_SE"``). The float columns share the simulation's memory where polars
             can take a numpy array without copying (contiguous float64, the case here).
+
             ``True`` (long or tidy form): one row per path, stage and quantity with the columns
-            ``path``, ``stage``, ``kind``, ``name`` (both ``polars.Enum``) and ``value``; entries
+            ``path``, ``stage``, ``kind``, ``name`` (both ``polars.Enum``) and ``value``. Entries
             that do not exist at a stage (``NaN``) are left out. The long form is built by copying.
         kinds : sequence of str, optional
             Quantities to include, a subset of ``"stage_objective"``, ``"decisions"``,
@@ -3605,11 +3797,11 @@ class Simulation:
         >>> from fast_sddp import (DecisionProblem, DynamicOptimizer,
         ...                        IndependentProcess, NormalDist, rand)
         >>> m = DecisionProblem("inventory")
-        >>> I_prev = m.add_variable(0, "I", ub=100, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=100, obj=-0.9)
         >>> for t in range(1, 4):
-        ...     I = m.add_variable(t, "I", ub=100)
-        ...     b = m.add_variable(t, "b", obj=-0.9)
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     I = m.add_variable(t, "I", lb=0, ub=100)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     sold = s <= I_prev
         ...     I_prev = I
@@ -3698,16 +3890,16 @@ class Simulation:
             Opacity (default: 0.2 for spaghetti lines, ``min(0.9, 1.5 / bands)`` for the bands of
             a fan chart).
         cmap : str, default "Blues"
-            Colour map of spaghetti lines when no `color` is given.
+            Color map of spaghetti lines when no `color` is given.
         color : str, optional
-            A colour name of :func:`fast_sddp.plotting.get_color` or any matplotlib colour
+            A color name of :func:`fast_sddp.plotting.get_color` or any matplotlib color
             (default: the blue :data:`fast_sddp.plotting.BLUE` for fan charts and box plots,
-            the colour map `cmap` for spaghetti lines).
+            the color map `cmap` for spaghetti lines).
         num_quantiles : int, default 19
             Number of quantile levels of a fan chart (19: the bands 5-95 %, 10-90 %, ...,
             45-55 %).
         means_color : str, optional
-            Colour of the mean line (default: the orange :data:`fast_sddp.plotting.ORANGE`).
+            Color of the mean line (default: the orange :data:`fast_sddp.plotting.ORANGE`).
         means_linestyle : str, default "solid"
             Line style of the mean line.
         **kwargs
@@ -3906,7 +4098,7 @@ class _Horizon:
         if T < 1:
             raise ValueError("the decision problem has no variables")
         if not problem._obj_const._is(0.0):
-            warnings.warn("the objective constant %s is not part of the optimisation" % problem._obj_const)
+            warnings.warn("the objective constant %s is not part of the optimization" % problem._obj_const)
         o = _fast_sddp.HorizonOptions()
         _set_lp_options(o, lp_options, _HORIZON_LP_OPTIONS, "the horizon LPs")
         o.update_expectations = update_expectations
@@ -3952,33 +4144,41 @@ class Averager:
     (:meth:`~Averager.solve`) and the rolling-horizon lookahead policy (:attr:`~Averager.policy`).
 
     Both solve deterministic multistage LPs ("horizon LPs") in the compiled core, without value
-    functions. The *expected-value* (EV) problem is one LP over all stages with every random
-    coefficient evaluated at the expected states, the classical "deterministic" problem of a
-    stochastic program. The *lookahead* policy (rolling horizon, model predictive control)
-    solves at every stage of a simulation one LP over the remaining stages, with the observed
-    data of the current stage and the future replaced by its expectation, implements the
-    decisions of the current stage, and solves again at the next stage. They are the natural
-    benchmarks of an SDDP policy: the difference of the simulated values on the same paths shows
-    what the stochastic model gains over planning with point forecasts (the value of the
-    stochastic solution).
+    functions:
+
+    1. The *expected-value* (EV) problem is one LP over all stages with every random coefficient
+       evaluated at the expected states, the classical "deterministic" problem of a stochastic
+       program.
+    2. The *lookahead* policy (rolling horizon, model predictive control) solves at every stage
+       of a simulation one LP over the remaining stages, with the observed data of the current
+       stage and the future replaced by its expectation, implements the decisions of the current
+       stage, and solves again at the next stage.
+
+    They are the natural benchmarks of an SDDP policy: the difference of the simulated values on
+    the same paths shows what the stochastic model gains over planning with point forecasts (the
+    value of the stochastic solution).
 
     * :attr:`policy` (a bound): the :class:`LookaheadPolicy` decides at stage ``t`` from the
       observed data of stages ``0 .. t`` only (it is non-anticipative), so its expected cost,
       like that of every implementable policy, is an **upper bound on the optimal expected cost**
-      of a minimisation (a lower bound on the optimal expected reward of a maximisation); its
+      of a minimization (a lower bound on the optimal expected reward of a maximization); its
       simulated mean estimates that bound.
     * :meth:`solve` (a bound only under conditions): the EV value lies below the mean of the
-      :class:`Clairvoyant` solutions of a minimisation (above it for a maximisation),
-      ``EV <= clairvoyant mean <= optimum``, when (1) random coefficients occur only in
-      right-hand sides and bounds, (2) each of them is an affine function of the state variables
-      (no ``min``, ``max``, ``exp``, ``ind`` or products of state variables), and (3) the
-      expected states are exact (a lattice, or a process whose conditional means are affine, see
-      "Expectations"): the optimal value is then a convex function of the states, and Jensen's
-      inequality applies. Otherwise, for example with random objective coefficients or matrix
-      entries, or with ``rand.max(rand("d"), 0)`` on a right-hand side, there is no such
-      relation, and the EV value is a reference point only.
+      :class:`Clairvoyant` solutions of a minimization (above it for a maximization),
+      ``EV <= clairvoyant mean <= optimum``, when
 
-    For a minimisation the benchmarks line up as (the first inequality under the conditions
+      1. random coefficients occur only in right-hand sides and bounds,
+      2. each of them is an affine function of the state variables (no ``min``, ``max``,
+         ``exp``, ``ind`` or products of state variables), and
+      3. the expected states are exact (a lattice, or a process whose conditional means are
+         affine, see "Expectations").
+
+      The optimal value is then a convex function of the states, and Jensen's inequality
+      applies. Otherwise, for example with random objective coefficients or matrix entries, or
+      with ``rand.max(rand("d"), 0)`` on a right-hand side, there is no such relation, and the
+      EV value is a reference point only.
+
+    For a minimization the benchmarks line up as (the first inequality under the conditions
     above)::
 
         EV  <=  clairvoyant mean  <=  optimal expected cost
@@ -3987,27 +4187,35 @@ class Averager:
 
     and an SDDP run adds its optimistic bound (a lower bound) and its simulated policy (an upper
     bound): the optimum lies between ``max(SDDP bound, clairvoyant mean)`` and the cheaper of
-    the two simulated policies. For a maximisation all inequalities flip.
+    the two simulated policies. For a maximization all inequalities flip.
 
     **On which uncertainty model.** Every bound refers to the process or lattice it is computed
     on. On a lattice, the EV value and the lookahead policy bracket the optimum of the lattice
     problem, the problem whose bound an SDDP run on that lattice reports. On a process they
     bracket the optimum on the process, against which an SDDP policy is measured with
-    ``Policy.simulate(process=...)``. Paths are sampled with the streams of
-    :meth:`Policy.simulate`: the same seed gives the same paths on the same lattice or process,
-    so the lookahead policy, the clairvoyant solutions and an SDDP policy can be compared path by
-    path (paired comparisons have a much smaller standard error than independent ones).
+    ``Policy.simulate(process=...)``.
+
+    Paths are sampled with the streams of :meth:`Policy.simulate`: the same seed gives the same
+    paths on the same lattice or process, so the lookahead policy, the clairvoyant solutions and
+    an SDDP policy can be compared path by path (paired comparisons have a much smaller standard
+    error than independent ones).
 
     **Expectations.** On a lattice, conditional expectations ``E[x_s | x_t]`` are exact
     (transition probabilities; a state that is not a node uses the nearest node), and the
     expected path of the EV problem consists of the unconditional expectations of every stage.
-    For a process, ``E[x_s | x_t]`` is :meth:`MarkovProcess.expected_path` from ``x_t``: exact
-    for ``"linear"``, ``"multiplicative"`` and ``"log"`` autoregressive models (``"log"`` with
-    normal errors: the lognormal moments of the Gaussian recursion of the logarithm), for
-    ``"geometric"`` ones with lognormal errors, for independent processes and for state-space
-    models with linear rows over a linear hidden process; the plug-in approximation
-    ``E[x_{s+1} | x_s = E[x_s]]`` for ``"geometric"`` models with other errors and geometric
-    rows of a state-space model. The EV path is the expected path from the initial state.
+
+    For a process, ``E[x_s | x_t]`` is :meth:`MarkovProcess.expected_path` from ``x_t``. It is
+    exact
+
+    1. for ``"linear"``, ``"multiplicative"`` and ``"log"`` autoregressive models (``"log"``
+       with normal errors: the lognormal moments of the Gaussian recursion of the logarithm),
+    2. for ``"geometric"`` ones with lognormal errors,
+    3. for independent processes and
+    4. for state-space models with linear rows over a linear hidden process.
+
+    It is the plug-in approximation ``E[x_{s+1} | x_s = E[x_s]]`` for ``"geometric"`` models with
+    other errors and geometric rows of a state-space model. The EV path is the expected path from
+    the initial state.
 
     Parameters
     ----------
@@ -4070,16 +4278,19 @@ class Averager:
     -----
     **Horizon LPs.** The LP of the stages ``t .. T-1`` places the stage problems of the
     :class:`DynamicOptimizer` side by side: the resources leaving a stage enter the next one
-    through linking equations, whose duals are reported as shadow prices (the marginal value of
-    one more unit of a resource carried into the next stage under the LP's deterministic future,
-    the counterpart of the slope of an SDDP value function; at a kink of that future value, one
-    of its subgradients). Duals and shadow prices are undiscounted, in the units of their stage,
-    and in the problem's sense like those of :class:`Solution`. One LP per thread serves all
-    paths; only its random data change between paths. Every solve starts from a basis that does
-    not depend on the thread schedule (the optimal basis of the EV problem restricted to the
-    remaining stages), so results are identical for any number of threads. A failing LP is
-    retried with other simplex variants, then written to `error_dir` and reported as
-    :class:`RuntimeError`.
+    through linking equations, whose duals are reported as shadow prices.
+
+    A shadow price is the marginal value of one more unit of a resource carried into the next
+    stage under the LP's deterministic future, the counterpart of the slope of an SDDP value
+    function. At a kink of that future value, it is one of its subgradients. Duals and shadow
+    prices are undiscounted, in the units of their stage, and in the problem's sense like those
+    of :class:`Solution`.
+
+    One LP per thread serves all paths. Only its random data change between paths. Every solve
+    starts from a basis that does not depend on the thread schedule (the optimal basis of the EV
+    problem restricted to the remaining stages), so results are identical for any number of
+    threads. A failing LP is retried with other simplex variants, then written to `error_dir` and
+    reported as :class:`RuntimeError`.
 
     **Cost.** The lookahead policy solves ``T`` LPs per path, of ``T - t`` stages at stage ``t``
     (about ``T / 2`` times the work of a clairvoyant path), plus ``T`` reference solves once per
@@ -4088,7 +4299,7 @@ class Averager:
 
     Examples
     --------
-    An inventory problem (maximisation of the trading margin): stock bought at one stage is sold
+    An inventory problem (maximization of the trading margin): stock bought at one stage is sold
     at the next, up to the demand and a storage capacity of 20; kept stock costs 0.05 per stage.
     The demand is autoregressive. On a lattice, an SDDP run on the same lattice fits between the
     benchmarks:
@@ -4097,11 +4308,11 @@ class Averager:
     ...                        DecisionProblem, DynamicOptimizer, Lattice,
     ...                        NormalDist, rand)
     >>> m = DecisionProblem("inventory")
-    >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
     >>> for t in range(1, 6):
-    ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-    ...     b = m.add_variable(t, "b", obj=-0.9)
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
@@ -4122,7 +4333,7 @@ class Averager:
     >>> # the same 2000 paths
     >>> sddp = opt.policy.simulate(2000, seed=1).total_objective.mean()
 
-    Maximisation: the clairvoyant mean and the SDDP bound are upper bounds of the optimal expected
+    Maximization: the clairvoyant mean and the SDDP bound are upper bounds of the optimal expected
     reward, the two simulated policies lower bounds (up to sampling error); with random data in
     bounds only, the EV value lies above the clairvoyant mean:
 
@@ -4179,10 +4390,12 @@ class Averager:
 
         The coefficients of stage ``s`` are evaluated at the expected state ``E[x_s]``: on a
         lattice the probability-weighted mean of the stage's nodes, for a process its expected
-        path (:meth:`MarkovProcess.expected_path`). A coefficient that is not affine
-        in the state variables (``min``, ``max``, ``exp``, ``ind``, products) is therefore not at
-        its expected value: ``max(E[d], 0)`` is not ``E[max(d, 0)]``. The LP is solved once; later
-        calls return a new :class:`Simulation` of the stored solution.
+        path (:meth:`MarkovProcess.expected_path`). A coefficient that is not affine in the state
+        variables (``min``, ``max``, ``exp``, ``ind``, products) is therefore not at its expected
+        value: ``max(E[d], 0)`` is not ``E[max(d, 0)]``.
+
+        The LP is solved once. Later calls return a new :class:`Simulation` of the stored
+        solution.
 
         Returns
         -------
@@ -4205,9 +4418,10 @@ class Averager:
         The EV value is a bound only when the random coefficients occur in right-hand sides and
         bounds alone, are affine functions of the state variables, and the expected states are
         exact (a lattice, or a process with affine conditional means such as a ``"linear"`` or
-        ``"multiplicative"`` autoregressive model): then it lies below the clairvoyant mean of a
-        minimisation (above it for a maximisation), see the class description. Its first-stage
-        decision is the "deterministic" decision of the problem.
+        ``"multiplicative"`` autoregressive model). Then it lies below the clairvoyant mean of a
+        minimization (above it for a maximization), see the class description.
+
+        Its first-stage decision is the "deterministic" decision of the problem.
 
         Examples
         --------
@@ -4215,13 +4429,13 @@ class Averager:
         ...                        IndependentProcess, UniformDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> # stock bought at stage 0
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
         >>> for t in range(1, 4):
         ...     # stock kept, holding cost
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-        ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+        ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
         ...     # sales up to the demand
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     # sold from the previous stock
         ...     sold = s <= I_prev
@@ -4237,7 +4451,7 @@ class Averager:
         >>> round(float(ev.total_objective[0]), 6)
         10.0
 
-        Random data in bounds only (a maximisation): the EV value lies above the clairvoyant mean,
+        Random data in bounds only (a maximization): the EV value lies above the clairvoyant mean,
         because a demand above the capacity cannot be served:
 
         >>> ws = Clairvoyant(m, demand).simulate(2000, seed=2).total_objective.mean()
@@ -4262,10 +4476,11 @@ class Clairvoyant:
     path, solved with the whole path known in advance.
 
     Perfect information can only help, so the expected clairvoyant value is a **lower bound on
-    the optimal expected cost** of a minimisation (an **upper bound on the optimal expected
-    reward** of a maximisation) for the uncertainty model the paths come from. With sampled paths
-    the mean of :attr:`Simulation.total_objective` estimates it; its standard error is
+    the optimal expected cost** of a minimization (an **upper bound on the optimal expected
+    reward** of a maximization) for the uncertainty model the paths come from. With sampled paths
+    the mean of :attr:`Simulation.total_objective` estimates it. Its standard error is
     ``total_objective.std(ddof=1) / sqrt(sample_size)``, so the bound holds up to sampling error.
+
     The clairvoyant solutions are anticipative: there is no policy and no stage-by-stage
     solution. The difference ``SDDP policy cost - clairvoyant mean`` (on the same paths) bounds
     what perfect information could still gain (the expected value of perfect information). The
@@ -4321,8 +4536,10 @@ class Clairvoyant:
     The paths are solved in parallel (one LP per thread, only the random data are rewritten
     between paths), every solve starting from the optimal basis of the EV problem (or from the
     all-slack basis when the process has no expectations), so the results do not depend on the
-    number of threads. One clairvoyant path costs one LP of ``T`` stages. The GIL is released;
-    Ctrl-C stops a run after the paths being solved and raises :class:`KeyboardInterrupt`.
+    number of threads.
+
+    One clairvoyant path costs one LP of ``T`` stages. The GIL is released. Ctrl-C stops a run
+    after the paths being solved and raises :class:`KeyboardInterrupt`.
 
     Examples
     --------
@@ -4330,13 +4547,13 @@ class Clairvoyant:
     ...                        UniformDist, rand)
     >>> m = DecisionProblem("inventory")
     >>> # stock bought at stage 0
-    >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
     >>> for t in range(1, 4):
     ...     # stock kept, holding cost
-    ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-    ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+    ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
     ...     # sales up to the demand
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     # sold from the previous stock
     ...     sold = s <= I_prev
@@ -4426,13 +4643,13 @@ class Clairvoyant:
         ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> # stock bought at stage 0
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
         >>> for t in range(1, 4):
         ...     # stock kept, holding cost
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-        ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+        ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
         ...     # sales up to the demand
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     # sold from the previous stock
         ...     sold = s <= I_prev
@@ -4496,13 +4713,13 @@ class Clairvoyant:
         ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> # stock bought at stage 0
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
         >>> for t in range(1, 4):
         ...     # stock kept, holding cost
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-        ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+        ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
         ...     # sales up to the demand
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     # sold from the previous stock
         ...     sold = s <= I_prev
@@ -4530,21 +4747,27 @@ class Clairvoyant:
 class LookaheadPolicy:
     """The rolling-horizon (lookahead, model predictive control) policy of an :class:`Averager`.
 
-    At stage ``t`` with observed state ``x_t`` and incoming resources, the policy solves the
-    deterministic LP of the stages ``t .. T-1`` in which stage ``t`` has the observed data and
-    every later stage ``s`` the data of its expected state, ``E[x_s | x_t]`` with
-    ``update_expectations=True`` (the default) or the expected path from the beginning,
-    ``E[x_s]``, without; it implements the stage-``t`` decisions of that LP, observes the next
-    state, and solves again. The horizon always ends at the last stage of the problem.
+    At stage ``t`` with observed state ``x_t`` and incoming resources, the policy
+
+    1. solves the deterministic LP of the stages ``t .. T-1`` in which stage ``t`` has the
+       observed data and every later stage ``s`` the data of its expected state,
+       ``E[x_s | x_t]`` with ``update_expectations=True`` (the default) or the expected path
+       from the beginning, ``E[x_s]``, without,
+    2. implements the stage-``t`` decisions of that LP,
+    3. observes the next state, and
+    4. solves again.
+
+    The horizon always ends at the last stage of the problem.
 
     The policy uses only information available at stage ``t``, so its expected cost is an upper
-    bound on the optimal expected cost of a minimisation (a lower bound on the optimal expected
-    reward of a maximisation); :meth:`simulate` estimates it. It is the natural benchmark for an
+    bound on the optimal expected cost of a minimization (a lower bound on the optimal expected
+    reward of a maximization). :meth:`simulate` estimates it. It is the natural benchmark for an
     SDDP policy: the difference of their simulated values on the same paths shows what the
-    stochastic model gains over planning with point forecasts. The interface follows
-    :class:`Policy`: :meth:`get_first_stage_solution` and :meth:`get_solution` solve one stage,
-    :meth:`simulate` and :meth:`simulate_paths` roll the policy along many paths and return a
-    :class:`Simulation`.
+    stochastic model gains over planning with point forecasts.
+
+    The interface follows :class:`Policy`: :meth:`get_first_stage_solution` and
+    :meth:`get_solution` solve one stage, :meth:`simulate` and :meth:`simulate_paths` roll the
+    policy along many paths and return a :class:`Simulation`.
 
     Parameters
     ----------
@@ -4561,19 +4784,21 @@ class LookaheadPolicy:
     Every solve of stage ``t`` starts from the optimal basis of the EV problem restricted to the
     stages ``t .. T-1`` (computed once per averager, in parallel, on first use), so
     :meth:`get_solution` rolled along a path gives the same decisions as :meth:`simulate_paths`
-    on that path, and simulations do not depend on the number of threads. A simulation works
-    stage by stage over all paths; at stage ``t`` each thread holds one LP of ``T - t`` stages.
+    on that path, and simulations do not depend on the number of threads.
+
+    A simulation works stage by stage over all paths. At stage ``t`` each thread holds one LP of
+    ``T - t`` stages.
 
     Examples
     --------
     >>> from fast_sddp import (AutoregressiveModel, Averager, DecisionProblem,
     ...                        NormalDist, rand)
     >>> m = DecisionProblem("inventory")
-    >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+    >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
     >>> for t in range(1, 6):
-    ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-    ...     b = m.add_variable(t, "b", obj=-0.9)
-    ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+    ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+    ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)
+    ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
     ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
     ...     sold = s <= I_prev
     ...     I_prev = I
@@ -4641,13 +4866,13 @@ class LookaheadPolicy:
         ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> # stock bought at stage 0
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
         >>> for t in range(1, 4):
         ...     # stock kept, holding cost
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-        ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+        ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
         ...     # sales up to the demand
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     # sold from the previous stock
         ...     sold = s <= I_prev
@@ -4715,13 +4940,13 @@ class LookaheadPolicy:
         ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> # stock bought at stage 0
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
         >>> for t in range(1, 4):
         ...     # stock kept, holding cost
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-        ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+        ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
         ...     # sales up to the demand
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     # sold from the previous stock
         ...     sold = s <= I_prev
@@ -4761,8 +4986,8 @@ class LookaheadPolicy:
         process or lattice.
 
         The mean of :attr:`Simulation.total_objective` estimates the policy's expected objective,
-        an upper bound on the optimal expected cost of a minimisation (a lower bound on the
-        optimal expected reward of a maximisation), up to its standard error
+        an upper bound on the optimal expected cost of a minimization (a lower bound on the
+        optimal expected reward of a maximization), up to its standard error
         ``total_objective.std(ddof=1) / sqrt(sample_size)``.
 
         Parameters
@@ -4815,13 +5040,13 @@ class LookaheadPolicy:
         ...                        IndependentProcess, UniformDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> # stock bought at stage 0
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
         >>> for t in range(1, 4):
         ...     # stock kept, holding cost
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-        ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+        ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
         ...     # sales up to the demand
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     # sold from the previous stock
         ...     sold = s <= I_prev
@@ -4902,13 +5127,13 @@ class LookaheadPolicy:
         ...                        UniformDist, rand)
         >>> m = DecisionProblem("inventory")
         >>> # stock bought at stage 0
-        >>> I_prev = m.add_variable(0, "I", ub=20, obj=-0.9)
+        >>> I_prev = m.add_variable(0, "I", lb=0, ub=20, obj=-0.9)
         >>> for t in range(1, 4):
         ...     # stock kept, holding cost
-        ...     I = m.add_variable(t, "I", ub=20, obj=-0.05)
-        ...     b = m.add_variable(t, "b", obj=-0.9)                   # purchases
+        ...     I = m.add_variable(t, "I", lb=0, ub=20, obj=-0.05)
+        ...     b = m.add_variable(t, "b", lb=0, obj=-0.9)                   # purchases
         ...     # sales up to the demand
-        ...     s = m.add_variable(t, "s", obj=1.1, ub=rand("demand"))
+        ...     s = m.add_variable(t, "s", lb=0, obj=1.1, ub=rand("demand"))
         ...     balance = m.add_constraint(I == I_prev + b - s, "balance")
         ...     # sold from the previous stock
         ...     sold = s <= I_prev

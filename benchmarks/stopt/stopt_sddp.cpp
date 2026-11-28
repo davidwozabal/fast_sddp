@@ -23,7 +23,7 @@
 //            "checkpoints", no final evaluation
 //   INTERVAL summary row every INTERVAL iterations (default: the variant's interval)
 //   TARGET, STOP_REL  stop training once the bound is within STOP_REL (relative) of the value TARGET
-//            (on the valid side or beyond: bound - TARGET <= STOP_REL |TARGET| for a maximisation)
+//            (on the valid side or beyond: bound - TARGET <= STOP_REL |TARGET| for a maximization)
 //   LPCACHE  1 (default): keep one Clp model per (thread, date, node) and append new cuts / warm start;
 //            0: build and solve a fresh Clp model for every LP (as StOpt's test optimizers do)
 //   MEMO     1 (default): within one backward date, an LP (state, arrival node) solved once is reused
@@ -106,7 +106,7 @@ static int threadNum()
 #endif
 }
 
-// ---------------------------------------------------------------- problem data (the per-node export)
+// --- problem data (the per-node export) ---
 struct Coef
 {
     bool pernode = false;
@@ -231,10 +231,10 @@ static Problem readProblem(const std::string &file, double gamma)
     return P;
 }
 
-// ---------------------------------------------------------------- per-date LP templates
+// --- per-date LP templates ---
 // StOpt dates: 0 = artificial root (one node, passes the zero initial state, moves to the stage-0 nodes
 // with root_probs), d = 1..T = lattice stage d-1, T+1 = final date (one node, final cut 0).
-// The LP of a node, internally always a minimisation (sign = -1 for maximisation problems):
+// The LP of a node, internally always a minimization (sign = -1 for maximization problems):
 //   min sum_k sign*gamma^s*c_k(i) y_k + theta
 //   s.t. stage constraints: own-stage variables in the matrix, earlier-stage variables (state slots,
 //        incoming values x_q) moved to the row bounds;
@@ -319,7 +319,7 @@ static std::vector<StageTemplate> buildTemplates(const Problem &P)
     return tm;
 }
 
-// ---------------------------------------------------------------- the tree of uncertainty (geners archive)
+// --- the tree of uncertainty (geners archive) ---
 static void writeTree(const Problem &P, const std::string &name)
 {
     int nd = P.T + 2;
@@ -367,7 +367,7 @@ static void writeTree(const Problem &P, const std::string &name)
     ar.flush();
 }
 
-// ---------------------------------------------------------------- simulator: lattice as StOpt tree
+// --- simulator: lattice as StOpt tree ---
 class LatticeSimulator : public StOpt::SimulatorSDDPBaseTree
 {
     int m_mode; // 0 backward, 1 forward sampling, 2 forward along given paths
@@ -426,7 +426,7 @@ public:
     }
 };
 
-// ---------------------------------------------------------------- the one-step optimizer (Clp)
+// --- the one-step optimizer (Clp) ---
 struct CutView
 {
     const std::vector<std::shared_ptr<StOpt::SDDPACut>> *tree = nullptr;
@@ -848,7 +848,7 @@ public:
     }
 };
 
-// ---------------------------------------------------------------- helpers
+// --- helpers ---
 static int countVisited(const std::string &name, int ndatesMinus1)
 {
     gs::BinaryFileArchive ar(name.c_str(), "r");
@@ -965,7 +965,7 @@ int main(int argc, char **argv)
                      {"time_cap", tmax}, {"checkpoints", checkpoints}};
     if (useTarget) out["config"]["stop"] = {{"target", target}, {"rel", stopRel}};
 
-    // ---------------- build: tree archive, simulators, optimizer
+    // --- build: tree archive, simulators, optimizer ---
     double t0 = now();
     std::string work = envStr("WORKDIR", "");
     if (work.empty())
@@ -988,8 +988,9 @@ int main(int argc, char **argv)
     StOpt::SDDPFinalCutTree finCut(Eigen::ArrayXXd::Zero(P.nslot + 1, 1));
     out["t_build"] = now() - t0;
 
-    // ---------------- solve: the loop of StOpt's backwardForwardSDDPTree (which does not compile without
-    // USE_MPI) without its convergence test: backward sweep (cuts), then forward sweep (new states)
+    // --- solve ---
+    // The loop of StOpt's backwardForwardSDDPTree (which does not compile without USE_MPI) without
+    // its convergence test: backward sweep (cuts), then forward sweep (new states).
     double ts = now(), cs = cpuSeconds();
     opt->computeAdmissible();
     {
@@ -1116,8 +1117,9 @@ int main(int argc, char **argv)
     out["bound"] = bound;
     if (opt->fdLeft.load() != envInt("FDCHECK", 0)) out["fd_max_rel_err"] = opt->fdMaxErr;
 
-    // ---------------- policy evaluation on the common lattice paths (the last checkpoint's with CHECKPOINTS,
-    // unless the iterations ran out before the first checkpoint)
+    // --- policy evaluation ---
+    // On the common lattice paths (the last checkpoint's with CHECKPOINTS, unless the iterations ran
+    // out before the first checkpoint).
     double mu, se;
     if (cks.empty())
     {

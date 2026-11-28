@@ -14,7 +14,7 @@ from fast_sddp import (Constraint, DecisionProblem, DecisionVariable, DecisionVe
 class ExpressionStrings(unittest.TestCase):
     def setUp(self):
         self.model = DecisionProblem()
-        self.x = self.model.add_variable(0, "x")
+        self.x = self.model.add_variable(0, "x", lb=0)
         self.D = rand("D")
 
     def test_overloads(self):
@@ -77,7 +77,7 @@ class ExpressionStrings(unittest.TestCase):
 
     def test_iadd_and_sum(self):
         x = self.x
-        y = self.model.add_variable(1, "y")
+        y = self.model.add_variable(1, "y", lb=0)
         e = Expression()
         e += x
         e += "price"
@@ -86,12 +86,12 @@ class ExpressionStrings(unittest.TestCase):
         self.assertEqual(str(sum(v for v in [x, y])), "x(t=0) + y(t=1)")
 
     def test_hashable(self):
-        x, y = self.x, self.model.add_variable(0, "y")
+        x, y = self.x, self.model.add_variable(0, "y", lb=0)
         d = {x: 1, y: 2}
         self.assertEqual(d[x], 1)
         e = x + y
         self.assertIn(e, {e})
-        v = self.model.add_variables(1, size=2, prefix="v")
+        v = self.model.add_variables(1, size=2, lb=0, prefix="v")
         self.assertIn(v, {v})
 
 
@@ -101,7 +101,7 @@ class BoundsAndConstraints(unittest.TestCase):
 
     def test_bound_dispatch(self):
         m = self.model
-        x = m.add_variable(0, "x")
+        x = m.add_variable(0, "x", lb=0)
         r = x <= 5
         self.assertIs(r, x)
         self.assertEqual(str(x.ub), "5.0")
@@ -109,7 +109,7 @@ class BoundsAndConstraints(unittest.TestCase):
         self.assertEqual(str(x.lb), "-1.0")
         x == 3
         self.assertEqual((str(x.lb), str(x.ub)), ("3.0", "3.0"))
-        s = m.add_variable(1, "s")
+        s = m.add_variable(1, "s", lb=0)
         s <= "D"
         self.assertEqual(str(s.ub), "rand(D)")
         -rand("demand") <= s
@@ -118,7 +118,7 @@ class BoundsAndConstraints(unittest.TestCase):
 
     def test_chained_bounds(self):
         m = self.model
-        c = m.add_variable(0, "content")
+        c = m.add_variable(0, "content", lb=0)
         0 <= c <= 5
         self.assertEqual((str(c.lb), str(c.ub)), ("0.0", "5.0"))
         "neg_demand" <= c <= "pos_demand"
@@ -127,8 +127,8 @@ class BoundsAndConstraints(unittest.TestCase):
 
     def test_constraints(self):
         m = self.model
-        x = m.add_variable(0, "x")
-        y = m.add_variable(1, "y")
+        x = m.add_variable(0, "x", lb=0)
+        y = m.add_variable(1, "y", lb=0)
         c = y == x + 2 * rand("D")
         self.assertIsInstance(c, Constraint)
         self.assertEqual(str(c), "y(t=1) - x(t=0) = 2.0*rand(D)")
@@ -159,7 +159,7 @@ class BoundsAndConstraints(unittest.TestCase):
 
     def test_sense_and_report(self):
         m = self.model
-        x, y = m.add_variable(0, "x"), m.add_variable(0, "y")
+        x, y = m.add_variable(0, "x", lb=0), m.add_variable(0, "y", lb=0)
         c = x + y <= 4
         self.assertEqual(c.sense, "<=")
         for spelling, sense in (("GEQ", ">="), ("eq", "=="), ("=", "=="), ("<=", "<="), (">=", ">="), ("leq", "<=")):
@@ -178,23 +178,23 @@ class BoundsAndConstraints(unittest.TestCase):
         self.assertTrue(x.report)
         x.report = False
         self.assertFalse(x.report)
-        self.assertTrue(m.add_variable(1, report=True).report)
-        self.assertFalse(m.add_variable(1, "named", report=False).report)
-        self.assertEqual([v.report for v in m.add_variables(1, size=2, report=True)], [True, True])
+        self.assertTrue(m.add_variable(1, lb=0, report=True).report)
+        self.assertFalse(m.add_variable(1, "named", lb=0, report=False).report)
+        self.assertEqual([v.report for v in m.add_variables(1, size=2, lb=0, report=True)], [True, True])
         for old in ("ctr_type", "store_dual"):
             self.assertFalse(hasattr(c, old))
         self.assertFalse(hasattr(x, "store_solution"))
         with self.assertRaises(TypeError):
-            m.add_variable(1, "z", store_solution=True)
+            m.add_variable(1, "z", lb=0, store_solution=True)
 
     def test_add_variable_options(self):
         m = self.model
-        a = m.add_variable(0)
+        a = m.add_variable(0, lb=0)
         self.assertEqual(a.name, "x_0")
         self.assertFalse(a.report)
-        f = m.add_variable(0, "f", free=True)
+        f = m.add_variable(0, "f")
         self.assertEqual((str(f.lb), str(f.ub)), ("-inf", "inf"))
-        q = m.add_variable(0, "q", obj="price")
+        q = m.add_variable(0, "q", lb=0, obj="price")
         self.assertEqual(str(q.obj), "rand(price)")
         for kw in (dict(binary=True), dict(integer=True), dict(quad=0.5)):
             with self.assertRaises(TypeError):     # continuous variables and a linear objective only
@@ -202,7 +202,7 @@ class BoundsAndConstraints(unittest.TestCase):
             with self.assertRaises(TypeError):
                 m.add_variables(0, size=2, prefix="z", **kw)
         with self.assertRaises(ValueError):
-            m.add_variable(0, "f")
+            m.add_variable(0, "f", lb=0)
         self.assertEqual(m.num_stages, 1)
         self.assertTrue(m.maximize)
 
@@ -235,8 +235,8 @@ class BoundsAndConstraints(unittest.TestCase):
 
     def test_objective(self):
         m = self.model
-        x = m.add_variable(0, "x", obj=2)
-        y = m.add_variable(1, "y")
+        x = m.add_variable(0, "x", lb=0, obj=2)
+        y = m.add_variable(1, "y", lb=0)
         m.obj += "price" * y
         self.assertEqual(str(m.obj), "2.0 x(t=0) + rand(price) y(t=1)")
         m.obj = 3 * y
@@ -246,12 +246,12 @@ class BoundsAndConstraints(unittest.TestCase):
     def test_lp_text(self):
         T, p, c, h = 3, 1.1, 0.9, 0.1
         model = DecisionProblem()
-        I_0 = model.add_variable(0)
+        I_0 = model.add_variable(0, lb=0)
         I_0 == 5
         for t in range(1, T):
-            I = model.add_variable(t, "I")
-            b = model.add_variable(t, "b")
-            s = model.add_variable(t, "s")
+            I = model.add_variable(t, "I", lb=0)
+            b = model.add_variable(t, "b", lb=0)
+            s = model.add_variable(t, "s", lb=0)
             model.obj += p * s - c * b - h * (I_0 - s)
             model.add_constraint(I == I_0 + b - s)
             model.add_constraint(s <= "D")
@@ -276,9 +276,9 @@ class BoundsAndConstraints(unittest.TestCase):
 
     def test_resources(self):
         m = self.model
-        x0 = m.add_variable(0, "x")
-        x1 = m.add_variable(1, "x")
-        x2 = m.add_variable(2, "x")
+        x0 = m.add_variable(0, "x", lb=0)
+        x1 = m.add_variable(1, "x", lb=0)
+        x2 = m.add_variable(2, "x", lb=0)
         x1 == x0 + 1
         x2 <= x0 + x1
         final, initial = m._inner.resources()
@@ -288,8 +288,8 @@ class BoundsAndConstraints(unittest.TestCase):
     def test_rand_before_model(self):
         D = rand("D")   # created before any model exists
         m1, m2 = DecisionProblem(), DecisionProblem()
-        a = m1.add_variable(0, "a", ub=rand("E"))
-        b = m2.add_variable(0, "b", ub=D)
+        a = m1.add_variable(0, "a", lb=0, ub=rand("E"))
+        b = m2.add_variable(0, "b", lb=0, ub=D)
         self.assertEqual(m1._inner.state_names, ["E"])
         self.assertEqual(m2._inner.state_names, ["D"])
         self.assertEqual(str(b.ub), "rand(D)")
@@ -299,8 +299,8 @@ class Persistence(unittest.TestCase):
     def test_json_round_trip(self):
         m = DecisionProblem("roundtrip")
         m.maximize = False
-        x = m.add_variable(0, "x", ub=rand.max(rand("D") * 2, 1), obj=3)
-        u = m.add_variable(0)
+        x = m.add_variable(0, "x", lb=0, ub=rand.max(rand("D") * 2, 1), obj=3)
+        u = m.add_variable(0, lb=0)
         y = m.add_variable(1, "y", lb=-math.inf, obj=exp(rand("P")) + avg("P", stages_ahead=1))
         y == x + u - rand("D") ** 2
         m.add_constraint(y + 2 * x <= 7 * rand("P"), "cap")
@@ -326,7 +326,7 @@ class Persistence(unittest.TestCase):
     def test_format_version(self):
         """Only data of the current format version are read."""
         m = DecisionProblem("v")
-        x = m.add_variable(0, "x", ub="D", obj=1.0)
+        x = m.add_variable(0, "x", lb=0, ub="D", obj=1.0)
         x <= 5
         data = m.to_dict()
         self.assertEqual(data["version"], "2.0")
@@ -340,7 +340,7 @@ class Persistence(unittest.TestCase):
     def test_lp_with_process(self):
         from fast_sddp import IndependentProcess, NormalDist
         m = DecisionProblem("lp")
-        s = m.add_variable(0, "s")
+        s = m.add_variable(0, "s", lb=0)
         s <= "D"
         self.assertEqual(m.to_lp(), str(m))
         process = IndependentProcess("D", distribution=NormalDist(mean=10, std=1), initial_state=10.0)
@@ -360,8 +360,8 @@ class Persistence(unittest.TestCase):
         from fast_sddp import Clairvoyant, Lattice
         m = DecisionProblem("rows")
         m.maximize = True
-        x0 = m.add_variable(0, "x0", ub=1.0)
-        y1 = m.add_variable(1, "y1", obj=1.0)
+        x0 = m.add_variable(0, "x0", lb=0, ub=1.0)
+        y1 = m.add_variable(1, "y1", lb=0, obj=1.0)
         m.add_constraint(y1 <= rand("D") * x0, "cap")
         lattice = Lattice.from_arrays(["D"], values=[[[2.0]], [[6.0]]], transitions=[[[1.0]]])
         text = m.to_lp(process=lattice, seed=1)

@@ -44,7 +44,7 @@ sys.path.insert(0, str(HERE))
 
 import case  # noqa: E402
 
-# Risk-neutral runs: (tag, K if the run has no timing file, colour); colours in a fixed categorical order.
+# Risk-neutral runs: (tag, K if the run has no timing file, color); colors in a fixed categorical order.
 RUNS = [("final_k10", 10, "#eb6834"), ("final_k100", 100, "#2a78d6")]
 MAIN_TAG, K10_TAG = "final_k100", "final_k10"
 CVAR_TAG = "cvar005"

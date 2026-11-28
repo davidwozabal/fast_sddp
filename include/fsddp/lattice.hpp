@@ -1,4 +1,4 @@
-// Scenario lattice: a discretisation of a Markov process into a time-inhomogeneous Markov chain
+// Scenario lattice: a discretization of a Markov process into a time-inhomogeneous Markov chain
 // with K_t nodes at stage t, and its construction from sample paths.
 //
 // Architecture: the SDDP iteration (sddp.hpp) keeps one value function (cut pool) per lattice
@@ -73,10 +73,10 @@ struct Lattice {
     /// non-negative arc weights (counts), prob[0] optional non-negative root weights (uniform when
     /// absent). Steps: drop the nodes not reachable from a root with positive weight or not
     /// reaching a leaf (with their arcs) and renumber the rest in order, merge duplicate arcs and
-    /// normalise each row of fwd, normalise the root weights, then derive_probabilities().
+    /// normalize each row of fwd, normalize the root weights, then derive_probabilities().
     void finalize();
     /// Computes prob[t] for t >= 1 from prob[0] and the forward transitions, and the posteriors bwd,
-    /// without pruning or normalising fwd and prob[0]. finalize() ends with it; load_lattice
+    /// without pruning or normalizing fwd and prob[0]. finalize() ends with it; load_lattice
     /// (persist.hpp) applies it to the stored root probabilities and transitions, which reproduces
     /// the saved lattice bit for bit.
     void derive_probabilities();
@@ -125,7 +125,7 @@ private:
     std::shared_ptr<const Lattice> lattice_;
 };
 
-/// Loss minimised when nodes are placed: squared (k-means, the default) or fourth power of the
+/// Loss minimized when nodes are placed: squared (k-means, the default) or fourth power of the
 /// distance between a sample value and its nearest node.
 enum class Distance { Squared, Fourth };
 

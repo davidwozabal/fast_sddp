@@ -61,7 +61,7 @@ const char* to_string(LpStatus s);
 /// `level` filters info and debug messages: 0 shows warnings only, 1 adds info, 2 adds debug.
 /// Warnings are always passed to the sink. The sink defaults to stderr and can be replaced; the
 /// Python extension installs a sink that forwards to the Python logger "fast_sddp". Logging is
-/// thread-safe as long as the sink is (the default sink serialises its output with a mutex).
+/// thread-safe as long as the sink is (the default sink serializes its output with a mutex).
 struct Log {
     static int level;
     /// Receives (level, message) with level 0 = warning, 1 = info, 2 = debug.

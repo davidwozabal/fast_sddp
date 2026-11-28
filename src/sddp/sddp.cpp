@@ -129,7 +129,7 @@ struct Sddp::Impl {
     // Surrogate h_t(x, i) of the stage value V_t(x, i) of node (t, i), t >= 1, as a function of
     // the incoming state x, for the control variate of the convergence check
     // (SddpOptions::control_variate): the maximum of the stored tangents
-    // intercept + slope . x (minimisation form: value and fixing duals of the node's trial
+    // intercept + slope . x (minimization form: value and fixing duals of the node's trial
     // solves), 0 while none is stored. Last: a ring buffer of the last `cap` tangents. All: every
     // tangent (cap 0). Level1: a CutPool with Level1 selection and no archive over the stage's
     // tangent_points; it stores the incoming states of the node's own trial solves (CutPool::add
@@ -230,7 +230,7 @@ struct Sddp::Impl {
     Rng rng;
     std::vector<double> forward_objective;                 // per iteration, user sense
     // control_variate only: the adjusted forward objective per iteration (user sense), and V_0 of
-    // every root at the bound solve of the last iteration (minimisation form; empty before the
+    // every root at the bound solve of the last iteration (minimization form; empty before the
     // first iteration and after set_points(0)), the surrogate of the root control.
     std::vector<double> forward_adjusted;
     std::vector<double> root_value;
@@ -306,7 +306,7 @@ struct Sddp::Impl {
         ~NoMarks() { flag = true; }
     };
 
-    // ----------------------------------------------------------------------- state views
+    // --- state views ---
 
     // Lattice dimension of a model state id; throws for a state the lattice does not have.
     int dim_of(int id) const {
@@ -371,7 +371,7 @@ struct Sddp::Impl {
         tm.evaluate(ContinuousView(*this, t, state, buf), out.data());
     }
 
-    // ----------------------------------------------------------------------- setup
+    // --- setup ---
 
     Impl(std::shared_ptr<const Model> m, std::shared_ptr<const Lattice> l, SddpOptions o,
          std::shared_ptr<const MarkovProcess> p)
@@ -523,7 +523,7 @@ struct Sddp::Impl {
         if (!missing.empty()) throw std::runtime_error("Sddp: state variables missing from the lattice: " + missing);
     }
 
-    // ----------------------------------------------------------------------- LP solves
+    // --- LP solves ---
 
     // Thread k's LP of stage t, created on first use and grown to the stage's slot count.
     LpEntry& entry(int k, int t) const {
@@ -606,12 +606,12 @@ struct Sddp::Impl {
         }
     }
 
-    // ----------------------------------------------------------------------- forward pass
+    // --- forward pass ---
 
     // Values per sampled process path.
     int process_stride() const { return process->num_stages() * lattice->dim; }
 
-    // Control of stage t >= 1 of the control variate (minimisation form, undiscounted): the
+    // Control of stage t >= 1 of the control variate (minimization form, undiscounted): the
     // surrogate of node (t, node) at the incoming state x minus its expectation over the
     // successors of node (t-1, prev), sum_q p_q h_t(x, q) in the order of the transition row. No
     // LP is solved; `use` as in TangentStore::value. 0 without stored tangents.
@@ -634,7 +634,7 @@ struct Sddp::Impl {
     // Rolls the policy along one path with thread k's LPs: lattice nodes (nodes[t]) or process
     // values (values + t*dim; the value function is the nearest node's, the coefficients are
     // evaluated at the values). Stage t starts from x_in = x_out of stage t-1. Returns the
-    // discounted minimisation-form objective; xo[t] receives x_out. With save_root (the training
+    // discounted minimization-form objective; xo[t] receives x_out. With save_root (the training
     // forward pass) the stage-0 solve saves its final basis as the root's snapshot. With
     // `control` (control_variate, lattice paths only) *control receives the discounted sum of the
     // path's controls, root_control of its root plus gamma^t control(t, ...) at the incoming state
@@ -803,7 +803,7 @@ struct Sddp::Impl {
     // trial points) and the solve counter is restored, so the training is unchanged. The stage-t
     // control is control(t, ...) with `use` tangents (-1: all stored), at the incoming state x =
     // x_out of stage t-1 (no LP solve); with `exact`, every successor is also solved at x for the
-    // transition noise and the local gap. Minimisation form inside, the user's sense in the result.
+    // transition noise and the local gap. Minimization form inside, the user's sense in the result.
     ControlVariateSample evaluate_control_variate(int num_paths, std::uint64_t eval_seed, int use, bool exact) {
         if (num_paths < 1)
             throw std::invalid_argument(format("evaluate_control_variate: %d paths (at least 1)", num_paths));
@@ -861,7 +861,7 @@ struct Sddp::Impl {
                         out.control[row] = s * (value - bound);
                         if (exact) out.transition[row] = s * (value - bound);
                     } else if (exact) {
-                        // The realised node's value is the solve above; the other successors of
+                        // The realized node's value is the solve above; the other successors of
                         // the previous node are solved at x (the LP's solution is read already).
                         const Csr& f = lattice->fwd[t - 1];
                         double expected = 0.0;
@@ -899,7 +899,7 @@ struct Sddp::Impl {
         return out;
     }
 
-    // ----------------------------------------------------------------------- backward pass
+    // --- backward pass ---
 
     // Lowers cut coefficients that are negligible (cut cleaning).
     void clean(int t, Cut& cut) {
@@ -1096,7 +1096,7 @@ struct Sddp::Impl {
         }
     }
 
-    // ----------------------------------------------------------------------- experience replay
+    // --- experience replay ---
 
     // Backward pass with experience replay. Stage t (from T-1 down to 1):
     //   1. pool updates (t < T-1), in parallel over the nodes: retire idle cuts (Activity), merge
@@ -1110,7 +1110,7 @@ struct Sddp::Impl {
     //      during the solves; the trial solve's final basis replaces it afterwards. Results
     //      therefore do not depend on the thread count or the chunks.
     // The root pools merge at the trial point and at the anchors of batch[0]. A stop request is
-    // honoured between stages: the remaining stages run without replay, as in an ordinary
+    // honored between stages: the remaining stages run without replay, as in an ordinary
     // iteration.
     void replay_backward_pass() {
         for (auto& b : batch) b.clear();
@@ -1318,9 +1318,9 @@ struct Sddp::Impl {
             std::copy_n(table.point(B[q]), dim, batch_x[s].data() + q * dim);
     }
 
-    // ----------------------------------------------------------------------- root bound
+    // --- root bound ---
 
-    // Solves every root; returns the probability-weighted objective (minimisation form), the lower
+    // Solves every root; returns the probability-weighted objective (minimization form), the lower
     // bound on the expected cost. The solves start from the roots' basis snapshots (set by the
     // forward passes) and save no basis, so no training solve warm-starts from them. With deltas,
     // also computes the primal delta (probability-weighted L1 change of the root decisions) and the
@@ -1381,7 +1381,7 @@ struct Sddp::Impl {
         return n;
     }
 
-    // ----------------------------------------------------------------------- iterate
+    // --- iterate ---
 
     // Stopping rules on the summary row of iteration k = row.iteration; the specification is the
     // section "Stopping rules" of docs/source/user_guide/optimizer.rst. In order: user stop, time
@@ -1413,7 +1413,7 @@ struct Sddp::Impl {
 
     // The convergence check `rule` after iteration k = row.iteration, with its state as a
     // parameter (the window of the rule's objectives is the caller's). Everything is compared in
-    // reward scale (s * value with s = 1 for maximisation and -1 for minimisation, larger is better
+    // reward scale (s * value with s = 1 for maximization and -1 for minimization, larger is better
     // for the policy), so that both senses run the same test: E = s * bound is the optimistic bound,
     // tol = gap_tolerance * |E| the tolerance, E - tol the target, and h = q * s_n / sqrt(n) the
     // half-width of the one-sided normal confidence bound m - h of a sample mean m at the level
@@ -1555,7 +1555,7 @@ struct Sddp::Impl {
     // the test columns. Appends, logs and returns the row.
     SummaryRow iteration() {
         const auto start = std::chrono::steady_clock::now();
-        // The slot counts are synchronised before each phase that solves, so that all threads' LPs
+        // The slot counts are synchronized before each phase that solves, so that all threads' LPs
         // of a stage have the same count (sync_slots).
         sync_slots(false);
         forward_pass();
@@ -1660,9 +1660,7 @@ struct Sddp::Impl {
     }
 };
 
-// ---------------------------------------------------------------------------------------------
-// Sddp
-// ---------------------------------------------------------------------------------------------
+// --- Sddp ---
 
 Sddp::Sddp(std::shared_ptr<const Model> model, std::shared_ptr<const Lattice> lattice, SddpOptions options,
            std::shared_ptr<const MarkovProcess> process)

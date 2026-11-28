@@ -28,19 +28,19 @@ struct VecView : StateView {
 //   min 0.1 x1 - P y + 0.5 z + theta
 //   s.t. x1 + y + z - A x0 = D      (x0 from stage 0, random coefficient on the copy column)
 //        0 <= x1 <= 10, 0 <= y <= Cap, z >= 0
-// The objective is multiplied by `sense` (-1 builds the same problem as a maximisation).
+// The objective is multiplied by `sense` (-1 builds the same problem as a maximization).
 Model make_model(double sense = 1.0) {
     Model m("toy");
     m.set_maximize(sense < 0);
     for (const char* name : {"A", "D", "Cap", "P"}) m.state_id(name);   // ids kA, kD, kCap, kP
-    int x0 = m.add_var(0, "x");
+    int x0 = m.add_var(0, "x", 0.0);
     m.var(x0).ub = Coef::constant(10.0);
     m.var(x0).obj = Coef::constant(sense * 1.0);
     m.add_row(0, "init", Sense::Geq, {{x0, Coef::constant(1.0)}}, Coef::constant(1.0));
 
-    int x1 = m.add_var(1, "x");
-    int y = m.add_var(1, "y");
-    int z = m.add_var(1, "z");
+    int x1 = m.add_var(1, "x", 0.0);
+    int y = m.add_var(1, "y", 0.0);
+    int z = m.add_var(1, "z", 0.0);
     m.var(x1).ub = Coef::constant(10.0);
     m.var(x1).obj = Coef::constant(sense * 0.1);
     m.var(y).ub = Coef::var(kCap);
@@ -50,7 +50,7 @@ Model make_model(double sense = 1.0) {
               {{x1, Coef::constant(1.0)}, {y, Coef::constant(1.0)}, {z, Coef::constant(1.0)}, {x0, Coef::var(kA).neg()}},
               Coef::var(kD));
 
-    int w = m.add_var(2, "w");
+    int w = m.add_var(2, "w", 0.0);
     m.var(w).obj = Coef::constant(sense * -1.0);
     m.add_row(0, "use", Sense::Leq, {{w, Coef::constant(1.0)}, {x1, Coef::constant(-1.0)}}, Coef());
     return m;
@@ -313,8 +313,8 @@ TEST(basis_round_trip) {
     CHECK_CLOSE(lp.objective(), -15.0 + 0.06, 1e-9);
 }
 
-// objective(), theta() and duals are in minimisation form: a maximisation model reports the
-// negated maximum, and fixing_duals() are the slopes of the minimisation-form value.
+// objective(), theta() and duals are in minimization form: a maximization model reports the
+// negated maximum, and fixing_duals() are the slopes of the minimization-form value.
 TEST(maximisation_reports_minimisation_form) {
     std::vector<StageTemplate> tmin = compile_model(make_model(1.0), 1.0);
     std::vector<StageTemplate> tmax = compile_model(make_model(-1.0), 1.0);
@@ -339,9 +339,9 @@ TEST(maximisation_reports_minimisation_form) {
 
 TEST(unbounded_and_artificial_bounds) {
     Model m;
-    int v = m.add_var(0, "v");
+    int v = m.add_var(0, "v", 0.0);
     m.var(v).obj = Coef::constant(-1.0);   // min -v with v unbounded above
-    int u = m.add_var(1, "u");
+    int u = m.add_var(1, "u", 0.0);
     m.add_row(0, "link", Sense::Leq, {{u, Coef::constant(1.0)}, {v, Coef::constant(-1.0)}}, Coef());
     std::vector<StageTemplate> ts = compile_model(m, 1.0);
     CHECK(std::isinf(ts[0].final_res_ub[0]));

@@ -6,7 +6,7 @@ and solved with HiGHS (scipy): every clairvoyant path, the expected-value proble
 states and single lookahead decisions with updated and with fixed forecasts. On small lattices,
 whose paths can be enumerated with their probabilities, the exact clairvoyant mean, the
 deterministic equivalent and the exact expected cost of the lookahead policy are ordered as the
-theory says (and the other way round for a maximisation). Further: identical results for 1, 2
+theory says (and the other way round for a maximization). Further: identical results for 1, 2
 and 4 threads, given paths, discounting and undiscounted duals, the paths shared with
 Policy.simulate, errors and Ctrl-C.
 """
@@ -91,7 +91,7 @@ class ClairvoyantAgainstHighs(unittest.TestCase):
 
 
 class BoundsOnLattices(unittest.TestCase):
-    """Exact expectations over all lattice paths: EV <= clairvoyant <= DE <= lookahead (minimisation)."""
+    """Exact expectations over all lattice paths: EV <= clairvoyant <= DE <= lookahead (minimization)."""
 
     def exact(self, problem, lattice, update):
         paths, probs = lattice_paths(lattice, problem.num_stages)
@@ -142,7 +142,7 @@ class BoundsOnLattices(unittest.TestCase):
 
 
 def random_coef_tree_lp_de(lattice):
-    """Deterministic equivalent of random_coef_model on the lattice (minimisation)."""
+    """Deterministic equivalent of random_coef_model on the lattice (minimization)."""
     from _models import scenario_tree
     return random_coef_tree_lp(scenario_tree(lattice, 4))[0]
 
@@ -200,8 +200,8 @@ class ExpectedValue(unittest.TestCase):
         (marginal value of a unit carried into stage 1) and the dual of the sales limit are 3 in
         stage-1 units for every discount factor; the objective is -5 + gamma * 15."""
         m = DecisionProblem("trade")
-        x = m.add_variable(0, "x", ub=5.0, obj=-1.0)
-        s = m.add_variable(1, "s", obj=3.0, ub=rand("d"))
+        x = m.add_variable(0, "x", lb=0, ub=5.0, obj=-1.0)
+        s = m.add_variable(1, "s", lb=0, obj=3.0, ub=rand("d"))
         m.add_constraint(s - x <= 0.0, "limit")
         proc = IndependentProcess("d", distribution=NormalDist(mean=10.0, std=0.0), initial_state=10.0)
         for gamma in (1.0, 0.9, 0.5):
@@ -314,9 +314,9 @@ class Reproducibility(unittest.TestCase):
         problem.maximize = False
         prev = None
         for t in range(6):
-            x = problem.add_variable(t, "x", ub=10.0, obj=1.0 + 0.1 * t)
-            y = problem.add_variable(t, "y", ub=8.0, obj=rand("b"))
-            u = problem.add_variable(t, "u", obj=20.0)
+            x = problem.add_variable(t, "x", lb=0, ub=10.0, obj=1.0 + 0.1 * t)
+            y = problem.add_variable(t, "y", lb=0, ub=8.0, obj=rand("b"))
+            u = problem.add_variable(t, "u", lb=0, obj=20.0)
             need = x + rand.max(rand("a") - 3.0, 0.0) * y + u
             if prev is not None:
                 need = need + rand.max(rand("b") - 2.0, 0.0) * prev
@@ -369,7 +369,7 @@ class Reproducibility(unittest.TestCase):
         m.maximize = False
         prev = None
         for t in range(T):
-            s = m.add_variable(t, "s", ub=10.0, obj=rand("d"))
+            s = m.add_variable(t, "s", lb=0, ub=10.0, obj=rand("d"))
             if prev is not None:
                 m.add_constraint(s <= prev + 1.0, "ramp")
             prev = s
@@ -471,7 +471,7 @@ class Errors(unittest.TestCase):
         m.maximize = False
         prev = None
         for t in range(3):
-            x = m.add_variable(t, "x", ub=10.0, obj=1.0 + avg("d", stages_ahead=1))
+            x = m.add_variable(t, "x", lb=0, ub=10.0, obj=1.0 + avg("d", stages_ahead=1))
             if prev is not None:
                 m.add_constraint(x + prev >= rand("d"), "need")
             prev = x
@@ -483,8 +483,8 @@ class Errors(unittest.TestCase):
     def test_infeasible_path_is_reported(self):
         m = DecisionProblem("infeasible")
         m.maximize = False
-        x = m.add_variable(0, "x", ub=1.0, obj=1.0)
-        y = m.add_variable(1, "y", ub=1.0, obj=1.0)
+        x = m.add_variable(0, "x", lb=0, ub=1.0, obj=1.0)
+        y = m.add_variable(1, "y", lb=0, ub=1.0, obj=1.0)
         m.add_constraint(x + y >= rand("d"), "need")
         proc = IndependentProcess("d", distribution=NormalDist(mean=1.0, std=0.0), initial_state=1.0)
         with tempfile.TemporaryDirectory() as d:

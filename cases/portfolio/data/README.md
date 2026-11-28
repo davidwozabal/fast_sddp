@@ -8,7 +8,7 @@ and Alexander Shapiro:
   `doc/source/examples/portfolio_optimization/data`, commit
   `bdb10ef7a674a673d7838c3efc7ec58c33e431aa` (retrieved 2026-10-18); the example itself is the
   notebook `doc/source/examples/portfolio_optimization/portfolio.ipynb`;
-* licence: BSD 3-clause, copyright (c) 2019 Lingquan Ding; `LICENSE-MSPPy` is MSPPy's licence
+* license: BSD 3-clause, copyright (c) 2019 Lingquan Ding; `LICENSE-MSPPy` is MSPPy's license
   file (`LICENSE` of the repository, renamed) and has to stay with the files;
 * citation: L. Ding, S. Ahmed and A. Shapiro, "A Python package for multi-stage stochastic
   programming", Optimization Online, 2019.

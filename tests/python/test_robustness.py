@@ -53,9 +53,9 @@ def _infeasible_model():
     """Demand 8 at stage 1 exceeds the initial inventory 5 and nothing else can cover it."""
     m = DecisionProblem("bad")
     m.maximize = False
-    i0 = m.add_variable(0, "I")
+    i0 = m.add_variable(0, "I", lb=0)
     m.add_constraint(i0 == 5.0, "init")
-    i1 = m.add_variable(1, "I")
+    i1 = m.add_variable(1, "I", lb=0)
     m.add_constraint(i1 - i0 == -rand("d"), "bal")
     return m
 

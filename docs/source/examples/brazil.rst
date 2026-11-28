@@ -25,7 +25,7 @@ Sets and data
 -------------
 
 The data are the example data of MSPPy, copied unchanged into ``cases/brazil/data/``. The
-README of that folder gives their provenance, licence and file layout. Energies are in MWm, the
+README of that folder gives their provenance, license and file layout. Energies are in MWm, the
 average power in MW over a month, and costs are per MWm. The discount factor, the cost of
 spillage and the horizon of 120 months are constants of MSPPy's code, which the case takes
 over.
@@ -398,7 +398,7 @@ variable of the inflow process with that name, and likewise for the other region
 The multistage problem
 ----------------------
 
-The problem minimises the expected discounted cost over the :math:`T` stages:
+The problem minimizes the expected discounted cost over the :math:`T` stages:
 
 .. math::
    :label: brazil-multistage
@@ -445,10 +445,12 @@ deterministic.
 
 **Discounting.** The cost of stage :math:`t` has the weight :math:`\gamma^t`, which is 0.893 at
 stage 12, 0.567 at stage 60 and 0.325 at stage 119. The 120 weights add up to
-:math:`(1 - \gamma^{120}) / (1 - \gamma) = 72.13`. The stage problems of the code carry the
-undiscounted costs :math:`C_t`, and the discount factor is an option of the optimizer,
-:paramref:`discount_factor=DISCOUNT_FACTOR <fast_sddp.DynamicOptimizer.params.discount_factor>`.
-The optimistic bound and the costs of the forward paths are discounted.
+:math:`(1 - \gamma^{120}) / (1 - \gamma) = 72.13`.
+
+The stage problems of the code carry the undiscounted costs :math:`C_t`, and the discount factor is
+an option of the optimizer,
+:paramref:`discount_factor=DISCOUNT_FACTOR <fast_sddp.DynamicOptimizer.params.discount_factor>`. The
+optimistic bound and the costs of the forward paths are discounted.
 
 The library reports simulated stage costs undiscounted
 (:attr:`~fast_sddp.Simulation.stage_objective`). The function ``case.discounted_total`` weights
@@ -526,7 +528,7 @@ and the variant with the nested risk measure :eq:`brazil-nested`
 The optimal value of the problem on the lattice is :math:`V_{0,1}(v_{-1})`.
 :class:`~fast_sddp.DynamicOptimizer` approximates every :math:`\mathcal{Q}_{t,i}` from below by
 cuts. The optimal value of the stage-0 problem under the cuts is the optimistic bound, here a
-lower bound of :math:`V_{0,1}(v_{-1})`, since the problem is a minimisation. In the
+lower bound of :math:`V_{0,1}(v_{-1})`, since the problem is a minimization. In the
 risk-neutral variant, the mean discounted cost of the policy on simulated paths is the
 pessimistic bound.
 
@@ -595,7 +597,7 @@ section 7) and in the comparison of the tutorial.
 The lattice
 -----------
 
-``case.build_lattice`` discretises the process into a lattice with
+``case.build_lattice`` discretizes the process into a lattice with
 :meth:`~fast_sddp.Lattice.from_process`, with :math:`K` nodes per stage
 (:paramref:`~fast_sddp.Lattice.from_process.params.nodes_per_stage`), :math:`N` paths
 in each of the two sampling phases
@@ -788,10 +790,11 @@ Notes on the code:
 1. ``DATA`` holds the data in the order SE, S, NE, N, and ``DATA["arcs"]`` lists the ten
    interconnections as (from, to, capacity, cost), with indices into ``NODES``.
 2. :meth:`~fast_sddp.DecisionProblem.add_variable` creates the variables with the bounds of the
-   table (:paramref:`~fast_sddp.DecisionProblem.add_variable.params.lb` defaults to 0 and
-   :paramref:`~fast_sddp.DecisionProblem.add_variable.params.ub` to infinity) and their costs
-   (:paramref:`~fast_sddp.DecisionProblem.add_variable.params.obj`). Setting
-   :attr:`~fast_sddp.DecisionProblem.maximize` to ``False`` makes the problem a minimisation.
+   table and their costs (:paramref:`~fast_sddp.DecisionProblem.add_variable.params.obj`). A
+   variable without a lower bound in the table gets
+   :paramref:`lb=0 <fast_sddp.DecisionProblem.add_variable.params.lb>`, one without an upper bound
+   keeps the default :paramref:`~fast_sddp.DecisionProblem.add_variable.params.ub` of infinity. Setting
+   :attr:`~fast_sddp.DecisionProblem.maximize` to ``False`` makes the problem a minimization.
 3. The water balance of stage 0 has the initial storage on its right-hand side. Later stages
    subtract the stored energy ``v_prev`` of the stage before, which makes ``v_<r>`` the state
    variables.

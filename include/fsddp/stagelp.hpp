@@ -7,7 +7,7 @@
 // node's cuts and the incoming state are written into the LP, so the LP is never rebuilt between
 // nodes.
 //
-// Layout of the stage-t LP (minimisation form; R = number of final resources of the stage):
+// Layout of the stage-t LP (minimization form; R = number of final resources of the stage):
 //
 //   columns: own variables of stage t (model creation order) | theta | one copy column per
 //            initial resource
@@ -43,10 +43,10 @@ struct Binding {
     int index = -1;     // column (ColLb/ColUb/ColObj) or row (RowLhs/RowRhs)
     int col = -1;       // column for RowLhs
     Coef coef;
-    double sign = 1.0;  // multiplier applied after evaluation (objective negation for maximisation)
+    double sign = 1.0;  // multiplier applied after evaluation (objective negation for maximization)
 };
 
-/// Minimisation-form LP layout of one stage (see the file comment).
+/// Minimization-form LP layout of one stage (see the file comment).
 ///
 /// The constant part of the LP is stored as a CSC matrix with bounds and objective; random data
 /// are listed in `bindings`. Evaluating the bindings at a state gives the coefficient "image" of
@@ -83,7 +83,7 @@ struct StageTemplate {
     int image_size() const { return static_cast<int>(bindings.size()); }
 };
 
-/// One StageTemplate per model stage. gamma is the discount factor; a maximisation model gets its
+/// One StageTemplate per model stage. gamma is the discount factor; a maximization model gets its
 /// objective coefficients negated. Throws for rows that use a variable which is not available at
 /// the row's stage.
 std::vector<StageTemplate> compile_model(const Model& model, double gamma);
@@ -180,7 +180,7 @@ public:
     double row_dual(int row) const;
     void own_solution(double* out) const;           // size own_vars.size()
     void final_state(double* out) const;            // size final_res.size(), clamped
-    /// Duals of the fixing rows: the slope of the stage's optimal value in x_in (minimisation form),
+    /// Duals of the fixing rows: the slope of the stage's optimal value in x_in (minimization form),
     /// i.e. the cut gradient for the predecessor stage.
     void fixing_duals(double* out) const;           // size initial_res.size()
     /// True when the cut row in `slot` is binding at the last solution: its dual is above 1e-9 in

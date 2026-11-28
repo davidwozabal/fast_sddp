@@ -1,4 +1,4 @@
-// Tests for lattice queries, finalisation and the DIFFUSION builder.
+// Tests for lattice queries, finalization and the DIFFUSION builder.
 #include <algorithm>
 #include <cmath>
 #include <memory>
@@ -274,7 +274,7 @@ TEST(random_walk_lattice_structure) {
             }
         }
     }
-    // Nodes approximate the optimal 5-point quantiser of N(0, t) (values +-1.724, +-0.765, 0 and
+    // Nodes approximate the optimal 5-point quantizer of N(0, t) (values +-1.724, +-0.765, 0 and
     // distortion 0.0799 t). The 1/(k+1) streaming update converges slowly (early assignments are
     // never revised), so the check is on the distortion rather than on the node values.
     for (int t = 1; t < T; ++t) {

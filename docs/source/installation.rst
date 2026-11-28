@@ -2,13 +2,14 @@ Installation
 ============
 
 fast_sddp consists of a C++ core, a compiled extension module (``fast_sddp._fast_sddp``) and the
-Python package ``fast_sddp``. The only external library of the core is Coin-OR Clp (with
-CoinUtils), which is always linked statically: an installed package has no run-time dependency on
-Coin-OR. The Python dependencies are NumPy, pandas (summaries, simulations as data frames, CSV
-files) and matplotlib (plots); pip installs them with the package. pandas and matplotlib are
-imported only when a data frame or a plot is requested. `polars <https://pola.rs>`_ is optional:
-when it is installed, simulations, lattices, samples and summaries can also be returned as polars
-data frames (``to_polars``).
+Python package ``fast_sddp``. The only external library of the core is Coin-OR Clp (with CoinUtils),
+which is always linked statically: an installed package has no run-time dependency on Coin-OR.
+
+The Python dependencies are NumPy, pandas (summaries, simulations as data frames, CSV files) and
+matplotlib (plots). pip installs them with the package. pandas and matplotlib are imported only when
+a data frame or a plot is requested. `polars <https://pola.rs>`_ is optional: when it is installed,
+simulations, lattices, samples and summaries can also be returned as polars data frames
+(``to_polars``).
 
 Requirements: Python 3.11 to 3.15 on Linux (x86_64, aarch64; glibc 2.28 or newer), macOS 11 or
 newer (arm64, x86_64) or Windows (x86_64).
@@ -47,15 +48,22 @@ Building from source
 The complete build instructions, including Windows, CMake and the wheel matrix, are in
 ``docs/dev/BUILDING.md`` of the repository.
 
-A build from source compiles Coin-OR as well: it takes the CoinUtils and Clp versions pinned in
-``build/coin_versions.txt`` (the ones the wheels contain), downloads their sources from
-`github.com/coin-or <https://github.com/coin-or>`_ and compiles them into ``.coin/`` in the source
-tree. This happens once per compiler and tuning; later builds reuse it. It needs a C/C++ compiler,
-``make``, ``tar`` and, for the download, ``curl`` (on macOS the Xcode command line tools and the
-system provide them; on Windows Visual Studio 2019 or newer with its C++ workload, preferably
-with its clang components, and a CMake that knows that Visual Studio version) and takes a few
-minutes the first time (one to one and a half minutes for ``pip install .`` on an Apple M1, of
-which Coin-OR takes 40 to 50 seconds).
+A build from source compiles Coin-OR as well:
+
+1. It takes the CoinUtils and Clp versions pinned in ``build/coin_versions.txt`` (the ones the
+   wheels contain).
+2. It downloads their sources from `github.com/coin-or <https://github.com/coin-or>`_.
+3. It compiles them into ``.coin/`` in the source tree.
+
+This happens once per compiler and tuning. Later builds reuse it.
+
+It needs a C/C++ compiler, ``make``, ``tar`` and, for the download, ``curl``. On macOS the Xcode
+command line tools and the system provide them. On Windows it needs Visual Studio 2019 or newer with
+its C++ workload, preferably with its clang components, and a CMake that knows that Visual Studio
+version.
+
+The build takes a few minutes the first time (one to one and a half minutes for ``pip install .`` on
+an Apple M1, of which Coin-OR takes 40 to 50 seconds).
 
 In short, on macOS and Linux:
 
@@ -99,12 +107,14 @@ Environment variables of the extension build:
    ``-mcpu=native``). The result may not run on other machines.
 
 ``FSDDP_MIMALLOC``
-   ``auto`` (default: on Windows, a mimalloc prefix built by
-   ``build/build_mimalloc_windows.ps1`` if present, ``C:\coin\mimalloc`` by default, linked inside
-   the module only; on macOS and Linux, none), ``0`` (never), or on macOS and Linux the path of a
-   mimalloc prefix, object file or static archive. On macOS and Linux mimalloc is an opt-in for
-   experiments: it gains about 1 %, and on macOS the object replaces the allocator of the whole
-   Python process.
+   1. ``auto`` (default): on Windows, a mimalloc prefix built by
+      ``build/build_mimalloc_windows.ps1`` if present, ``C:\coin\mimalloc`` by default, linked
+      inside the module only. On macOS and Linux, none.
+   2. ``0``: never.
+   3. On macOS and Linux, the path of a mimalloc prefix, object file or static archive.
+
+   On macOS and Linux mimalloc is an opt-in for experiments: it gains about 1 %, and on macOS the
+   object replaces the allocator of the whole Python process.
 
 A machine-tuned installation from the source distribution, which carries the Coin-OR pin and build
 scripts:
@@ -124,8 +134,8 @@ Checking the installation
    from fast_sddp import (DecisionProblem, DynamicOptimizer,
                           IndependentProcess, NormalDist)
    m = DecisionProblem()
-   x = m.add_variable(0, "x", ub=10, obj=1.0)
-   y = m.add_variable(1, "y", ub="D", obj=1.0)
+   x = m.add_variable(0, "x", lb=0, ub=10, obj=1.0)
+   y = m.add_variable(1, "y", lb=0, ub="D", obj=1.0)
    y <= x
    demand = IndependentProcess("D",
                                distribution=NormalDist(mean=5.0, std=1.0),

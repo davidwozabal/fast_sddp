@@ -13,20 +13,22 @@ index and accept these keyword-only arguments:
 * ``ax``: matplotlib Axes to draw on; ``figsize``: size of a new figure;
 * ``showmeans``: add the mean per stage as a line (default ``True``); ``means_color``
   (default: orange) and ``means_linestyle`` (``"solid"``) style it;
-* ``color``: colour name of :func:`get_color` or any matplotlib colour (default: blue for fan
-  charts and box plots, the colour map `cmap` for spaghetti lines);
-* ``alpha``: opacity; ``cmap``: colour map of spaghetti lines when no ``color`` is given
+* ``color``: color name of :func:`get_color` or any matplotlib color (default: blue for fan
+  charts and box plots, the color map `cmap` for spaghetti lines);
+* ``alpha``: opacity; ``cmap``: color map of spaghetti lines when no ``color`` is given
   (``"Blues"``); ``num_quantiles``: number of quantile levels of a fan chart (19);
 * further keyword arguments are passed to the matplotlib function that draws the plot.
 
 ``NaN`` entries (quantities that do not exist at a stage) are ignored. Dates on the index (see
 :meth:`Simulation.set_date_range <fast_sddp.Simulation.set_date_range>`) appear as dates on the
-x axis. The plots label empty axis labels (the stage index's name and the plotted quantity) and
-give the axes a light style (:func:`style_axes`: no top and right spines, a horizontal hairline
-grid behind the data, grey axes and tick labels); matplotlib's settings (fonts, sizes) are used
+x axis.
+
+The plots label empty axis labels (the stage index's name and the plotted quantity) and give the
+axes a light style (:func:`style_axes`: no top and right spines, a horizontal hairline grid
+behind the data, gray axes and tick labels). matplotlib's settings (fonts, sizes) are used
 otherwise. matplotlib is imported only when a plot is drawn.
 
-The default colours are the first two of a palette checked for colour-vision deficiencies
+The default colors are the first two of a palette checked for color-vision deficiencies
 (:data:`BLUE` and :data:`ORANGE`). The functions :func:`fanchart`, :func:`spaghetti` and
 :func:`boxplot` can also be used directly with any array of shape ``(paths, stages)`` and a
 matplotlib Axes, for example to combine several simulations in one figure.
@@ -58,9 +60,9 @@ import numpy as np
 
 __all__ = ["BLUE", "ORANGE", "get_color_names", "get_color", "style_axes", "spaghetti", "fanchart", "boxplot"]
 
-#: First colour of the default palette (bound, bands, boxes).
+#: First color of the default palette (bound, bands, boxes).
 BLUE = "#2a78d6"
-#: Second colour of the default palette (policy estimate, mean lines).
+#: Second color of the default palette (policy estimate, mean lines).
 ORANGE = "#eb6834"
 
 # Text and chrome: primary and secondary ink, gridlines, axes.
@@ -81,7 +83,7 @@ _TABLEAU20 = {
 
 
 def get_color_names():
-    """Names of the built-in colours (the Tableau-20 palette, plus black and white).
+    """Names of the built-in colors (the Tableau-20 palette, plus black and white).
 
     Returns
     -------
@@ -98,12 +100,12 @@ def get_color_names():
 
 
 def get_color(name):
-    """Tableau-20 colour by name; anything else is passed to matplotlib unchanged.
+    """Tableau-20 color by name; anything else is passed to matplotlib unchanged.
 
     Parameters
     ----------
     name : str or object
-        A name of :func:`get_color_names` or any matplotlib colour specification.
+        A name of :func:`get_color_names` or any matplotlib color specification.
 
     Returns
     -------
@@ -124,8 +126,8 @@ def get_color(name):
 def style_axes(ax, *, grid="y"):
     """Light style of the package's plots: data first, recessive axes.
 
-    Hides the top and right spines, draws the others and the ticks in light grey, the tick and
-    axis labels in dark grey, and a solid hairline grid behind the data (only on the axes named
+    Hides the top and right spines, draws the others and the ticks in light gray, the tick and
+    axis labels in dark gray, and a solid hairline grid behind the data (only on the axes named
     by `grid`, whatever matplotlib's settings ``axes.grid`` and ``grid.alpha`` say). Useful to
     give panels drawn by hand the look of the package's plots.
 
@@ -168,7 +170,7 @@ def style_axes(ax, *, grid="y"):
 
 
 def _halo(ax, width):
-    """Path effect: a ring in the axes' background colour around a line drawn over bands."""
+    """Path effect: a ring in the axes' background color around a line drawn over bands."""
     from matplotlib import patheffects
     return [patheffects.Stroke(linewidth=width + 2.0, foreground=ax.get_facecolor()), patheffects.Normal()]
 
@@ -187,9 +189,9 @@ def spaghetti(x, ys, ax, *, alpha=0.2, cmap="Blues", color=None, **kwargs):
     alpha : float, default 0.2
         Line opacity.
     cmap : str, default "Blues"
-        Colour map used when `color` is ``None``.
+        Color map used when `color` is ``None``.
     color : str, optional
-        One colour for all lines.
+        One color for all lines.
     **kwargs
         Further arguments of :class:`matplotlib.collections.LineCollection`.
 
@@ -240,9 +242,9 @@ def fanchart(x, ys, ax, *, alpha=None, color=BLUE, num_quantiles=19, **kwargs):
         Axes to draw on.
     alpha : float, optional
         Opacity of each band (default: ``min(0.9, 1.5 / bands)``); the bands overlap, so the
-        colour deepens towards the median.
+        color deepens towards the median.
     color : str, default BLUE
-        Band colour.
+        Band color.
     num_quantiles : int, default 19
         Number of quantile levels; ``num_quantiles // 2`` bands between the levels ``q`` and
         ``100 - q`` are drawn (19: the bands 5-95 %, 10-90 %, ..., 45-55 %).
@@ -290,14 +292,14 @@ def boxplot(x, ys, ax, *, color=BLUE, **kwargs):
     ax : matplotlib.axes.Axes
         Axes to draw on.
     color : str, default BLUE
-        Colour of the boxes (a light fill with an outline), whiskers and outliers.
+        Color of the boxes (a light fill with an outline), whiskers and outliers.
     **kwargs
         Further arguments of :meth:`matplotlib.axes.Axes.boxplot`.
 
     Returns
     -------
     matplotlib.axes.Axes
-        `ax`, with one box per stage at positions ``0 .. T-1`` labelled with `x` (dates without
+        `ax`, with one box per stage at positions ``0 .. T-1`` labeled with `x` (dates without
         their time of day, first days of months as year and month; labels are rotated when
         there are more than 12 stages or they are long).
 

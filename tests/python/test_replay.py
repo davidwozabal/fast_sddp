@@ -33,8 +33,8 @@ def replay(selection, batch_size):
 
 
 def converge_below(test, opt, bound, max_passes=400, sense=1.0):
-    """converge() that also checks every summary row: the bound of a minimisation (sense 1) never
-    exceeds `bound`, that of a maximisation (sense -1) never falls below it."""
+    """converge() that also checks every summary row: the bound of a minimization (sense 1) never
+    exceeds `bound`, that of a maximization (sense -1) never falls below it."""
     value = converge(opt, max_passes)
     for b in opt.summary["optimistic_bound"]:
         test.assertLessEqual(sense * (b - bound), 1e-7 * max(1.0, abs(bound)), "bound %r beyond %r" % (b, bound))
@@ -94,7 +94,7 @@ class ReplayOff(unittest.TestCase):
 @needs_scipy
 class Bounds(unittest.TestCase):
     """With replay the bound stays below the optimum of the deterministic equivalent (all models
-    here minimise costs unless stated) at every summary row and converges to it."""
+    here minimize costs unless stated) at every summary row and converges to it."""
 
     def test_random_demand_every_selection_and_pass(self):
         lattice = random_demand_lattice()

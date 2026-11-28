@@ -1,7 +1,7 @@
 """Writes src/common/ziggurat_tables.hpp, the tables of the normal ziggurat in src/common/random.cpp.
 
 The ziggurat of Marsaglia and Tsang (2000) covers the half-normal density f(x) = exp(-x^2 / 2)
-(unnormalised) with N = 256 layers of equal area v: layer 0 is the rectangle [0, r] x [0, f(r)]
+(unnormalized) with N = 256 layers of equal area v: layer 0 is the rectangle [0, r] x [0, f(r)]
 plus the tail beyond r, layer i (1 <= i < N) the rectangle [0, x_i] x [f(x_i), f(x_{i+1})], with
 x_1 = r > x_2 > ... > x_N = 0. The tables hold
 

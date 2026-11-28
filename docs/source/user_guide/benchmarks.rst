@@ -48,8 +48,8 @@ including a :class:`TimeSeriesSample`.
 The three problems
 ------------------
 
-All three are deterministic linear programs made from the multistage problem of :doc:`modelling`,
-written here for a maximisation as there. For a stage :math:`s`, decisions :math:`x_{s-1}` of the
+All three are deterministic linear programs made from the multistage problem of :doc:`modeling`,
+written here for a maximization as there. For a stage :math:`s`, decisions :math:`x_{s-1}` of the
 previous stage and data :math:`\zeta = (\zeta_s, \ldots, \zeta_{T-1})` in place of the random
 data, let :math:`P_s(x_{s-1}, \zeta)` be the optimal value of
 
@@ -76,7 +76,7 @@ data, let :math:`P_s(x_{s-1}, \zeta)` be the optimal value of
 What the numbers bound
 ----------------------
 
-Write :math:`z^*` for the optimal expected cost of a minimisation, that is the expected cost of
+Write :math:`z^*` for the optimal expected cost of a minimization, that is the expected cost of
 the best policy that decides at every stage from the data observed so far. Then
 
 * **clairvoyant mean** :math:`\le z^*`: a clairvoyant decides with more information than any policy, so
@@ -86,19 +86,26 @@ the best policy that decides at every stage from the data observed so far. Then
 * **expected cost of the lookahead policy** :math:`\ge z^*`: the lookahead policy decides from the
   observed data only, like every implementable policy, so it cannot beat the optimum. Its
   simulated mean estimates it (with the same standard error formula).
-* **expected-value problem** :math:`\le` **clairvoyant mean**, *if* (1) random coefficients occur only
-  in right-hand sides and bounds, (2) each of them is an affine function of the state variables
-  (no ``min``, ``max``, ``exp``, ``ind`` or products of state variables), and (3) the expected
-  states are exact (a lattice, or a process with affine conditional means, see "Expected values"
-  below). The optimal value of an LP is a convex function of its right-hand sides and bounds,
-  hence of the states, and Jensen's inequality applies. The EV problem evaluates every
-  coefficient at the expected state :math:`\Ed[\xi_t]`, which is the expected coefficient only for an
-  affine one: with ``rand.max(rand("d"), 1.0)`` on a right-hand side, for example, it uses
-  ``max(E[d], 1)`` instead of ``E[max(d, 1)]``, and the EV value can exceed the clairvoyant mean
-  of a minimisation. With random objective coefficients or matrix entries there is no such
-  relation either, and the EV value is a reference point, not a bound.
+* **expected-value problem** :math:`\le` **clairvoyant mean**, *if*
 
-For a maximisation every inequality flips: the clairvoyant mean is an upper bound on the optimal
+  1. random coefficients occur only in right-hand sides and bounds,
+  2. each of them is an affine function of the state variables (no ``min``, ``max``, ``exp``,
+     ``ind`` or products of state variables), and
+  3. the expected states are exact (a lattice, or a process with affine conditional means, see
+     "Expected values" below).
+
+  The optimal value of an LP is a convex function of its right-hand sides and bounds, hence of the
+  states, and Jensen's inequality applies.
+
+  The EV problem evaluates every coefficient at the expected state :math:`\Ed[\xi_t]`, which is the
+  expected coefficient only for an affine one: with ``rand.max(rand("d"), 1.0)`` on a right-hand
+  side, for example, it uses ``max(E[d], 1)`` instead of ``E[max(d, 1)]``, and the EV value can
+  exceed the clairvoyant mean of a minimization.
+
+  With random objective coefficients or matrix entries there is no such relation either, and the EV
+  value is a reference point, not a bound.
+
+For a maximization every inequality flips: the clairvoyant mean is an upper bound on the optimal
 expected reward, the lookahead policy's reward a lower bound, and (under the conditions above)
 the EV value lies above the clairvoyant mean.
 
@@ -106,7 +113,7 @@ Bracketing an SDDP policy
 -------------------------
 
 Together with the bound and the simulated policy of a :class:`DynamicOptimizer`, the
-benchmarks give, for a minimisation (for a maximisation every inequality flips):
+benchmarks give, for a minimization (for a maximization every inequality flips):
 
 .. math::
 
@@ -117,14 +124,17 @@ benchmarks give, for a minimisation (for a maximisation every inequality flips):
      z^* & \le & \Ed[\text{cost of the lookahead policy}].
    \end{array}
 
-So :math:`z^*` lies between the larger of the SDDP bound and the clairvoyant mean, and the cheaper of
-the two simulated policies. A converged SDDP bound is usually much tighter than the clairvoyant
-mean; the clairvoyant mean is still useful early in a training run, for problems that are
-expensive to train, and to measure the **expected value of perfect information** (the SDDP
-policy's cost minus the clairvoyant mean: what any forecast could still gain at most). The
-lookahead policy is the benchmark the SDDP policy must beat: their difference estimates the
-**value of the stochastic solution**, what modelling the uncertainty gains over planning with
-point forecasts.
+So :math:`z^*` lies between the larger of the SDDP bound and the clairvoyant mean, and the cheaper
+of the two simulated policies. A converged SDDP bound is usually much tighter than the clairvoyant
+mean.
+
+The clairvoyant mean is still useful early in a training run, for problems that are expensive to
+train, and to measure the **expected value of perfect information** (the SDDP policy's cost minus
+the clairvoyant mean: what any forecast could still gain at most).
+
+The lookahead policy is the benchmark the SDDP policy must beat: their difference estimates the
+**value of the stochastic solution**, what modeling the uncertainty gains over planning with point
+forecasts.
 
 Two rules make these comparisons sound:
 
@@ -147,7 +157,7 @@ Two rules make these comparisons sound:
    # again the same
    ws = Clairvoyant(problem, process).simulate(5000, seed=7).total_objective
 
-   # a maximisation: positive differences favour the first term
+   # a maximization: positive differences favor the first term
    gap = sddp - mpc                    # value of the stochastic solution, per path
    print(gap.mean(), gap.std(ddof=1) / len(gap) ** 0.5)
    # >= 0 on every path: perfect foresight never loses
@@ -161,12 +171,13 @@ historical records, the clairvoyant solution is the hindsight-optimal operation 
 The lookahead policy
 --------------------
 
-At stage :math:`t`, with observed state :math:`\xi_t` and the resources left by stage
-:math:`t-1`, the
-:class:`LookaheadPolicy` solves the deterministic LP of the stages ``t .. T-1``: stage ``t`` with
-the observed data, every later stage ``s`` with the data of an expected state. It implements the
-stage-:math:`t` decisions, observes :math:`\xi_{t+1}` and solves again; the planning horizon always ends at
-the last stage of the problem. :paramref:`~fast_sddp.Averager.params.update_expectations` of the :class:`Averager` selects the
+At stage :math:`t`, with observed state :math:`\xi_t` and the resources left by stage :math:`t-1`,
+the :class:`LookaheadPolicy` solves the deterministic LP of the stages ``t .. T-1``: stage ``t``
+with the observed data, every later stage ``s`` with the data of an expected state. It implements
+the stage-:math:`t` decisions, observes :math:`\xi_{t+1}` and solves again.
+
+The planning horizon always ends at the last stage of the problem.
+:paramref:`~fast_sddp.Averager.params.update_expectations` of the :class:`Averager` selects the
 forecast:
 
 * ``True`` (default): :math:`\Ed[\xi_s \mid \xi_t]`, re-conditioned on the observed state at every stage
@@ -195,24 +206,28 @@ objective plus the discounted deterministic future). Rolling
 Expected values
 ---------------
 
-On a lattice the conditional expectations :math:`\Ed[\xi_s \mid \xi_t]` are exact: they follow from the
-transition probabilities (a state that is not a node uses the nearest node), and the expected
-path of the EV problem consists of the probability-weighted means of the stages' nodes. For a
-process, :math:`\Ed[\xi_s \mid \xi_t]` is :meth:`MarkovProcess.expected_path` from :math:`\xi_t`
-(from the initial
-state for the EV path). Where the one-step expectation is affine in the state it chains the
-one-step expectations :meth:`MarkovProcess.expected_next`, which is exact: ``"linear"``
-autoregressive models, ``"multiplicative"`` ones (whose conditional mean
-:math:`\Ed[e^{\varepsilon}] \circ (a + A\, \xi_s)` is affine as well), independent processes and
-state-space models with linear rows over a linear hidden process. For a ``"log"`` model with
-normal errors (and a ``"geometric"`` one with lognormal errors) the logarithm of the state is a
-Gaussian recursion, so :math:`\ln \xi_s` given :math:`\xi_t` is normal with a mean :math:`m_s` and covariance
-:math:`C_s` that are propagated stage by stage (:math:`m_{s+1} = a + A m_s + \mu`,
-:math:`C_{s+1} = A C_s A^\top + \Sigma`), and
-:math:`\Ed[\xi_{s,i}] = \exp(m_{s,i} + C_{s,ii} / 2)`
-exactly. Chaining the one-step means instead,
-:math:`\Ed[\xi_{s+1} \mid \xi_s = \Ed[\xi_s]]`, would miss the
-variance term at every step (Jensen's inequality again); it remains the approximation for
+On a lattice the conditional expectations :math:`\Ed[\xi_s \mid \xi_t]` are exact: they follow from
+the transition probabilities (a state that is not a node uses the nearest node), and the expected
+path of the EV problem consists of the probability-weighted means of the stages' nodes.
+
+For a process, :math:`\Ed[\xi_s \mid \xi_t]` is :meth:`MarkovProcess.expected_path` from
+:math:`\xi_t` (from the initial state for the EV path). Where the one-step expectation is affine in
+the state it chains the one-step expectations :meth:`MarkovProcess.expected_next`, which is exact:
+
+1. ``"linear"`` autoregressive models,
+2. ``"multiplicative"`` ones (whose conditional mean
+   :math:`\Ed[e^{\varepsilon}] \circ (a + A\, \xi_s)` is affine as well),
+3. independent processes and
+4. state-space models with linear rows over a linear hidden process.
+
+For a ``"log"`` model with normal errors (and a ``"geometric"`` one with lognormal errors) the
+logarithm of the state is a Gaussian recursion, so :math:`\ln \xi_s` given :math:`\xi_t` is normal
+with a mean :math:`m_s` and covariance :math:`C_s` that are propagated stage by stage
+(:math:`m_{s+1} = a + A m_s + \mu`, :math:`C_{s+1} = A C_s A^\top + \Sigma`), and
+:math:`\Ed[\xi_{s,i}] = \exp(m_{s,i} + C_{s,ii} / 2)` exactly.
+
+Chaining the one-step means instead, :math:`\Ed[\xi_{s+1} \mid \xi_s = \Ed[\xi_s]]`, would miss the
+variance term at every step (Jensen's inequality again). It remains the approximation for
 ``"geometric"`` models with other errors and for the geometric rows of a state-space model.
 
 Coefficients ``avg(name, stages_ahead=k)`` take the expectation ``k`` stages ahead: at an
@@ -228,14 +243,17 @@ clairvoyant solutions then raise :class:`RuntimeError`); :class:`Averager` raise
 Duals and shadow prices
 -----------------------
 
-The horizon LP of the stages ``t .. T-1`` places the stage problems side by side; the resources
-leaving a stage enter the next one through linking equations. Stage ``s`` is weighted by
-``discount_factor ** (s - t)`` in the objective, but duals and shadow prices are reported
-undiscounted, in the units of their own stage, and in the problem's sense, like those of an SDDP
-policy. The shadow price of a resource at stage ``s`` is the dual of the linking equation that
-carries it into stage ``s + 1``: the marginal value of one more unit of the resource under the
-LP's deterministic future, the counterpart of the slope of an SDDP value function (``NaN`` at the
-last stage). Where the future value has a kink, the dual is one of its subgradients.
+The horizon LP of the stages ``t .. T-1`` places the stage problems side by side. The resources
+leaving a stage enter the next one through linking equations.
+
+Stage ``s`` is weighted by ``discount_factor ** (s - t)`` in the objective, but duals and shadow
+prices are reported undiscounted, in the units of their own stage, and in the problem's sense, like
+those of an SDDP policy.
+
+The shadow price of a resource at stage ``s`` is the dual of the linking equation that carries it
+into stage ``s + 1``: the marginal value of one more unit of the resource under the LP's
+deterministic future, the counterpart of the slope of an SDDP value function (``NaN`` at the last
+stage). Where the future value has a kink, the dual is one of its subgradients.
 
 Stage objectives in the :class:`Simulation` are undiscounted; for a discounted problem,
 ``(sim.stage_objective * gamma ** numpy.arange(sim.num_stages)).sum(axis=1)`` gives the
@@ -244,15 +262,19 @@ discounted totals.
 Performance
 -----------
 
-One LP per thread serves all paths: between two paths only the random data are rewritten, and
-every solve starts from the optimal basis of the expected-value problem (of its tail from stage
-``t`` for the lookahead LPs of stage ``t``). This makes the results independent of the number of
-threads and keeps the solves short. A clairvoyant path costs one LP over all ``T`` stages; a
-lookahead path costs ``T`` LPs of ``T - t`` stages, about ``T / 2`` clairvoyant paths, plus ``T``
-reference solves once per :class:`Averager`. On an earlier version of the Brazilian
-hydro-thermal case of the repository (120 monthly stages, an LP of about 6 800 columns and 1 600
-rows; with the current data, MSPPy's, about 16 400 columns and 1 600 rows) on an Apple M1, one LP
-over all stages took 55 ms from scratch and 14 ms from the reference basis; 200 clairvoyant
-paths took 0.8 s with 4 threads, and the lookahead policy simulated 20 paths (2400 LPs) in 2.2
-to 2.4 s with 4 threads. The GIL is released during the solves, and Ctrl-C stops a run after the
-paths being solved.
+One LP per thread serves all paths: between two paths only the random data are rewritten, and every
+solve starts from the optimal basis of the expected-value problem (of its tail from stage ``t`` for
+the lookahead LPs of stage ``t``). This makes the results independent of the number of threads and
+keeps the solves short.
+
+A clairvoyant path costs one LP over all ``T`` stages. A lookahead path costs ``T`` LPs of ``T - t``
+stages, about ``T / 2`` clairvoyant paths, plus ``T`` reference solves once per :class:`Averager`.
+
+On an earlier version of the Brazilian hydro-thermal case of the repository (120 monthly stages, an
+LP of about 6 800 columns and 1 600 rows, and with the current data, MSPPy's, about 16 400 columns
+and 1 600 rows) on an Apple M1, one LP over all stages took 55 ms from scratch and 14 ms from the
+reference basis.
+
+On the same case and machine, 200 clairvoyant paths took 0.8 s with 4 threads, and the lookahead
+policy simulated 20 paths (2400 LPs) in 2.2 to 2.4 s with 4 threads. The GIL is released during the
+solves, and Ctrl-C stops a run after the paths being solved.

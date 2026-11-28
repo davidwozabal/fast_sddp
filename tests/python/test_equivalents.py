@@ -276,9 +276,9 @@ class Errors(unittest.TestCase):
         from fast_sddp import DecisionProblem, rand
         m = DecisionProblem("bad")
         m.maximize = False
-        i0 = m.add_variable(0, "I")
+        i0 = m.add_variable(0, "I", lb=0)
         m.add_constraint(i0 == 3.0, "init")
-        i1 = m.add_variable(1, "I")
+        i1 = m.add_variable(1, "I", lb=0)
         m.add_constraint(i1 - i0 == -rand("d"), "bal")
         import tempfile
         with tempfile.TemporaryDirectory() as d:   # the MPS dumps of the failing LPs go there

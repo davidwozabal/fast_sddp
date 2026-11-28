@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Timing/benchmark entry point: msppy/run.sh <case> <variant> <threads> <tag>
 # FIT=1 by default (caps runs that would exceed the size-limited Gurobi license to the forward passes
-# that fit; nothing is capped under a full licence).
+# that fit; nothing is capped under a full license).
 # CVAR_FIX=1 selects the tie-safe CVaR cuts (result file msppy_cvarfix_t<threads>_<tag>.json); without
 # it MSPPy runs unmodified.
 # Env: MSPPY_PYTHON (the Python with msppy and gurobipy; default python3), BENCH_DATA, BENCH_RESULTS.

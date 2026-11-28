@@ -1,14 +1,14 @@
-"""Brazilian hydro-thermal case in the modelling syntax of the fast_sddp package: the MC model
+"""Brazilian hydro-thermal case in the modeling syntax of the fast_sddp package: the MC model
 (MC-SDDP on a lattice of the fitted GPAR inflow process; ``build_problem``, ``build_process``,
 ``build_lattice``) and the TS model (MSPPy's ``TS.ipynb``: inflow states and stagewise independent
 noise; ``build_ts_problem``, ``build_ts_process``, ``build_ts_lattice``).
 
-Data: the example data of MSPPy (``data/``, copied unchanged; provenance, licence and file layout
+Data: the example data of MSPPy (``data/``, copied unchanged; provenance, license and file layout
 in ``data/README.md``), read by ``load_data`` and ``load_history``. Regions in data order 0 = SE,
 1 = S, 2 = NE, 3 = N, and the transshipment node 4 = IM. Energies in MWm, costs per MWm.
 
 Model (MSPPy's formulation of the example), stage t = 0, ..., T - 1 in calendar month t % 12
-(stage 0 = January), minimisation of the expected discounted cost sum_t DISCOUNT_FACTOR**t c_t
+(stage 0 = January), minimization of the expected discounted cost sum_t DISCOUNT_FACTOR**t c_t
 (MSPPy's monthly discount factor 0.9906; stage 0 undiscounted). ``build_problem`` builds the
 stage problems with their undiscounted stage costs c_t; the discount factor is an option of the
 optimizer (``DynamicOptimizer(..., discount_factor=DISCOUNT_FACTOR)``, as ``run.py`` does):
@@ -101,9 +101,7 @@ DISCOUNT_FACTOR = 0.9906
 MONTH_COLUMNS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 
 
-# --------------------------------------------------------------------------------------------
-# data
-# --------------------------------------------------------------------------------------------
+# --- data ---
 def data_fingerprint(data_dir: Path = DATA_DIR) -> str:
     """SHA-256 (hex) over the CSV files of ``data_dir`` (all of them, as listed in
     ``data/README.md``, also those the case does not read): for each file in the order of its
@@ -295,11 +293,9 @@ def demand(t: int, r: str) -> float:
     return float(DATA["demand"][t % 12, REGIONS.index(r)])
 
 
-# --------------------------------------------------------------------------------------------
-# model, process, lattice, historical paths
-# --------------------------------------------------------------------------------------------
+# --- model, process, lattice, historical paths ---
 def build_problem(num_stages: int = NUM_STAGES):
-    """The T-stage minimisation problem of the MC model (module docstring) with the MSPPy deck;
+    """The T-stage minimization problem of the MC model (module docstring) with the MSPPy deck;
     its stage costs are undiscounted (pass ``discount_factor=DISCOUNT_FACTOR`` to the optimizer).
     The inflows are ``rand("inflow_<r>")`` of ``build_process``."""
     return _build_problem(num_stages, ts=False)
@@ -338,25 +334,27 @@ def _build_problem(num_stages: int, ts: bool):
     for t in range(num_stages):
         v, gh, sp, gt, df = {}, {}, {}, {}, {}
         for i, r in enumerate(REGIONS):
-            v[r] = p.add_variable(t, "v_" + r, ub=float(D["storage_ub"][i]))
-            gh[r] = p.add_variable(t, "gh_" + r, ub=float(D["hydro_ub"][i]))
-            sp[r] = p.add_variable(t, "sp_" + r, obj=SPILL_COST)
+            v[r] = p.add_variable(t, "v_" + r, lb=0,
+                                  ub=float(D["storage_ub"][i]))
+            gh[r] = p.add_variable(t, "gh_" + r, lb=0,
+                                   ub=float(D["hydro_ub"][i]))
+            sp[r] = p.add_variable(t, "sp_" + r, lb=0, obj=SPILL_COST)
         for i, r in enumerate(REGIONS):
             gt[r] = [p.add_variable(t, "gt_%s_%d" % (r, k), lb=float(lb),
                                     ub=float(ub), obj=float(cost))
                      for k, (lb, ub, cost) in enumerate(D["thermal"][i])]
         for i, r in enumerate(REGIONS):
             dem = float(D["demand"][t % 12, i])
-            df[r] = [p.add_variable(t, "df_%s_%d" % (r, j + 1),
+            df[r] = [p.add_variable(t, "df_%s_%d" % (r, j + 1), lb=0,
                                     ub=float(depth) * dem, obj=float(cost))
                      for j, (depth, cost) in enumerate(
                          zip(D["deficit_depth"], D["deficit_cost"]))]
         f = [p.add_variable(t, "f_%s_%s" % (NODES[a], NODES[b]),
-                            ub=cap, obj=cost)
+                            lb=0, ub=cap, obj=cost)
              for a, b, cap, cost in D["arcs"]]
         if ts:
             # TS: the inflow of the month
-            a_ = {r: p.add_variable(t, "a_" + r) for r in REGIONS}
+            a_ = {r: p.add_variable(t, "a_" + r, lb=0) for r in REGIONS}
 
         # water balance: v + gh + sp - v_prev = inflow (v_prev = initial
         # storage at t = 0); the inflow is rand("inflow_<r>") (MC) or the

@@ -3,8 +3,8 @@ scripts skip a marked case folder with one notice line per case on stderr, show 
 [needs recalculation], only with --include-stale, and `time_to_target.py --target` exits with status
 1 for a marked case (stopt/sweep_nsim.sh relies on this), and that the target comes from the comparison
 runs only (tags time*, tuned*): the check runs below have better bounds and must not count. The scripts
-run as subprocesses on a temporary results folder with two cases: brazil50 (marked, a minimisation) and gas
-(not marked, a maximisation). No library is imported."""
+run as subprocesses on a temporary results folder with two cases: brazil50 (marked, a minimization) and gas
+(not marked, a maximization). No library is imported."""
 import importlib.util
 import json
 import os
@@ -88,7 +88,7 @@ class StaleMarkers(unittest.TestCase):
         p = self.run_script("harness/time_to_target.py", "--target", "brazil50", "--include-stale")
         self.assertEqual(p.returncode, 0, p.stderr)
         best, tol = self.floats(p.stdout)
-        # a minimisation: the largest lower bound of the comparison runs (not of the check runs)
+        # a minimization: the largest lower bound of the comparison runs (not of the check runs)
         self.assertAlmostEqual(best, TIME_BOUNDS["brazil50"])
         self.assertAlmostEqual(tol, 1e-3)
 
@@ -96,7 +96,7 @@ class StaleMarkers(unittest.TestCase):
         p = self.run_script("harness/time_to_target.py", "--target", "gas")
         self.assertEqual(p.returncode, 0, p.stderr)
         best, tol = self.floats(p.stdout)
-        # a maximisation: the smallest upper bound of the comparison runs (not of the check runs)
+        # a maximization: the smallest upper bound of the comparison runs (not of the check runs)
         self.assertAlmostEqual(best, TIME_BOUNDS["gas"])
         self.assertAlmostEqual(tol, 1e-4)
         self.assertEqual(p.stderr, "")

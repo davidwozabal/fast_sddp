@@ -424,7 +424,7 @@ TEST(time_series_sample_round_robin_and_bootstrap) {
     for (int i = 0; i < 3; ++i) CHECK_CLOSE(count[i] / 30000.0, 1.0 / 3.0, 0.015);
 }
 
-// ---------------------------------------------------------------- Student t, copula, combinations
+// --- Student t, copula, combinations ---
 
 namespace {
 
@@ -587,7 +587,7 @@ TEST(combined_dist) {
     CHECK_CLOSE(cov[1], 0.0, 0.02);
 }
 
-// ---------------------------------------------------------------- state space model
+// --- state space model ---
 
 TEST(state_space_linear_mean_recursion) {
     // Hidden h' = 1 + 0.5 h + N(0, 0.1^2) from h_0 = 0, so E[h_t] = 2 (1 - 0.5^t).
@@ -701,7 +701,7 @@ TEST(state_space_periodic_and_random_initial) {
     CHECK_CLOSE(m0, 5.0, 0.03);
 }
 
-// ---------------------------------------------------------------- combined process
+// --- combined process ---
 
 TEST(combined_process) {
     const int T = 5;

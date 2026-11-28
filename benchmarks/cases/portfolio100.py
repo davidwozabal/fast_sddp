@@ -39,7 +39,7 @@ CVAR_LAMBDA = 0.2
 MARKET_PATHS = K_M + 100_000 + 100_000
 MARKET_SEED = 1
 NOISE_SEED = 2
-# Bound of the future value for SDDP.jl (sddpjl/export.py; a maximisation, so an upper bound of the terminal
+# Bound of the future value for SDDP.jl (sddpjl/export.py; a maximization, so an upper bound of the terminal
 # wealth): no path can exceed 100 times the product over the stages 1 .. 12 of the largest gross return of any
 # stock at any node of the stage, 757.1 on the lattice of these seeds.
 SDDPJL_BOUND = 1.0e3
@@ -76,13 +76,13 @@ def build_problem(lib, fee=FEE):
     held = bank = None                                         # positions after trading at t - 1
     for t in range(T):
         if t == T - 1:
-            wealth = model.add_variable(t, "wealth", obj=1.0)
+            wealth = model.add_variable(t, "wealth", lb=0, obj=1.0)
             model.add_constraint(wealth == sum(gross[a] * held[a] for a in assets) + (1 + RF) * bank, "wealth")
             break
-        x_t = {a: model.add_variable(t, "x_" + a) for a in assets}
-        buy = {a: model.add_variable(t, "buy_" + a) for a in assets}
-        sell = {a: model.add_variable(t, "sell_" + a) for a in assets}
-        cash = model.add_variable(t, "bank")
+        x_t = {a: model.add_variable(t, "x_" + a, lb=0) for a in assets}
+        buy = {a: model.add_variable(t, "buy_" + a, lb=0) for a in assets}
+        sell = {a: model.add_variable(t, "sell_" + a, lb=0) for a in assets}
+        cash = model.add_variable(t, "bank", lb=0)
         for a in assets:
             carried = 0.0 if t == 0 else gross[a] * held[a]
             model.add_constraint(x_t[a] == carried + buy[a] - sell[a], "trade_" + a)

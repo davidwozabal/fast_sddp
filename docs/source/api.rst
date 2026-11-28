@@ -6,7 +6,7 @@ Everything below is available directly from the package (``from fast_sddp import
 
 .. currentmodule:: fast_sddp
 
-Modelling
+Modeling
 ---------
 
 Decision problems, variables, expressions, constraints and random coefficients

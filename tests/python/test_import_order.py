@@ -36,12 +36,12 @@ _CHILD = textwrap.dedent('''
     T, p, c, h = 4, 1.1, 0.9, 0.1
     demand = rand("D")
     model = DecisionProblem()
-    inv = [model.add_variable(0, "I")]
+    inv = [model.add_variable(0, "I", lb=0)]
     buy, sell = [None], [None]
     for t in range(1, T):
-        inv.append(model.add_variable(t, "I"))
-        buy.append(model.add_variable(t, "b"))
-        sell.append(model.add_variable(t, "s"))
+        inv.append(model.add_variable(t, "I", lb=0))
+        buy.append(model.add_variable(t, "b", lb=0))
+        sell.append(model.add_variable(t, "s", lb=0))
     model.obj = -c * inv[0] + sum(p * sell[t] - c * buy[t] - h * (inv[t - 1] - sell[t])
                                   for t in range(1, T))
     for t in range(1, T):

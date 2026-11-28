@@ -9,9 +9,7 @@
 
 namespace fsddp {
 
-// ---------------------------------------------------------------------------------------------
-// Coef
-// ---------------------------------------------------------------------------------------------
+// --- Coef ---
 
 Coef::Coef() : nodes_{Node{Op::Const, 0.0}}, root_(0) {}
 
@@ -174,9 +172,7 @@ std::string Coef::to_string(const std::vector<std::string>& names) const {
     return node_string(nodes_, root_, names);
 }
 
-// ---------------------------------------------------------------------------------------------
-// Model
-// ---------------------------------------------------------------------------------------------
+// --- Model ---
 
 Model::Model(std::string name) : name_(std::move(name)) {}
 
@@ -205,11 +201,11 @@ int Model::find_state_id(const std::string& name) const {
     return -1;
 }
 
-int Model::add_var(int stage, const std::string& name) {
+int Model::add_var(int stage, const std::string& name, double lb) {
     if (stage < 0) throw std::runtime_error(format("add_var: negative stage %d for '%s'", stage, name.c_str()));
     Var v;
     v.stage = stage;
-    v.lb = Coef::constant(0.0);
+    v.lb = Coef::constant(lb);
     v.ub = Coef::constant(kInf);
     if (name.empty()) {
         v.name = "x_" + std::to_string(vars_.size());

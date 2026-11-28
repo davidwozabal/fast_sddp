@@ -7,7 +7,7 @@ stochastic programming package of Lingquan Ding, Shabbir Ahmed and Alexander Sha
 * repository: <https://github.com/lingquant/msppy>, folder
   `doc/source/examples/hydro_thermal/data`, commit `bdb10ef7a674a673d7838c3efc7ec58c33e431aa`
   (retrieved 2026-10-18);
-* licence: BSD 3-clause, copyright (c) 2019 Lingquan Ding; `LICENSE-MSPPy` is MSPPy's licence
+* license: BSD 3-clause, copyright (c) 2019 Lingquan Ding; `LICENSE-MSPPy` is MSPPy's license
   file (`LICENSE` of the repository, renamed) and has to stay with the files;
 * citation: L. Ding, S. Ahmed and A. Shapiro, "A Python package for multi-stage stochastic
   programming", Optimization Online, 2019. MSPPy's documentation states that the example
@@ -45,7 +45,7 @@ values of `hydro.csv` equal Tables 6 and 7 of that paper.
 Some files start with a UTF-8 byte-order mark, some end their lines with CRLF, and some have
 no final newline. Python's csv module reads them all when the file is opened with `newline=""`
 and `encoding="utf-8-sig"` (as `case.py` does); `pandas.read_csv(..., encoding="utf-8-sig")`
-reads them as well. The `.gitattributes` of this folder keeps git from normalising the line
+reads them as well. The `.gitattributes` of this folder keeps git from normalizing the line
 endings, so a checkout has the same bytes. SHA-256 checksums of the copies:
 
 ```

@@ -28,7 +28,7 @@ from fast_sddp import (
     rand,
 )
 
-# ---------------------------------------------------------------- data
+# --- data ---
 T = 12          # stages 0, ..., T - 1 (five minutes each)
 Q = 0.1         # share of the charged energy that is lost
 K = 100.0       # storage capacity
@@ -38,7 +38,7 @@ S0 = 25.0       # storage before stage 0
 MU, SIGMA, PHI, P0 = 2.0, 2.0, 0.9, 20.0
 NODES = 100     # nodes per stage of the lattice
 
-# ---------------------------------------------------------------- model
+# --- model ---
 model = DecisionProblem("BatteryStorage")
 model.maximize = True
 previous = S0
@@ -50,7 +50,7 @@ for t in range(T):
     previous = s
     model.obj += rand("price") * (r - c)    # sales minus purchases
 
-# ---------------------------------------------------------------- price
+# --- price ---
 price = AutoregressiveModel(
     "price",
     initial_state=P0,
@@ -66,7 +66,7 @@ lattice = Lattice.from_process(
     seed=1,
 )
 
-# ---------------------------------------------------------------- training
+# --- training ---
 # The two variants of the benchmarks, with the seed 1. With min_iterations
 # equal to max_iterations, each runs exactly this many iterations.
 neutral = DynamicOptimizer(
