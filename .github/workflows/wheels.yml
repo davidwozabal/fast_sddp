@@ -15,6 +15,12 @@
 # expensive, macOS ten times the Linux rate, Windows twice). A manual run can
 # build a subset of the platforms (input "platforms"), e.g. from the command line:
 #   gh workflow run wheels.yml --ref <branch> -f platforms=windows
+#
+# Publishing (job publish): a tag v<version> pushed to davidwozabal/fast_sddp uploads the 25 wheels
+# and the sdist to PyPI, by trusted publishing, so no password or token is stored in the
+# repository. The tag must equal the version of python/fast_sddp/__init__.py (tag v0.1.0 for
+# __version__ = "0.1.0"). Manual runs never publish. The one-time setup on PyPI and the steps of a
+# release: docs/dev/BUILDING.md section 4.
 name: wheels
 
 on:
@@ -30,22 +36,39 @@ on:
   push:
     tags: ["v*"]
 
+# The token of the build jobs only reads the repository. The job publish gets the token of trusted
+# publishing instead (id-token: write).
+permissions:
+  contents: read
+
 jobs:
   # The build matrix: every platform, or those selected by the input "platforms" (a tag push
-  # builds everything). An unknown name fails the run instead of building nothing.
+  # builds everything). An unknown name fails the run instead of building nothing. The plan also
+  # decides whether the job publish uploads to PyPI (pypi or none) and how many wheels it expects.
   plan:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       wheels: ${{ steps.plan.outputs.wheels }}
       sdist: ${{ steps.plan.outputs.sdist }}
+      publish: ${{ steps.plan.outputs.publish }}
+      expected_wheels: ${{ steps.plan.outputs.expected_wheels }}
     steps:
+      # Only the two files the plan reads: the Python versions and the package version.
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            pyproject.toml
+            python/fast_sddp/__init__.py
+          sparse-checkout-cone-mode: false
+
       - id: plan
         shell: python
         env:
           PLATFORMS: ${{ inputs.platforms || 'all' }}
+          PUBLISH: ${{ github.event_name == 'push' && 'pypi' || 'none' }}
         run: |
-          import json, os, re, sys
+          import json, os, re, sys, tomllib
           # mimalloc (Windows wheels only, module-local; docs/dev/BUILDING.md section 5) is built
           # by before-all into its default prefix C:\coin\mimalloc and cached with Coin-OR.
           platforms = [
@@ -68,10 +91,37 @@ jobs:
                   chosen.update(hit)
           include = [p for p in platforms if p["name"] in chosen]
           print("building:", ", ".join(n for n in names if n in chosen))
+
+          # Publishing (a pushed tag): from davidwozabal/fast_sddp only, so that a tag in another
+          # copy of the repository builds without publishing, with every platform, and with the
+          # tag v<version>.
+          publish = os.environ["PUBLISH"]
+          repository = os.environ["GITHUB_REPOSITORY"]
+          if publish == "pypi" and repository != "davidwozabal/fast_sddp":
+              print(f"a tag in {repository}: building without publishing")
+              publish = "none"
+          with open("python/fast_sddp/__init__.py", encoding="utf-8") as fh:
+              version = re.search(r'^__version__ = "([^"]+)"$', fh.read(), re.M).group(1)
+          tag = os.environ["GITHUB_REF_NAME"]
+          if publish == "pypi":
+              if chosen != set(names):
+                  sys.exit("publishing needs every platform")
+              if tag != "v" + version:
+                  sys.exit(f"tag {tag} does not match __version__ = {version!r} of "
+                           f"python/fast_sddp/__init__.py, expected the tag v{version}")
+          # One wheel per platform and pattern of [tool.cibuildwheel] build (cp311-* ... cp315-*).
+          with open("pyproject.toml", "rb") as fh:
+              patterns = tomllib.load(fh)["tool"]["cibuildwheel"]["build"].split()
+          expected = len(include) * len(patterns)
+          print(f"publishing to PyPI: version {version}, {expected} wheels and the sdist"
+                if publish == "pypi" else "publishing: none")
+
           with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
               fh.write("matrix=" + json.dumps({"include": include}) + "\n")
               fh.write("wheels=" + ("true" if include else "false") + "\n")
               fh.write("sdist=" + ("true" if "sdist" in chosen else "false") + "\n")
+              fh.write(f"publish={publish}\n")
+              fh.write(f"expected_wheels={expected}\n")
 
   wheels:
     name: wheels ${{ matrix.name }}
@@ -141,9 +191,53 @@ jobs:
           python-version: "3.12"
       - name: Build sdist
         run: |
-          python -m pip install build
+          python -m pip install build twine
           python -m build --sdist --outdir dist
+      # The metadata check that PyPI makes before it accepts a file. Every run with the sdist
+      # makes it, not only releases.
+      - name: Check sdist
+        run: python -m twine check --strict dist/*
       - uses: actions/upload-artifact@v7
         with:
           name: sdist
           path: dist/*.tar.gz
+
+  # Uploads the wheels and the sdist of a pushed tag to PyPI by trusted publishing: PyPI accepts
+  # the files because the job's OIDC token says that they come from wheels.yml of
+  # davidwozabal/fast_sddp in the environment pypi, the publisher registered for the project. The
+  # job runs only when every wheel job and the sdist job succeeded, and it uploads nothing unless
+  # all wheels and the sdist are there. A required reviewer of the environment pypi (Settings ->
+  # Environments) makes the job wait for an approval.
+  publish:
+    name: publish to PyPI
+    needs: [plan, wheels, sdist]
+    if: needs.plan.outputs.publish == 'pypi'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/fast-sddp
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check the files
+        shell: bash
+        env:
+          EXPECTED: ${{ needs.plan.outputs.expected_wheels }}
+        run: |
+          ls -l dist
+          wheels=$(find dist -maxdepth 1 -type f -name '*.whl' | wc -l)
+          sdists=$(find dist -maxdepth 1 -type f -name '*.tar.gz' | wc -l)
+          others=$(find dist -mindepth 1 ! -name '*.whl' ! -name '*.tar.gz' | wc -l)
+          echo "$wheels wheels (expected $EXPECTED), $sdists sdist, $others other files"
+          if [ "$wheels" -ne "$EXPECTED" ] || [ "$sdists" -ne 1 ] || [ "$others" -ne 0 ]; then
+            echo "not uploading: expected $EXPECTED wheels, 1 sdist and nothing else" >&2
+            exit 1
+          fi
+
+      # Checks the metadata of every file again (twine check) before the upload.
+      - uses: pypa/gh-action-pypi-publish@release/v1

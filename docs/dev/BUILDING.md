@@ -459,7 +459,9 @@ Three workflows in `.github/workflows/`:
   of `linux-x86_64`, `linux-aarch64`, `macos-arm64`, `macos-x86_64`, `windows-amd64` and `sdist`,
   separated by commas or spaces): `gh workflow run wheels.yml --ref <branch> -f platforms=windows`
   tests a Windows fix without starting the other runners. A first job (`plan`) turns the input
-  into the matrix, so unselected platforms cost nothing.
+  into the matrix, so unselected platforms cost nothing. The sdist job checks the metadata with
+  `twine check --strict`, the check PyPI makes before it accepts a file. A tag pushed to
+  `davidwozabal/fast_sddp` also uploads the wheels and the sdist to PyPI (job `publish`, below).
 * `docs.yml` — builds the Sphinx documentation and publishes it to GitHub Pages
   (<https://davidwozabal.github.io/fast_sddp/>). Runs on every push to `main` and on demand (see
   `docs/dev/DOCUMENTATION.md`).
@@ -482,19 +484,59 @@ choose **wheels** (or **ci**) in the list on the left, click **Run workflow** (t
 list), pick the branch and confirm with the green **Run workflow** button. When the run has finished,
 open it; the artifacts are listed at the bottom of the summary page and download as zip files.
 
-Release: `git tag v0.1.0 && git push origin v0.1.0` starts `wheels.yml` for that tag. Publishing to
-PyPI is not automated; upload the downloaded wheels and sdist with `twine upload` (or add a job with
-`pypa/gh-action-pypi-publish` and trusted publishing once the project is public).
-
 Linux aarch64 uses the native `ubuntu-24.04-arm` runner. If that runner is not available to the
 repository, replace it with `ubuntu-latest` and emulation: add a step
 `uses: docker/setup-qemu-action@v4` with `platforms: arm64` before cibuildwheel and set
 `CIBW_ARCHS_LINUX: aarch64` (several times slower).
 
-The actions are on their current major versions, all of which run on Node 24 (checkout v7,
-setup-python v7, cache v6, upload-artifact v7, upload-pages-artifact v5, deploy-pages v5); GitHub
-marks actions on older Node versions as deprecated in the run annotations, which is the signal to
-move to the next major version (`gh api repos/actions/<name>/releases/latest`).
+The actions are on their current major versions, all of which run on Node 24: checkout v7,
+setup-python v7, cache v6, upload-artifact v7, download-artifact v8, upload-pages-artifact v5 and
+deploy-pages v5. GitHub marks actions on older Node versions as deprecated in the run
+annotations, which is the signal to move to the next major version
+(`gh api repos/actions/<name>/releases/latest`). `pypa/gh-action-pypi-publish` is used at its
+branch `release/v1`, as its documentation recommends.
+
+### Publishing on PyPI
+
+The job `publish` of `wheels.yml` uploads the wheels and the sdist of a pushed tag `v<version>` to
+PyPI by trusted publishing. PyPI accepts the files because the job's OIDC token says that they come
+from the workflow `wheels.yml` of `davidwozabal/fast_sddp` in the environment `pypi`. No password or
+token is stored on GitHub. Before the upload, the workflow checks three things:
+
+1. The run is in `davidwozabal/fast_sddp`. A tag in another copy of the repository builds the
+   wheels without publishing them.
+2. The tag equals `__version__` of `python/fast_sddp/__init__.py`, so `v0.1.0` for `0.1.0`.
+   Otherwise the plan job stops the run before any build.
+3. Every wheel job and the sdist job succeeded, and all 25 wheels and the sdist are there.
+   Otherwise nothing is uploaded.
+
+The action `pypa/gh-action-pypi-publish` checks the metadata once more (`twine check`) and uploads
+the files. PyPI takes a file name only once, even after a deletion, so a version can be uploaded
+only once. There is no dry run on TestPyPI, which needs an account of its own. The full wheel run
+before the tag (release step 2) and the `twine check` of every sdist job take its place.
+
+One-time setup on PyPI, by the owner of the account:
+
+1. Log in at <https://pypi.org/manage/account/publishing/> (two-factor authentication on, email
+   address verified).
+2. Add a pending publisher of type GitHub: PyPI project name `fast_sddp`, owner and repository
+   those of `davidwozabal/fast_sddp`, workflow `wheels.yml`, environment `pypi`. The first upload
+   creates the project and turns the pending publisher into its publisher.
+3. Optional: a required reviewer for the environment `pypi` (GitHub: Settings -> Environments ->
+   `pypi`), so that the job `publish` waits for an approval in the run. Without it GitHub creates
+   the environment at the first run.
+
+A release:
+
+1. Set the version in `python/fast_sddp/__init__.py`. The README is also the project description
+   on PyPI, so a change of it reaches PyPI only with a release.
+2. Commit and push. Then run all wheels once by hand at that commit:
+   `gh workflow run wheels.yml --repo davidwozabal/fast_sddp --ref main`.
+3. When that run is green, tag the commit in the public clone and push the tag: `git tag v0.1.0`,
+   `git push origin v0.1.0`. The run of the tag builds everything again and then uploads it.
+4. Check the release with `python3 -m pip install fast_sddp` in a new environment, then make the
+   GitHub release of the tag (`gh release create v0.1.0`), which Zenodo archives when the
+   repository is switched on in Zenodo.
 
 ## 5. Performance-relevant build choices
 

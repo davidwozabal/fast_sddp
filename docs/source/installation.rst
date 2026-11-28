@@ -17,30 +17,23 @@ newer (arm64, x86_64) or Windows (x86_64).
 Binary wheels
 -------------
 
-Binary wheels are built for every supported platform and Python version by the ``wheels``
-workflow of the repository (``.github/workflows/wheels.yml``), with Clp linked statically and
-the fastest build of the platform (link-time and profile-guided optimization, see
-``docs/dev/BUILDING.md``). Once the package is published on PyPI, install it with
+PyPI has binary wheels for every supported platform and Python version:
 
 .. code-block:: bash
 
    python3 -m pip install fast_sddp
 
-Until then, install it from the repository, which builds it from source (below):
+The ``wheels`` workflow of the repository (``.github/workflows/wheels.yml``) builds them with Clp
+linked statically and the fastest build of the platform (link-time and profile-guided
+optimization, see ``docs/dev/BUILDING.md``). The wheels are compiled for the baseline of their
+platform (no ``-march=native``). Machine-tuned builds are made from source (below).
+
+The newest code of the repository, which may be ahead of the release on PyPI, installs from
+source (below):
 
 .. code-block:: bash
 
    python3 -m pip install git+https://github.com/davidwozabal/fast_sddp.git
-
-or download the wheel for your platform from the artifacts of a ``wheels`` workflow run (this
-needs a GitHub account) and install the file:
-
-.. code-block:: bash
-
-   python3 -m pip install fast_sddp-0.1.0-cp312-cp312-manylinux_2_28_x86_64.whl
-
-The wheels are compiled for the baseline of their platform (no ``-march=native``). Machine-tuned
-builds are made from source (below).
 
 Building from source
 --------------------

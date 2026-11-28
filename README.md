@@ -8,9 +8,17 @@ guide, tutorials and the API reference of every class).
 
 ## Installation
 
-fast_sddp needs Python 3.11 to 3.15 on Linux, macOS or Windows. pip installs its Python dependencies
-(NumPy, pandas and matplotlib). The package is not on PyPI yet. Until then, install it from this
-repository:
+fast_sddp needs Python 3.11 to 3.15 on Linux, macOS or Windows. Install it from PyPI:
+
+```bash
+python3 -m pip install fast_sddp
+```
+
+pip installs its Python dependencies (NumPy, pandas and matplotlib). PyPI has wheels for Linux
+(x86_64 and aarch64, glibc 2.28 or newer), macOS 11 or newer (arm64 and x86_64) and Windows
+(x86_64). They contain the compiled extension with Clp, so no compiler is needed.
+
+The newest code of this repository, which may be ahead of the release on PyPI, installs with
 
 ```bash
 python3 -m pip install git+https://github.com/davidwozabal/fast_sddp.git
@@ -26,9 +34,13 @@ python3 -m pip install .
 
 Both build the package from source. The first build compiles the versions of CoinUtils and Clp
 pinned in `build/coin_versions.txt` into `.coin/`, which takes about a minute, and links them
-statically into the extension. On macOS and Linux it then makes the profile of the profile-guided
-build, which takes a few more minutes. It needs a C/C++ compiler, `make`, `tar` and `curl`
-(Windows: Visual Studio 2019 or newer with its C++ workload). `docs/source/installation.rst` lists
+statically into the extension. With clang (clang-cl on Windows) it then makes the profile of the
+profile-guided build, which takes a few more minutes.
+
+The build needs a C/C++ compiler, `make`, `tar` and `curl`. On Windows it needs Visual Studio 2019
+or newer with its C++ workload and a CMake that knows that Visual Studio version. With the clang
+components of Visual Studio it compiles with clang-cl, without them with MSVC, whose LP solves are
+slower. The [installation page](https://davidwozabal.github.io/fast_sddp/installation.html) lists
 the options of the build.
 
 ## Quick start
@@ -142,7 +154,8 @@ long instead of a few minutes.
 
 ## License
 
-fast_sddp is licensed under the MIT License ([LICENSE](LICENSE)). The wheels contain Clp and
-CoinUtils (Eclipse Public License), pybind11 and, on Windows, mimalloc.
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists them with their licenses and where to obtain
-their source code.
+fast_sddp is licensed under the MIT License
+([LICENSE](https://github.com/davidwozabal/fast_sddp/blob/main/LICENSE)). The wheels contain Clp
+and CoinUtils (Eclipse Public License), pybind11 and, on Windows, mimalloc.
+[THIRD_PARTY_NOTICES.md](https://github.com/davidwozabal/fast_sddp/blob/main/THIRD_PARTY_NOTICES.md)
+lists them with their licenses and where to obtain their source code.

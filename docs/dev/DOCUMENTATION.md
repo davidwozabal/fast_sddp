@@ -106,5 +106,4 @@ workflow). The public repository has Pages enabled with Settings -> Pages -> Bui
 `[project.urls]` in `pyproject.toml` link to the site, so that PyPI will too.
 
 Still to do: a `pull_request` trigger of the build job (without the deploy job) would catch
-documentation warnings in review, and the installation instructions for downloaded wheels in
-`docs/source/installation.rst` are to be replaced once the wheels are on PyPI.
+documentation warnings in review.
