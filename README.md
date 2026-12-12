@@ -9,7 +9,8 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2612.08576">Paper (arXiv:2612.08576)</a> |
   <a href="https://davidwozabal.github.io/fast_sddp/">Documentation</a> |
-  <a href="https://pypi.org/project/fast-sddp/">PyPI</a>
+  <a href="https://pypi.org/project/fast-sddp/">PyPI</a> |
+  <a href="https://doi.org/10.5281/zenodo.25121810">Zenodo</a>
 </p>
 
 <samp>fast_sddp</samp> is an open-source library for stochastic dual dynamic programming (SDDP), the
@@ -183,6 +184,11 @@ If you use <samp>fast_sddp</samp> in your work, please cite the paper:
   url           = {https://arxiv.org/abs/2612.08576}
 }
 ```
+
+The code that matches the paper is release 0.1.1. It is archived on Zenodo with the DOI
+[10.5281/zenodo.25121811](https://doi.org/10.5281/zenodo.25121811). The DOI
+[10.5281/zenodo.25121810](https://doi.org/10.5281/zenodo.25121810) stands for all releases and
+resolves to the newest one.
 
 ## License
 
