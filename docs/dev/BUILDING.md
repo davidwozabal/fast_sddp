@@ -538,7 +538,8 @@ A release:
    `git push origin v0.1.0`. The run of the tag builds everything again and then uploads it.
 4. Check the release with `python3 -m pip install fast_sddp` in a new environment, then make the
    GitHub release of the tag (`gh release create v0.1.0`), which Zenodo archives when the
-   repository is switched on in Zenodo.
+   repository is switched on in Zenodo. Zenodo takes the title, the author, the license and the
+   keywords from `CITATION.cff`, and the version and the date from the release.
 
 ## 5. Performance-relevant build choices
 

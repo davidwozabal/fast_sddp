@@ -1,0 +1,40 @@
+# Citation metadata of fast_sddp. GitHub reads it for "Cite this repository", and Zenodo reads it
+# when it archives a GitHub release. The version and the release date are left out on purpose:
+# Zenodo takes both from the release, so they cannot disagree with it.
+cff-version: 1.2.0
+message: "If you use fast_sddp in your work, please cite the paper given as preferred citation."
+type: software
+title: "fast_sddp: A Fast and Reliable Open-Source SDDP Library for Markovian Stochastic Programs"
+abstract: >-
+  fast_sddp is an open-source library for stochastic dual dynamic programming (SDDP), the method
+  of choice for multi-stage stochastic programs with many stages. It solves linear problems with
+  Markovian uncertainty represented by scenario lattices. Its core is written in C++ and uses the
+  free LP solver Clp, and a modeling language in Python hides the complexities of the
+  decomposition from the user.
+authors:
+  - given-names: David
+    family-names: Wozabal
+    orcid: "https://orcid.org/0000-0002-6656-9529"
+license: MIT
+repository-code: "https://github.com/davidwozabal/fast_sddp"
+url: "https://davidwozabal.github.io/fast_sddp/"
+keywords:
+  - stochastic dual dynamic programming
+  - SDDP
+  - multi-stage stochastic programming
+  - scenario lattices
+  - Markov chains
+  - linear programming
+  - Python
+  - C++
+preferred-citation:
+  type: article
+  authors:
+    - given-names: David
+      family-names: Wozabal
+      orcid: "https://orcid.org/0000-0002-6656-9529"
+  title: "fast_sddp: A Fast and Reliable Open-Source SDDP Library for Markovian Stochastic Programs"
+  journal: "arXiv preprint arXiv:2612.08576"
+  year: 2026
+  doi: "10.48550/arXiv.2612.08576"
+  url: "https://arxiv.org/abs/2612.08576"
