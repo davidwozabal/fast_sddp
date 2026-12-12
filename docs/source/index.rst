@@ -1,7 +1,7 @@
-fast_sddp
-=========
+:tt:`fast_sddp`
+===============
 
-**fast_sddp** solves multistage stochastic linear programs with stochastic dual dynamic programming
+:tt:`fast_sddp` solves multistage stochastic linear programs with stochastic dual dynamic programming
 (SDDP) on scenario lattices (also called Markov-chain SDDP). The random data of the problem follow a
 Markov process, for example an autoregressive model of prices or inflows.
 
@@ -9,6 +9,10 @@ The process is discretized into a lattice, and SDDP computes one piecewise-linea
 lattice node (one per stage when the process is stagewise independent). The result is a policy that
 can be evaluated at any state and simulated on the lattice, on the continuous process or on
 historical data.
+
+The paper `fast_sddp: A Fast and Reliable Open-Source SDDP Library for Markovian Stochastic
+Programs <https://arxiv.org/abs/2612.08576>`_ describes the design of the library and compares it
+with SDDP.jl, MSPPy and StOpt. "The paper" in this documentation refers to it.
 
 The numerical core is written in C++ on the Clp dual simplex solver (linked statically) and runs
 multi-threaded with results that do not depend on the number of threads. The Python package

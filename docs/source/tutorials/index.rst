@@ -6,7 +6,7 @@ shared with other jobs (times depend on the machine and its load). Every tutoria
 link in its introduction, and the notebooks are also in ``docs/source/tutorials/`` of the
 repository.
 
-All of them need fast_sddp, matplotlib and pandas. Two need more:
+All of them need :tt:`fast_sddp`, matplotlib and pandas. Two need more:
 
 1. :doc:`hydro_from_data` needs polars and the data in ``cases/brazil/data/`` of the repository,
    the example data of MSPPy. Run it from ``docs/source/tutorials/`` of a checkout, or set

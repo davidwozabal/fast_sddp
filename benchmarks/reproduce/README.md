@@ -6,9 +6,9 @@ and compares the new runs with the stored ones in `../results_m1/`.
 
 ## What a rerun repeats
 
-1. fast_sddp is deterministic. For a given seed, a run repeats bit for bit the bound of every iteration, the cuts, the
+1. <samp>fast_sddp</samp> is deterministic. For a given seed, a run repeats bit for bit the bound of every iteration, the cuts, the
    LP solves, the stops of the convergence check and the policy values, for any number of threads. This holds on the
-   same kind of machine with the same build of fast_sddp and Clp, and with per-node bases (the default). Other
+   same kind of machine with the same build of <samp>fast_sddp</samp> and Clp, and with per-node bases (the default). Other
    processors, compilers or operating systems can round differently, and over thousands of iterations such
    differences can reach later digits.
 2. The stored runs were made from 2026-10-20 to 2026-11-18, each with the version of the library of its day (the
@@ -23,7 +23,7 @@ and compares the new runs with the stored ones in `../results_m1/`.
       columns of `tab:ablation`
    3. SDDP.jl with several threads, whose threads take the iterations as they finish, so a seed does not fix its
       results, and StOpt, whose OpenMP threads do the same
-   4. the ablation runs of fast_sddp without per-node bases (`pnb0`), where every solve starts from the basis that its
+   4. the ablation runs of <samp>fast_sddp</samp> without per-node bases (`pnb0`), where every solve starts from the basis that its
       thread last held. On gas storage their bounds differed from the stored ones by up to 6 % in early iterations
       and by about 2e-6 (relative) at the end.
    5. peak memory
@@ -33,11 +33,11 @@ and compares the new runs with the stored ones in `../results_m1/`.
 | step | runs | tables and figures | time on the M1 |
 |---|---|---|---|
 | `data` | lattices, evaluation paths and per-node exports of 15 cases | all | minutes |
-| `timing` | the variants' iteration counts: fast_sddp with 4 and 1 threads and SDDP.jl with Gurobi and HiGHS, seeds 1 to 3, MSPPy, StOpt's sweeps over the number of forward paths | `tab:ttt`, the times of `tab:app_fixed`, the common value of `tab:ablation` | about 8 h |
+| `timing` | the variants' iteration counts: <samp>fast_sddp</samp> with 4 and 1 threads and SDDP.jl with Gurobi and HiGHS, seeds 1 to 3, MSPPy, StOpt's sweeps over the number of forward paths | `tab:ttt`, the times of `tab:app_fixed`, the common value of `tab:ablation` | about 8 h |
 | `fixed` | the iterations of `tab:app_fixed` with the peak memory, and the portfolio case with 1,000 nodes per stage | the memory and the Portfolio row of `tab:app_fixed` | about 3 h |
 | `budget` | training for 300 s to one hour, and the runs of SDDP.jl and MSPPy on Brazil SA100 without a memory guard, cut at 14 GB of footprint | `fig:bounds`, the reference of `tab:policy`, K = 1,000 in `tab:app_scaling` | about 11 h |
 | `policy` | training paused at two checkpoints, where the policy is evaluated on the 2,000 common paths | `tab:policy`, `fig:bounds` (SDDP.jl) | about 7 h |
-| `ablation` | fast_sddp with one design choice changed | `tab:ablation` | about 35 min |
+| `ablation` | <samp>fast_sddp</samp> with one design choice changed | `tab:ablation` | about 35 min |
 | `scaling` | Brazil 120 with 10 to 1,000 nodes per stage, and with 1, 2, 4 and 8 threads | `tab:app_scaling` | about 1 h |
 | `cv` | the convergence check with and without the control variate, seeds 1 to 10 (Brazil 120 and K = 1,000: 1 to 3) | `tab:cv` | about 2 days |
 | `quickstart` | the listing of Section 3.7 | `fig:quickstart` | seconds |
@@ -89,7 +89,7 @@ python3 benchmarks/reproduce/compare.py --tables          # benchmarks/results_r
 2. The time ratio of the rerun to the stored run.
 3. One line per run that differs, with the first quantity that differs and the largest relative difference of the
    bounds. Runs that are not expected to repeat are marked: time budgets, checkpoints, SDDP.jl with several threads,
-   StOpt, and fast_sddp without per-node bases with several threads.
+   StOpt, and <samp>fast_sddp</samp> without per-node bases with several threads.
 4. With `--tables`, every cell of the six tables that differs.
 
 ## Differences from the paper's runs

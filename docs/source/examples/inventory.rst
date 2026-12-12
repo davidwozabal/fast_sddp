@@ -209,7 +209,7 @@ outcomes (:math:`\alpha = 0.1`). On the lattice, :math:`\rho_t` weights the
 successors of a node of stage :math:`t-1` with their transition
 probabilities.
 
-fast_sddp counts each term of the objective in the stage of its variable,
+:tt:`fast_sddp` counts each term of the objective in the stage of its variable,
 so :math:`-h\, I_{t-1}` counts in stage :math:`t-1`. This changes neither
 the expected profit nor the nested risk measure, since
 :math:`\rho_t[Z + y] = \rho_t[Z] + y` for every :math:`y` that is known at
@@ -264,7 +264,7 @@ Step by step:
 Running the script
 ------------------
 
-From the repository root, with fast_sddp installed:
+From the repository root, with :tt:`fast_sddp` installed:
 
 .. code-block:: bash
 
@@ -362,7 +362,7 @@ The discount factor 1 is the default. The harness in
 1. ``prepare.py`` builds the lattice with ``build_lattice`` and writes it
    with :meth:`~fast_sddp.Lattice.save`, together with 2,000 paths of the
    lattice (seed 7). The policies of all libraries are evaluated on these
-   paths, those of fast_sddp with
+   paths, those of :tt:`fast_sddp` with
    :meth:`~fast_sddp.Policy.simulate_paths`.
 2. ``run.py`` reads the lattice with :meth:`~fast_sddp.Lattice.load`,
    builds the problem with ``build_problem`` and trains with

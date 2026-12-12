@@ -370,7 +370,7 @@ Step by step:
 Running the script
 ------------------
 
-From the repository root, with fast_sddp installed:
+From the repository root, with :tt:`fast_sddp` installed:
 
 .. code-block:: bash
 
@@ -454,7 +454,7 @@ The harness in ``benchmarks/harness/`` runs a variant in two steps:
 1. ``prepare.py`` builds the lattice with ``build_lattice`` and writes it
    with :meth:`~fast_sddp.Lattice.save`, together with 2,000 paths of the
    lattice (seed 7). The policies of all libraries are evaluated on these
-   common paths, those of fast_sddp with
+   common paths, those of :tt:`fast_sddp` with
    :meth:`~fast_sddp.Policy.simulate_paths`.
 2. ``run.py`` reads the lattice with :meth:`~fast_sddp.Lattice.load`,
    builds the problem with ``build_problem`` and trains with

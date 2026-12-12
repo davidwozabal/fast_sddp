@@ -12,7 +12,7 @@ This page documents the case as the benchmarks ran it, with the model, the
 return process, the lattice and the risk measure of the benchmark case
 ``benchmarks/cases/portfolio100_m20_i50.py``. The case shows random returns
 in the constraint matrix, a resource state of 101 variables, a process
-simulated outside fast_sddp, and a lattice that is the product of two
+simulated outside :tt:`fast_sddp`, and a lattice that is the product of two
 independent lattices.
 
 The tutorial :doc:`../tutorials/portfolio` treats the same model in depth:
@@ -180,7 +180,7 @@ distribution of the next market return. The market state of stage
 ``r_M`` and ``s2``. With the idiosyncratic returns, named
 ``eps_<ticker>``, the state of the process has 102 variables.
 
-fast_sddp has no GARCH process. The function ``simulate_market`` of the
+:tt:`fast_sddp` has no GARCH process. The function ``simulate_market`` of the
 script simulates the market state with numpy, as MSPPy's generator does,
 and the lattice is built from these paths. The idiosyncratic returns need
 no process: they are drawn directly as the nodes of a lattice.
@@ -385,7 +385,7 @@ Step by step:
 Running the script
 ------------------
 
-From the repository root, with fast_sddp installed:
+From the repository root, with :tt:`fast_sddp` installed:
 
 .. code-block:: bash
 
@@ -422,7 +422,7 @@ Output
      mean of the lowest 25 %: 99.89
      bank only: 100.60
 
-These numbers come from one build of fast_sddp on an Apple M1. Other
+These numbers come from one build of :tt:`fast_sddp` on an Apple M1. Other
 builds round differently in the last digits: another compiler, other
 optimization flags, another profile of the profile-guided optimization or
 another processor. Over 50 iterations these differences grow.

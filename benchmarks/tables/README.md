@@ -55,7 +55,7 @@ python -I benchmarks/tables/tab_ablation.py --notes         # also shared agains
 4. Medians over the runs. Rounding is half up, so a median of ten seeds that ends in .5 rounds up (310.5 to 311).
 5. `{,}` is the thousands separator where the paper uses one (tab:cv, the K column of tab:app_scaling).
 6. Commit, dirty flag and date are the `provenance` of the result files, which `--provenance` prints. The commits are those of the
-   development history of fast_sddp, which is not public. The dates below are those of the runs.
+   development history of <samp>fast_sddp</samp>, which is not public. The dates below are those of the runs.
 
 ## tab:ttt (`tab_ttt.py`)
 
@@ -70,10 +70,10 @@ Definitions (those of `harness/time_to_target.py --with-build --compact`):
 
 1. Common value: the tightest final bound of all these files of the case and variant (the minimum, the cases maximize).
 2. Time of a run: the seconds of the first summary row within 1e-3 |common value| of the common value, plus `t_build`, plus
-   `t_lattice` where present (fast_sddp).
+   `t_lattice` where present (<samp>fast_sddp</samp>).
 3. Seconds of a configuration: the median over its runs.
-4. fast_sddp columns: seconds, printed as `time_to_target.py` prints them: three decimals below 1, two from 1, one from 10.
-5. SDDP.jl and StOpt: multiples of fast_sddp with 4 threads. MSPPy: a multiple of fast_sddp with 1 thread. One decimal.
+4. <samp>fast_sddp</samp> columns: seconds, printed as `time_to_target.py` prints them: three decimals below 1, two from 1, one from 10.
+5. SDDP.jl and StOpt: multiples of <samp>fast_sddp</samp> with 4 threads. MSPPy: a multiple of <samp>fast_sddp</samp> with 1 thread. One decimal.
 6. StOpt: the number of paths n > 1 with the shortest time (ties go to the tighter final bound), in brackets. With CVaR the cell
    is "--".
 
@@ -87,7 +87,7 @@ Files: `<case>/neutral/` of brazil_small (checkpoints 60 and 300 s), brazil50 (3
    2. `sddpjl_highs_t4_policy_s1` (not on SA100) and `sddpjl_gurobi_t4_policy_s1`: 2026-11-05.
 2. Reference candidates: every file of the case whose tag starts with `budget<s>`, `policy`, `time1_nsim` or `pilot<s>`, 50 files
    in all.
-   1. fast_sddp and MSPPy budget runs: 2026-10-27/28 and 2026-10-29/30.
+   1. <samp>fast_sddp</samp> and MSPPy budget runs: 2026-10-27/28 and 2026-10-29/30.
    2. SDDP.jl budget runs: derived from its policy runs.
    3. StOpt: 2026-10-21/22 and 2026-10-29/30.
 
@@ -146,22 +146,23 @@ Peak memory is `driver.peak_footprint_mb`, the peak physical footprint that `/us
 2. A seed without such a run uses its run with tag `mem_s<seed>`: 2026-11-06/07. That is
    seed 1 of SDDP.jl and MSPPy on Brazil 120 neutral, Brazil SA100 and Portfolio with 100 nodes.
 3. Portfolio row: `fix100_s*`.
-4. Memory columns: fast_sddp with 4 threads, SDDP.jl with Gurobi, MSPPy.
+4. Memory columns: <samp>fast_sddp</samp> with 4 threads, SDDP.jl with Gurobi, MSPPy.
 
 Definitions:
 
-1. Iterations: those of fast_sddp's runs. SDDP.jl runs three more.
+1. Iterations: those of <samp>fast_sddp</samp>'s runs. SDDP.jl runs three more.
 2. Seconds: the median of `t_solve`, formatted as in tab:ttt.
-3. LP solves: the median over fast_sddp's 4-thread runs of `total_solves / t_solve`, in thousands.
+3. LP solves: the median over <samp>fast_sddp</samp>'s 4-thread runs of `total_solves / t_solve`, in
+   thousands.
 4. Memory: the median footprint in MB. Integers, no thousands separator.
 
 ## tab:app_scaling (`tab_app_scaling.py`)
 
 Left part, Brazil 120 risk neutral, 4 threads, seconds per iteration:
 
-1. fast_sddp, K = 10 to 500: `brazil50_k<K>/neutral/fast_t4_scale_s1`, or `brazil50/neutral/` for K = 50, 100 iterations,
+1. <samp>fast_sddp</samp>, K = 10 to 500: `brazil50_k<K>/neutral/fast_t4_scale_s1`, or `brazil50/neutral/` for K = 50, 100 iterations,
    `t_solve / iterations`. 2026-10-30.
-2. fast_sddp, K = 1,000: `brazil_k1000/neutral/fast_t4_budget3600_s1`, the seconds of its summary row of iteration 100, divided
+2. <samp>fast_sddp</samp>, K = 1,000: `brazil_k1000/neutral/fast_t4_budget3600_s1`, the seconds of its summary row of iteration 100, divided
    by 100. 2026-10-30.
 3. SDDP.jl with Gurobi, K = 10, 50, 200: `batch7_repeat/<case>/neutral/sddpjl_gurobi_t4_scale_s1`, 53 iterations,
    `t_solve / iterations`. The repeat on the idle machine of 2026-11-05.
@@ -173,7 +174,7 @@ Left part, Brazil 120 risk neutral, 4 threads, seconds per iteration:
    - The cell prints the paper's claim of 45 minutes, "> 2,700", which this run was made to check.
    - If the log showed an iteration ending earlier, the cell would be its time instead.
 5. Formats:
-   - fast_sddp: three decimals below 1, two from 1 on.
+   - <samp>fast_sddp</samp>: three decimals below 1, two from 1 on.
    - SDDP.jl: two decimals, with at least two significant digits (0.065).
 
 Right part: the speed-up `t_solve(1 thread) / t_solve(n threads)`, two decimals, from
@@ -183,9 +184,9 @@ the runs with 1, 2, 4 and 8 threads of a case are not bit-identical, the claim o
 `--notes` adds the numbers of the Appendix B text, as LaTeX comments:
 
 1. Seconds per iteration: 0.022, 0.60 and 1.2.
-2. SDDP.jl over fast_sddp: 3.0 and 9.9.
+2. SDDP.jl over <samp>fast_sddp</samp>: 3.0 and 9.9.
 3. SDDP.jl at K = 1,000: top's memory figure 48 GB at the start of the training and 64 GB at the stop (the paper's "about 60 GB").
-4. fast_sddp at K = 1,000 after one hour: 7,091 MB = 6.9 GB, from `brazil_k1000/neutral/fast_t4_b11_budget3600_s1` (2026-11-15).
+4. <samp>fast_sddp</samp> at K = 1,000 after one hour: 7,091 MB = 6.9 GB, from `brazil_k1000/neutral/fast_t4_b11_budget3600_s1` (2026-11-15).
 5. Four threads reduce the training time by factors of 2.4 to 3.1 (2.37 to 3.10).
 
 ## tab:ablation (`tab_ablation.py`)

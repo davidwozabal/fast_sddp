@@ -12,7 +12,7 @@ demand process, the lattice and the risk measures of the benchmark case
 ``benchmarks/cases/aggregate.py``.
 
 The case shows a decision of the first stage, the capacity, that limits
-every later stage. fast_sddp carries it from stage to stage as a resource.
+every later stage. :tt:`fast_sddp` carries it from stage to stage as a resource.
 The demand depends on the demand of the previous stage, so every node of
 the lattice has transition probabilities and a value function of its own.
 
@@ -79,7 +79,7 @@ with the lower bound
 no upper bound. The resource state consists
 of the stock :math:`I_t` and the capacity :math:`C`. The capacity belongs
 to stage 0, but it appears in the constraint :math:`x_t \le C` of every
-later stage. fast_sddp therefore carries it from stage to stage, and the
+later stage. :tt:`fast_sddp` therefore carries it from stage to stage, and the
 value functions are functions of :math:`(I_t, C)`.
 
 Random data
@@ -290,7 +290,7 @@ Step by step:
 Running the script
 ------------------
 
-From the repository root, with fast_sddp installed:
+From the repository root, with :tt:`fast_sddp` installed:
 
 .. code-block:: bash
 
@@ -377,7 +377,7 @@ The discount factor 1 is the default. The harness in
 1. ``prepare.py`` builds the lattice with ``build_lattice`` and writes it
    with :meth:`~fast_sddp.Lattice.save`, together with 2,000 paths of the
    lattice (seed 7). The policies of all libraries are evaluated on these
-   paths, those of fast_sddp with
+   paths, those of :tt:`fast_sddp` with
    :meth:`~fast_sddp.Policy.simulate_paths`.
 2. ``run.py`` reads the lattice with :meth:`~fast_sddp.Lattice.load`,
    builds the problem with ``build_problem`` and trains with

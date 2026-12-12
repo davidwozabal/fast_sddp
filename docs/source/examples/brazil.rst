@@ -484,7 +484,7 @@ its highest outcomes of probability :math:`\alpha`, the upper tail of the costs.
 The stage problems
 ------------------
 
-fast_sddp solves :eq:`brazil-multistage`, or its variant with :eq:`brazil-nested`, for inflows
+:tt:`fast_sddp` solves :eq:`brazil-multistage`, or its variant with :eq:`brazil-nested`, for inflows
 that follow a lattice, a Markov chain with :math:`K_t` nodes in stage :math:`t`
 (:math:`K_0 = 1`). Node :math:`i` of stage :math:`t` has the
 inflow vector :math:`\xi_{t,i} \in \Rd^4`, and :math:`p_{t+1,ii'}` is the probability that node
@@ -821,7 +821,7 @@ The inflow process and the lattice (docstrings left out):
    :lines: 1-3,6-
 
 Brazil 120 as the benchmarks train it, risk neutral with seed 1, in a Python session started in
-``cases/brazil/`` of the repository (``case.py`` imports fast_sddp from ``python/`` of the
+``cases/brazil/`` of the repository (``case.py`` imports :tt:`fast_sddp` from ``python/`` of the
 repository, so the package has to be installed editable, see `Running the case`_):
 
 .. code-block:: python
@@ -876,7 +876,7 @@ The variant with the nested risk measure adds :paramref:`risk_measure="nested_cv
 Running the case
 ----------------
 
-``cases/brazil/run.py`` trains and evaluates the case. ``case.py`` imports fast_sddp from
+``cases/brazil/run.py`` trains and evaluates the case. ``case.py`` imports :tt:`fast_sddp` from
 ``python/`` of the repository, so the compiled extension must be there. The editable install of
 :doc:`../installation` puts it there. From the repository root:
 
@@ -974,8 +974,8 @@ the forward path of every iteration, both discounted), ``py_<tag>_eval.npz`` (th
 ``py_<tag>_timing.json`` (times, memory, summary statistics and options).
 
 The versions of the benchmarks run with the harness, from ``benchmarks/`` of the repository.
-``$FAST_PYTHON`` is a Python with the dependencies of fast_sddp, and the harness imports
-fast_sddp from ``python/`` of the repository (``benchmarks/README.md``):
+``$FAST_PYTHON`` is a Python with the dependencies of :tt:`fast_sddp`, and the harness imports
+:tt:`fast_sddp` from ``python/`` of the repository (``benchmarks/README.md``):
 
 .. code-block:: bash
 

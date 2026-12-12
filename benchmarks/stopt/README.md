@@ -28,10 +28,10 @@ evaluated with StOpt's forward sweep along the 2000 common lattice paths.
 
 ## How StOpt is meant to be used: many forward paths per iteration
 
-Each iteration simulates **NSIM** forward paths through the lattice. A forward state yields one
-cut, at the node it visited, computed from the LPs of that node's K children. Cuts are stored per
-node: they are not shared between the nodes of a stage, and there is no cut selection. One
-iteration therefore costs about NSIM x K LP solves per stage for about NSIM new cuts (fast_sddp
+Each iteration simulates **NSIM** forward paths through the lattice. A forward state yields one cut,
+at the node it visited, computed from the LPs of that node's K children. Cuts are stored per node:
+they are not shared between the nodes of a stage, and there is no cut selection. One iteration
+therefore costs about NSIM x K LP solves per stage for about NSIM new cuts (<samp>fast_sddp</samp>
 gets a cut at each of the K nodes of a stage from K LP solves). StOpt also rereads every cut of a
 date from its cut archive in every sweep, serially, so large NSIM wins mainly by amortizing this
 over more LP work per iteration.
@@ -73,7 +73,7 @@ the order of [../README.md](../README.md), "Results".)
 | `run_stopt.sh` | one run (entry point of the drivers): `run_stopt.sh <case> <variant> <threads> <tag>` |
 | `sweep_nsim.sh` | timing runs over NSIM values for one case, each stopping at the case's fine target or a time cap |
 | `timing.sh` | the timing pass that made the results (NSIM = 1 runs and the sweeps, four parts) |
-| `compare.py` | StOpt results against fast_sddp's (bound, policy value) |
+| `compare.py` | StOpt results against <samp>fast_sddp</samp>'s (bound, policy value) |
 
 ## Building
 
@@ -158,8 +158,8 @@ with a 900 s cap.
 `results/<case>/neutral/stopt_t4_time1_nsim<n>.json`, one per case and NSIM, all made with the
 runner as it is here (StOpt a9c58ff, 4 OpenMP threads, sequentially on an idle 4-vCPU machine).
 Earlier StOpt runs were discarded: those made before the Clp check, and those of an "all nodes"
-variant that cut every forward state at every node of its date (fast_sddp's scheme rather than
-StOpt's). Besides the common fields of [../README.md](../README.md#results):
+variant that cut every forward state at every node of its date (<samp>fast_sddp</samp>'s scheme
+rather than StOpt's). Besides the common fields of [../README.md](../README.md#results):
 
 | field | meaning |
 |---|---|

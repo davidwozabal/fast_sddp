@@ -1,5 +1,17 @@
 # Brazilian hydro-thermal planning case (MC-SDDP with the GPAR inflow model; TS variant)
 
+The documentation specifies the problem in full:
+
+1. [The Brazilian hydro-thermal system](https://davidwozabal.github.io/fast_sddp/examples/brazil.html) gives the mathematical
+   formulation, the inflow process, the lattices and the versions that the paper solves
+   (Brazil 120, Brazil 24 and Brazil SA100).
+2. The tutorial [From inflow data to a tested policy](https://davidwozabal.github.io/fast_sddp/tutorials/hydro_from_data.html)
+   works through the same system step by step, from the inflow data to tests of the policy on
+   the historical record.
+
+This file describes the case as the code of this folder implements it. [../README.md](../README.md)
+lists the formulation pages of all test problems of the paper.
+
 The case is MSPPy's hydro-thermal example: the data are the example data of MSPPy, copied
 unchanged, and the system model (section 3) is MSPPy's formulation of that example, with MSPPy's
 monthly discount factor 0.9906. The example originates from Shapiro, Tekaya, da Costa and Soares

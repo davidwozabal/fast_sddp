@@ -1,9 +1,10 @@
-# Benchmarks: fast_sddp against other SDDP libraries
+# Benchmarks: <samp>fast_sddp</samp> against other SDDP libraries
 
-This folder holds the code, the case definitions and the results of the numerical studies of the
-paper on fast_sddp: the comparison of fast_sddp with three other SDDP implementations on identical
-problems (SDDP.jl, MSPPy and StOpt), and the runs of fast_sddp alone (scaling, the effect of the
-design choices, the convergence check with and without the control variate).
+This folder holds the code, the case definitions and the results of the case studies of the
+[paper](https://arxiv.org/abs/2612.08576) on <samp>fast_sddp</samp>: the comparison of
+<samp>fast_sddp</samp> with three other SDDP implementations on identical problems (SDDP.jl, MSPPy
+and StOpt), and the runs of <samp>fast_sddp</samp> alone (scaling, the effect of the design choices,
+the convergence check with and without the control variate).
 
 1. `results_m1/` holds the result files of the runs on an Apple M1 from which the tables and
    figures of the paper are made ([results_m1/README.md](results_m1/README.md)).
@@ -16,21 +17,21 @@ design choices, the convergence check with and without the control variate).
 
 ## What is compared
 
-Every case builds its scenario lattice once with fast_sddp (`harness/prepare.py`), and every
-library solves that same lattice: the other libraries read a per-node export of the problem
-(`sddpjl/export.py` evaluates every random coefficient at every lattice node with fast_sddp's own
-evaluator). Each library trains a fixed number of iterations with its own defaults, then its
-policy is evaluated on the same 2000 lattice paths (seed 7). StOpt is the exception: it is run as
-designed, with many forward paths per iteration (NSIM), which needs tuning per case, so its timing
-runs sweep NSIM and stop at a target bound or a time cap (see [stopt/README.md](stopt/README.md)).
-The comparisons are Markovian: every library receives the lattice's transition probabilities
-between the nodes of consecutive stages; no problem is reduced to stagewise independence. All four
-libraries handle this Markovian case; StOpt's limitation is that it has no risk measure, so it runs
-only the risk-neutral variants.
+Every case builds its scenario lattice once with <samp>fast_sddp</samp> (`harness/prepare.py`), and
+every library solves that same lattice: the other libraries read a per-node export of the problem
+(`sddpjl/export.py` evaluates every random coefficient at every lattice node with
+<samp>fast_sddp</samp>'s own evaluator). Each library trains a fixed number of iterations with its
+own defaults, then its policy is evaluated on the same 2000 lattice paths (seed 7). StOpt is the
+exception: it is run as designed, with many forward paths per iteration (NSIM), which needs tuning
+per case, so its timing runs sweep NSIM and stop at a target bound or a time cap (see
+[stopt/README.md](stopt/README.md)). The comparisons are Markovian: every library receives the
+lattice's transition probabilities between the nodes of consecutive stages; no problem is reduced to
+stagewise independence. All four libraries handle this Markovian case; StOpt's limitation is that it
+has no risk measure, so it runs only the risk-neutral variants.
 
 | library | how the problem reaches it | runner | result files |
 |---|---|---|---|
-| fast_sddp (this repository) | `Lattice.load` of the binary lattice, the case's model function | `harness/run.py fast` | `fast_t<threads>_<tag>.json` |
+| <samp>fast_sddp</samp> (this repository) | `Lattice.load` of the binary lattice, the case's model function | `harness/run.py fast` | `fast_t<threads>_<tag>.json` |
 | SDDP.jl 1.15.0 (Julia 1.12.7, JuMP, HiGHS or Gurobi; Clp left out, see SDDP.jl below) | `SDDP.MarkovianGraph` of the transition matrices, one JuMP subproblem per node, resources as state variables | `sddpjl/run_sddp.jl`, `sddpjl/run_sddp_tuned.jl` | `sddpjl_<solver>_t<threads>_<tag>.json` |
 | MSPPy (Python, Gurobi from pip) | `MSLP` with Markov-chain uncertainty (Markov states = vectors of node-dependent coefficients) | `msppy/run_msppy.py` | `msppy_t…`, `msppy_cvarfix_t…` |
 | StOpt (C++, Clp) | tree version of StOpt's SDDP: the lattice as a StOpt tree with its transition probabilities, one Clp LP per node, NSIM forward paths per iteration | `stopt/run_stopt.sh`, `stopt/sweep_nsim.sh` | `stopt_t4_time1_nsim<n>.json` |
@@ -55,6 +56,21 @@ Cases (`cases/<case>.py`; each defines `build_problem(lib)`, `build_lattice(fs)`
 The module docstrings document the model and the lattice construction. `cvar` is
 nested CVaR, (1 - lambda) E + lambda CVaR_alpha per transition, with alpha = 0.1 (`portfolio100`: alpha =
 0.25 and lambda = 0.2, its risk-neutral problem is trivial and not run).
+
+The [examples](https://davidwozabal.github.io/fast_sddp/examples/index.html) of the documentation specify the test problems of the
+paper in full, each with its mathematical formulation, its random data, its lattice and its risk
+measures:
+
+1. `brazil50`, `brazil_small`, `brazil_sa100` and `brazil_k1000`:
+   [The Brazilian hydro-thermal system](https://davidwozabal.github.io/fast_sddp/examples/brazil.html).
+2. `portfolio100` and its variants: [Portfolio](https://davidwozabal.github.io/fast_sddp/examples/portfolio.html). The page documents
+   `portfolio100_m20_i50`, the portfolio case of the paper.
+3. `gas`: [Gas storage](https://davidwozabal.github.io/fast_sddp/examples/gas_storage.html).
+4. `battery`: [Battery](https://davidwozabal.github.io/fast_sddp/examples/battery.html).
+5. `aggregate`: [Aggregate planning](https://davidwozabal.github.io/fast_sddp/examples/aggregate_planning.html).
+6. `getting_started`: [Inventory](https://davidwozabal.github.io/fast_sddp/examples/inventory.html).
+
+`riskmeasure` is not a test problem of the paper. Its module docstring specifies it.
 
 ## Layout
 
@@ -98,7 +114,7 @@ variables override the defaults or provide what cannot be in the repository:
 | variable | meaning | default |
 |---|---|---|
 | `FAST_SDDP_PYTHON` | directory put in front of `sys.path` to import `fast_sddp` | `<repository>/python` (the in-place build); empty: the installed package |
-| `FAST_PYTHON` | Python interpreter with fast_sddp's dependencies (drivers) | `python3` |
+| `FAST_PYTHON` | Python interpreter with <samp>fast_sddp</samp>'s dependencies (drivers) | `python3` |
 | `BRAZIL_CASE_DIR` | directory of the Brazilian case module (`case.py`) and of its data | `<repository>/cases/brazil` |
 | `JULIA` | Julia executable | `julia` |
 | `JULIA_PROJECT` | Julia project with SDDP.jl | `benchmarks/sddpjl` |
@@ -110,11 +126,11 @@ variables override the defaults or provide what cannot be in the repository:
 | `BENCH_DATA` | generated inputs | `benchmarks/data` |
 | `BENCH_RESULTS` | result JSONs and driver logs | `benchmarks/results` |
 | `ITERS` | overrides a variant's iteration count (all runners) | the variant's |
-| `SEED` | the seed of a run, recorded as `seed`: fast_sddp's optimizer seed, `Random.seed!` in the SDDP.jl runners (whose threaded runs stay unreproducible: `SDDP.Threaded` schedules iterations as threads finish), the forward sampling of serial MSPPy runs (`RandomState([seed, iteration])`) | none (unseeded) |
-| `TIME_LIMIT` | time budget in seconds (fast_sddp, SDDP.jl, MSPPy): no iteration limit, every summary row kept, no policy evaluation unless `SIM=1` | none |
-| `MEM_LIMIT_GB` | memory guard of fast_sddp, SDDP.jl and MSPPy runs: the training stops after the iteration in which the peak RSS exceeds it, status `MEMORY_LIMIT` (MSPPy `memory_limit`), `"memory_stop": true` | 12 |
-| `NOSIM` | `1` skips the policy evaluation (fast_sddp, SDDP.jl, MSPPy) | off (on with `TIME_LIMIT`) |
-| `FAST_OPTS` | further `DynamicOptimizer` options of a fast_sddp run as JSON, applied last (`lp_options` merged key by key), e.g. for the ablation and the control-variate runs | none |
+| `SEED` | the seed of a run, recorded as `seed`: <samp>fast_sddp</samp>'s optimizer seed, `Random.seed!` in the SDDP.jl runners (whose threaded runs stay unreproducible: `SDDP.Threaded` schedules iterations as threads finish), the forward sampling of serial MSPPy runs (`RandomState([seed, iteration])`) | none (unseeded) |
+| `TIME_LIMIT` | time budget in seconds (<samp>fast_sddp</samp>, SDDP.jl, MSPPy): no iteration limit, every summary row kept, no policy evaluation unless `SIM=1` | none |
+| `MEM_LIMIT_GB` | memory guard of <samp>fast_sddp</samp>, SDDP.jl and MSPPy runs: the training stops after the iteration in which the peak RSS exceeds it, status `MEMORY_LIMIT` (MSPPy `memory_limit`), `"memory_stop": true` | 12 |
+| `NOSIM` | `1` skips the policy evaluation (<samp>fast_sddp</samp>, SDDP.jl, MSPPy) | off (on with `TIME_LIMIT`) |
+| `FAST_OPTS` | further `DynamicOptimizer` options of a <samp>fast_sddp</samp> run as JSON, applied last (`lp_options` merged key by key), e.g. for the ablation and the control-variate runs | none |
 | `BENCH_ENV` | a file the drivers source first, with the machine's paths (`FAST_PYTHON`, `MSPPY_PYTHON`, `JULIA`, `STOPT_*`) | `~/sddp-bench/env.sh` if it exists |
 | `SKIP_CASES` | space-separated cases the timing drivers leave out | none |
 | `BENCH_COMMIT`, `BENCH_DIRTY` | commit and uncommitted-changes flag recorded in every result (`provenance`), exported by the drivers (`harness/lib.sh`) | from `git` |
@@ -125,10 +141,11 @@ The commands below are for Linux (Ubuntu 24.04). The results in `results_m1/` we
 set up as described in "macOS (Apple silicon)" below. Install nothing into the system Python;
 every library gets its own virtual environment.
 
-### fast_sddp
+### <samp>fast_sddp</samp>
 
-Python 3.11 with fast_sddp's dependencies plus polars and scipy (the results: numpy 2.4.6, pandas
-3.0.6, polars 1.44.2, scipy 1.17.1), and fast_sddp built as described in the repository's README:
+Python 3.11 with <samp>fast_sddp</samp>'s dependencies plus polars and scipy (the results: numpy
+2.4.6, pandas 3.0.6, polars 1.44.2, scipy 1.17.1), and <samp>fast_sddp</samp> built as described in
+the repository's README:
 
 ```
 python3.11 -m venv ~/venv-fast && ~/venv-fast/bin/pip install numpy pandas matplotlib polars scipy
@@ -198,8 +215,9 @@ The same setup was installed on an Apple M1 with macOS 26, everything outside th
 
 - Homebrew: `python@3.11`, `juliaup`, `boost`, `eigen@3` (StOpt needs Eigen 3.4), `libomp`
   (OpenMP for Apple clang) and `nlohmann-json`. Homebrew's `clp` is not needed (see StOpt below).
-- fast_sddp: a venv of Homebrew's Python 3.11 with the packages above (polars pinned to 1.44.2),
-  built in place with `setup.py build_ext --inplace` (Apple clang, Coin-OR LTO, automatic PGO).
+- <samp>fast_sddp</samp>: a venv of Homebrew's Python 3.11 with the packages above (polars pinned to
+  1.44.2), built in place with `setup.py build_ext --inplace` (Apple clang, Coin-OR LTO, automatic
+  PGO).
 - SDDP.jl: `juliaup add 1.12.7`, then `Pkg.instantiate()` as above. `sddpjl/Project.toml` also
   lists Gurobi.jl 1.9.3, whose `Gurobi_jll` ships Gurobi 13.0.3 (the version of the MSPPy runs),
   for `run_sddp.jl ... gurobi`. It needs a Gurobi license (`~/gurobi.lic`).
@@ -209,7 +227,7 @@ The same setup was installed on an Apple M1 with macOS 26, everything outside th
 - StOpt: configure with
   `-DBUILD_TEST=OFF -DEIGEN3_INCLUDE_DIR=$(brew --prefix eigen@3)/include/eigen3 -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I$(brew --prefix libomp)/include" -DOpenMP_CXX_LIB_NAMES=omp -DOpenMP_omp_LIBRARY=$(brew --prefix libomp)/lib/libomp.dylib -DCMAKE_PREFIX_PATH=$(brew --prefix)`
   in addition to the options above. The runner links Clp statically from a prefix that
-  fast_sddp's own script builds (Clp 1.17.11, `-O3`, no LTO or PGO):
+  <samp>fast_sddp</samp>'s own script builds (Clp 1.17.11, `-O3`, no LTO or PGO):
   `bash build/build_coin_unix.sh <prefix>`, then `COIN_PREFIX=<prefix> stopt/build.sh`.
 
 Peak memory (`maxrss_mb`) is converted from getrusage's bytes on macOS (kilobytes on Linux).
@@ -217,8 +235,8 @@ Peak memory (`maxrss_mb`) is converted from getrusage's bytes on macOS (kilobyte
 ## Preparing the data
 
 `data/` is generated and not committed. For every case, build the lattice, its JSON and the
-evaluation paths with fast_sddp, then the per-node export (which also writes the variants for
-the Julia and MSPPy runners):
+evaluation paths with <samp>fast_sddp</samp>, then the per-node export (which also writes the
+variants for the Julia and MSPPy runners):
 
 ```
 cd benchmarks
@@ -228,7 +246,7 @@ for c in brazil50 brazil_small brazil_sa100 brazil_k1000 portfolio100 portfolio1
 done
 ```
 
-Per case this writes `data/<case>.fsl` (fast_sddp),
+Per case this writes `data/<case>.fsl` (<samp>fast_sddp</samp>),
 `<case>_paths.npy` (the 2000 evaluation paths), `<case>_meta.json`, `<case>.sddpjl.json` (SDDP.jl,
 MSPPy, StOpt) and `<case>.variants.json`; each lattice takes seconds. The lattices and paths use
 fixed seeds. `portfolio100` builds its market lattice from 200,010 simulated paths of 2 variables
@@ -270,18 +288,18 @@ commit for the result files.
 | script | what it runs | log |
 |---|---|---|
 | `harness/preflight.sh` | checks that the machine is idle (CPU idle share, load, power, Low Power Mode, Spotlight, Time Machine) and that the tree is committed, before every batch of runs | stdout |
-| `harness/timing.sh` | fast_sddp, every case and variant, 4 and 1 threads, seeds 1-3, tags `time_s1`..`time_s3` (unseeded runs: `time1`..`time3`) | `results/timing.log` |
+| `harness/timing.sh` | <samp>fast_sddp</samp>, every case and variant, 4 and 1 threads, seeds 1-3, tags `time_s1`..`time_s3` (unseeded runs: `time1`..`time3`) | `results/timing.log` |
 | `sddpjl/timing.sh [solver...]` | SDDP.jl, every case and variant with 4 threads and each solver (default Gurobi, HiGHS), then 1 thread on two cases (`ONE_THREAD=0`: not), tag `time1`, or with `SEEDS` once per seed, tags `time_s<seed>` | `results/sddpjl_timing.log` |
-| `harness/brazil_budget.sh [lib...]` | the Brazilian cases under a time budget (brazil50 20 min, brazil_small 5 min), both variants, one seed: fast_sddp, SDDP.jl + Gurobi and + HiGHS (4 threads), MSPPy (serial), tags `budget<s>_s<seed>`; report `harness/brazil_budget.py` | `results/budget.log` |
-| `harness/ablation.sh` | fast_sddp with one option changed per run (`FAST_OPTS`), risk neutral, 4 threads, seeds 1-3, the default (`abl_default_s<seed>`) right before the settings of each seed and case, tags `abl_<setting>_s<seed>` | `results/ablation.log` |
-| `harness/run_rules.py` | several stopping rules of the convergence check on one training run of fast_sddp (`Sddp::evaluate_stopping_rule`), one result file per rule as `harness/run.py` would write it; `harness/continue_rules.py` continues a run that a limit ended | stdout |
+| `harness/brazil_budget.sh [lib...]` | the Brazilian cases under a time budget (brazil50 20 min, brazil_small 5 min), both variants, one seed: <samp>fast_sddp</samp>, SDDP.jl + Gurobi and + HiGHS (4 threads), MSPPy (serial), tags `budget<s>_s<seed>`; report `harness/brazil_budget.py` | `results/budget.log` |
+| `harness/ablation.sh` | <samp>fast_sddp</samp> with one option changed per run (`FAST_OPTS`), risk neutral, 4 threads, seeds 1-3, the default (`abl_default_s<seed>`) right before the settings of each seed and case, tags `abl_<setting>_s<seed>` | `results/ablation.log` |
+| `harness/run_rules.py` | several stopping rules of the convergence check on one training run of <samp>fast_sddp</samp> (`Sddp::evaluate_stopping_rule`), one result file per rule as `harness/run.py` would write it; `harness/continue_rules.py` continues a run that a limit ended | stdout |
 | `harness/control_variate.sh` | the convergence check (gap 5 % and 1 %) without and with the control variate (`CV_ARMS`), seeds 1-10, tags `cv<0/1>_gap<5/1>_s<seed>`; `CV_SIM=1` simulates the stopped policy on the 2000 common paths (`sim_gap`) | `results/control_variate.log` |
 | `harness/timing_msppy.sh` | MSPPy serial, every case and variant (tie-safe CVaR cuts), and one 4-process run, tag `time1` | `results/timing_others.log` |
 | `msppy/check.sh` | MSPPy correctness pass, tag `check` | `logs/msppy/` |
 | `stopt/timing.sh` | StOpt, 4 threads: NSIM = 1 at the variants' iteration counts, then the NSIM sweeps (`stopt/sweep_nsim.sh`), tags `time1_nsim<n>` | `results/timing_stopt.log`, `logs/stopt/` |
 
-The fast_sddp correctness runs (tag `check`) are single `run.py` calls at the variant's iteration
-count, mostly with 2 threads (`brazil50` neutral: 4).
+The <samp>fast_sddp</samp> correctness runs (tag `check`) are single `run.py` calls at the variant's
+iteration count, mostly with 2 threads (`brazil50` neutral: 4).
 
 ## Results
 
@@ -305,7 +323,7 @@ common to all libraries:
 
 SDDP.jl adds `solver` and `t_warmup`; MSPPy adds `license`, `cvar_fix` and `maxrss_children_mb`;
 StOpt adds `config` (NSIM, time cap, target), `stopped_at_target`, `time_capped`, `cpu_solve` and
-LP counts (see [stopt/README.md](stopt/README.md#results)). fast_sddp
+LP counts (see [stopt/README.md](stopt/README.md#results)). <samp>fast_sddp</samp>
 (`harness/run.py`) also stores `sim_mean_undiscounted` and `sim_se_undiscounted` (the plain sum of
 the stage costs) and `discount_factor`. Only the Brazilian cases (`brazil50`, `brazil_small`,
 `brazil_sa100`, `brazil_k<K>`) are discounted. Every runner also stores `provenance`: the commit
@@ -337,6 +355,6 @@ python3 stopt/compare.py                      # StOpt runs against fast_sddp
 its comparison runs (tags `time*`, StOpt's NSIM sweep included). The tolerances are 1e-3 and
 1e-4, or 1e-2 and 1e-3 for `brazil_small` and `brazil50` (`NOT_CONVERGED` in the script), which
 are compared at fixed wall times instead (`brazil_budget.py`). With `--with-build` the time to a
-tolerance also counts the build of the model (and the lattice, for fast_sddp), as the
+tolerance also counts the build of the model (and the lattice, for <samp>fast_sddp</samp>), as the
 time-to-target table of the paper does. The script reads only the results (and the case's
 optimization sense).

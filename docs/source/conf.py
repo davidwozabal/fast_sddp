@@ -46,6 +46,10 @@ exclude_patterns = ["_build", "**.ipynb_checkpoints"]
 nb_execution_mode = "off"
 myst_enable_extensions = ["dollarmath", "amsmath"]
 
+# The role :tt: sets the name of the library in typewriter font without the box and the color of
+# code (span.tt in _static/custom.css), as the paper does. The notebooks use <samp> for it.
+rst_prolog = ".. role:: tt\n"
+
 # The macros of the paper (main.tex), so that formulas read the same in both: \Ed expectation,
 # \Pd probability, \Rd the reals, \xib the random process.
 mathjax3_config = {

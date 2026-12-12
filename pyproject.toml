@@ -5,10 +5,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fast_sddp"
-# The version is defined once, as __version__ in python/fast_sddp/__init__.py.
-dynamic = ["version"]
+# The version is defined once, as __version__ in python/fast_sddp/__init__.py. The readme is
+# README.md with its links into the repository made absolute (setup.py, pypi_readme), since PyPI
+# shows it outside the repository.
+dynamic = ["version", "readme"]
 description = "SDDP on scenario lattices with a warm-started Clp core"
-readme = "README.md"
 # setuptools >= 77 (PEP 639): the license expression and the license files, which every wheel and sdist
 # carries (THIRD_PARTY_NOTICES.md: Clp and CoinUtils, pybind11, mimalloc).
 license = "MIT"

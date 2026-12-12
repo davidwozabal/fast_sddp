@@ -1,6 +1,6 @@
-# Building fast_sddp
+# Building <samp>fast_sddp</samp>
 
-fast_sddp is a C++17 core (`include/fsddp/`, `src/`) with a pybind11 extension module
+<samp>fast_sddp</samp> is a C++17 core (`include/fsddp/`, `src/`) with a pybind11 extension module
 (`python/src/_fast_sddp.cpp`) and a pure-Python layer (`python/fast_sddp/`). Its only external
 library is Coin-OR Clp (with CoinUtils), which is always linked **statically**: the extension
 module, the test binaries and wheels have no run-time dependency on Coin-OR.
@@ -15,8 +15,8 @@ There are three build descriptions for the same sources:
 
 ## 1. Coin-OR (CoinUtils and Clp)
 
-Coin-OR is compiled by fast_sddp's own build. One file, `build/coin_versions.txt`, pins the
-CoinUtils and Clp sources; `build/build_coin_unix.sh` (macOS, Linux) and
+Coin-OR is compiled by <samp>fast_sddp</samp>'s own build. One file, `build/coin_versions.txt`, pins
+the CoinUtils and Clp sources; `build/build_coin_unix.sh` (macOS, Linux) and
 `build/build_coin_windows.ps1` (Windows) build them as optimized static libraries. The Makefile,
 `setup.py` (and with it `pip install .`) and `CMakeLists.txt` run these scripts themselves when no
 `COIN_PREFIX` is given, and the CI and wheel workflows build through the Makefile and `setup.py`
@@ -122,7 +122,7 @@ COIN_SRC_DIR=$HOME/coin-tarballs COIN_OFFLINE=1 python3 -m pip install --no-buil
 The release tags must be present in such a clone (`git fetch --tags`); otherwise the script falls
 back to the cache or a download (and stops with `COIN_OFFLINE=1`). Without network access, pip
 needs `--no-build-isolation` and the build requirements installed in the interpreter beforehand
-(`setuptools>=64`, `pybind11>=2.12`, and the runtime dependencies numpy, pandas and matplotlib):
+(`setuptools>=77`, `pybind11>=2.12`, and the runtime dependencies numpy, pandas and matplotlib):
 with build isolation pip first downloads the build requirements from the package index, before
 `setup.py` runs.
 
@@ -160,11 +160,11 @@ takes 60-70 s (Coin-OR, then library and tests) and `pip install .` about one mi
 sources (Coin-OR 39 s, the extension about 25 s; about 1.5 minutes with the download and a loaded
 machine); later builds reuse the prefix.
 
-### The default: the fastest build (clang, LTO across Clp and fast_sddp, profile-guided optimization)
+### The default: the fastest build (clang, LTO across Clp and <samp>fast_sddp</samp>, profile-guided optimization)
 
 Run time counts, build time does not. On macOS and Linux every route builds
 the fastest variant by default where the tools exist: clang, Coin-OR compiled to ThinLTO bitcode
-and linked with LTO across Clp and fast_sddp, and profile-guided optimization (PGO) of both. On
+and linked with LTO across Clp and <samp>fast_sddp</samp>, and profile-guided optimization (PGO) of both. On
 Windows `setup.py` builds the same variant with clang-cl and lld-link (below). On
 the Brazilian case (K = 100, 300 iterations, 4 threads, Linux x86-64 cloud machine,
 measured with an earlier version of the case, before its switch to MSPPy's data) this build trains 5.3 % faster than GCC's default build (CPU time 6.8 % lower;
@@ -174,17 +174,17 @@ the same results.
 * `COIN_LTO` (`setup.py`, the Makefile; `FSDDP_COIN_LTO` in CMake): Coin-OR is compiled to ThinLTO
   bitcode (`-flto=thin` added to the compiler commands of the make step), so that the link of the
   extension (`FSDDP_LTO=1`) or of the C++ tests (`LTO=1` follows `COIN_LTO`) optimizes across Clp
-  and fast_sddp, for example inlining Clp's accessors into the stage LP code. On by default with
-  clang; `COIN_LTO=0` builds ordinary archives (GCC always does). Besides the compile-command
-  check, the script turns `ClpSimplexDual.o` of the archive into LLVM IR and stops if any function
-  carries `optnone` (the attribute of code compiled at `-O0`), except the hook
+  and <samp>fast_sddp</samp>, for example inlining Clp's accessors into the stage LP code. On by
+  default with clang; `COIN_LTO=0` builds ordinary archives (GCC always does). Besides the
+  compile-command check, the script turns `ClpSimplexDual.o` of the archive into LLVM IR and stops
+  if any function carries `optnone` (the attribute of code compiled at `-O0`), except the hook
   `__llvm_profile_runtime_user` that Apple's clang defines, always `optnone`, in every unit of an
   instrumented build (`COIN_PGO=generate`). The C++ tests link with a ThinLTO cache
   (`build/lto-cache`, macOS). On Windows (`setup.py` with clang-cl and lld-link)
   `build_coin_windows.ps1` compiles Coin-OR with `-flto=thin` and archives it with `llvm-lib`
-  (MSBuild's `LibToolExe` and `LibToolPath`, given on its command line), since `lib.exe` cannot
-  read bitcode. The link of the extension runs the LTO code generation at `/opt:lldlto=3`, as
-  `-O3` does on macOS and Linux.
+  (MSBuild's `LibToolExe` and `LibToolPath`, given on its command line), since `lib.exe` cannot read
+  bitcode. The link of the extension runs the LTO code generation at `/opt:lldlto=3`, as `-O3` does
+  on macOS and Linux.
 * PGO (`setup.py`, `FSDDP_PGO=auto`, the default): before the build, `setup.py` looks for
   `build/pgo/auto-<key>.profdata`, where the key hashes the compiler version, the tuning, the
   Coin-OR pin and build recipe, the C++ sources, the workload, the case it runs
@@ -339,7 +339,7 @@ Environment variables:
 | `FSDDP_NATIVE=1` | Tune for the build machine (`-mcpu=native` on arm64, `-march=native` on x86-64; on Windows `-march=native` through clang-cl, `/arch:AVX2` with MSVC), the extension and the Coin-OR it builds. Default off, so that the result runs on any machine of the platform. |
 | `FSDDP_LTO` | `1` (default): link-time optimization of the extension's own sources (`-flto=thin` with clang, `-flto=auto` with GCC, `-flto=thin` plus `lld-link` with clang-cl, `/GL` plus `/LTCG` with MSVC). `0`: none. Coin-OR enters as machine code unless `COIN_LTO=1`. |
 | `FSDDP_COMPILER` | Linux: `auto` (default) clang and clang++ from the PATH unless `CC` or `CXX` is set; `system` the compiler of the Python build; `clang` required (section 1, the default). |
-| `COIN_LTO` | (clang, macOS and Linux) the Coin-OR built here is ThinLTO bitcode, so that the link optimizes across Clp and fast_sddp. `auto` (default): with clang and `FSDDP_LTO=1`; `1` required; `0` ordinary archives (section 1). |
+| `COIN_LTO` | (clang, macOS and Linux) the Coin-OR built here is ThinLTO bitcode, so that the link optimizes across Clp and <samp>fast_sddp</samp>. `auto` (default): with clang and `FSDDP_LTO=1`; `1` required; `0` ordinary archives (section 1). |
 | `FSDDP_PGO` | (clang, macOS and Linux) profile-guided optimization of the extension and of the Coin-OR built here: `auto` (default) the profile of `build/pgo/auto-<key>.profdata`, made first when missing, or none with a message where impossible; `on` required; `off` none; `generate` (instrumented) or `use:<file.profdata>` by hand (section 1). `LLVM_PROFDATA` names llvm-profdata. |
 | `FSDDP_MIMALLOC` | `auto` (default): Windows: the prefix `<COIN_PREFIX>\mimalloc` if it holds a build of `build_mimalloc_windows.ps1`, else nothing; macOS and Linux: nothing (system allocator). `0`: never. A directory: a prefix of `build_mimalloc_*` (the build stops if it is incomplete; on Windows its stamp file must say `kind=static-no-override`). A file (macOS and Linux only): an object file or static archive that defines `operator new`/`delete` itself (archives are linked whole, since their `operator new`/`delete` are otherwise dropped). **On macOS and Linux mimalloc is an opt-in for experiments**: it gains about 1 %, and on macOS the object replaces the malloc zone of the whole Python process; such a build crashed on `import matplotlib.pyplot; import fast_sddp` before the extension had a pybind11 registry of its own (section 5). On macOS the build prints a warning. |
 | `FSDDP_WIN_COMPILER` | Windows: `auto` (default): clang-cl for the extension (the clang of the Visual Studio installation whose MSVC setuptools selected first, then that of other Visual Studio installations, `C:\Program Files\LLVM`, the PATH, or the directory in `FSDDP_LLVM_DIR` before all of them; MSVC with a warning if none is found, and LTO off with a warning if `lld-link` is missing) and Coin-OR with `-Toolset auto`. `clang-cl`: the same, required: Coin-OR with `-Toolset ClangCL`, and the build stops instead of falling back (set for the wheels; section 1, Windows). `msvc`: MSVC for both. |
@@ -372,12 +372,13 @@ ctest --test-dir build-cmake -C Release --output-on-failure
 The configure step builds the pinned Coin-OR (or finds it) in `.coin/` for the compilers and the
 `FSDDP_NATIVE` setting of the build, by calling `build_coin_unix.sh` or `build_coin_windows.ps1`;
 `-DCOIN_PREFIX=<dir>` (or the environment variable) uses an existing prefix instead. A change of
-`build/coin_versions.txt` re-runs the configure step. Options: `FSDDP_NATIVE` (OFF, fast_sddp and
-the Coin-OR it builds), `FSDDP_LTO` (ON: link-time optimization of fast_sddp's targets),
-`FSDDP_BUILD_TESTS`, `FSDDP_BUILD_PYTHON` (ON), `FSDDP_PYTHON_INPLACE` (OFF:
-the module goes to `build-cmake/python/fast_sddp/`; ON: into `python/fast_sddp/`), `FSDDP_MIMALLOC`
-(path). pybind11 is taken from the Python interpreter CMake finds (`-DPython_EXECUTABLE=...` selects
-one; `pip install pybind11` provides it). The tests run in `build-cmake/testrun/`.
+`build/coin_versions.txt` re-runs the configure step. Options: `FSDDP_NATIVE` (OFF,
+<samp>fast_sddp</samp> and the Coin-OR it builds), `FSDDP_LTO` (ON: link-time optimization of
+<samp>fast_sddp</samp>'s targets), `FSDDP_BUILD_TESTS`, `FSDDP_BUILD_PYTHON` (ON),
+`FSDDP_PYTHON_INPLACE` (OFF: the module goes to `build-cmake/python/fast_sddp/`; ON: into
+`python/fast_sddp/`), `FSDDP_MIMALLOC` (path). pybind11 is taken from the Python interpreter CMake
+finds (`-DPython_EXECUTABLE=...` selects one; `pip install pybind11` provides it). The tests run in
+`build-cmake/testrun/`.
 
 ## 3. Wheels and binaries
 
@@ -529,7 +530,8 @@ One-time setup on PyPI, by the owner of the account:
 A release:
 
 1. Set the version in `python/fast_sddp/__init__.py`. The README is also the project description
-   on PyPI, so a change of it reaches PyPI only with a release.
+   on PyPI, so a change of it reaches PyPI only with a release. Its links into the repository are
+   relative, and `setup.py` (`pypi_readme`) makes them absolute for PyPI.
 2. Commit and push. Then run all wheels once by hand at that commit:
    `gh workflow run wheels.yml --repo davidwozabal/fast_sddp --ref main`.
 3. When that run is green, tag the commit in the public clone and push the tag: `git tag v0.1.0`,
@@ -549,24 +551,24 @@ unless a line says otherwise.
 
 | Choice | Why |
 |---|---|
-| Built by fast_sddp's build from one pin (`build/coin_versions.txt`), for every route | Local builds, CI and wheels link the same Clp with the same flags; the compiler and tuning of a Coin-OR build follow those of the build that needs it (section 1). |
+| Built by <samp>fast_sddp</samp>'s build from one pin (`build/coin_versions.txt`), for every route | Local builds, CI and wheels link the same Clp with the same flags; the compiler and tuning of a Coin-OR build follow those of the build that needs it (section 1). |
 | Static archives, linked into the extension | No run-time dependency; the symbols can be hidden inside the module (below). |
 | `-O3 -fPIC -DNDEBUG` (macOS, Linux), checked in the generated makefiles and in every compile command of the build log | The Coin-OR autotools build once fell back to unoptimized objects with LTO flags; the script stops if `-O3` is missing anywhere. |
-| Link-time optimization across Coin-OR and fast_sddp by default with clang and with clang-cl plus lld-link (`COIN_LTO`); ordinary archives with GCC and MSVC | Bitcode archives need an LTO link by the same LLVM, which every route of this repository provides with clang (on Windows `setup.py`, which links with lld-link). LTO flags are never given to the configure step; the make step gets `-flto=thin` and the script checks the bitcode for unoptimized functions (section 1). On Windows the archives are made by `llvm-lib`. Part of the fastest build (section 1; 1.6 % on its own with clang on Linux, B3x). |
+| Link-time optimization across Coin-OR and <samp>fast_sddp</samp> by default with clang and with clang-cl plus lld-link (`COIN_LTO`); ordinary archives with GCC and MSVC | Bitcode archives need an LTO link by the same LLVM, which every route of this repository provides with clang (on Windows `setup.py`, which links with lld-link). LTO flags are never given to the configure step; the make step gets `-flto=thin` and the script checks the bitcode for unoptimized functions (section 1). On Windows the archives are made by `llvm-lib`. Part of the fastest build (section 1; 1.6 % on its own with clang on Linux, B3x). |
 | `-fno-semantic-interposition` with GCC (Linux) | With `-fPIC`, GCC otherwise refuses to inline or specialize calls between Coin-OR's global functions because they might be replaced at load time; inside the extension they are hidden, so nothing can replace them. Clang behaves like this by default. Not measured (no Linux machine). |
 | Windows: clang-cl (Visual Studio toolset `ClangCL`); MSVC only as fallback of developer builds, never for the wheels | The lesson of the earlier Windows work with Clp: MSVC's code for Clp was clearly slower. The wheel configuration requests `ClangCL` explicitly, so a runner without it fails instead of shipping MSVC code (section 1, Windows). |
 | Windows flags `/MD /O2 /Ob3 /Oi /Ot /Oy /GS- /EHsc /DNDEBUG` in `CMAKE_CXX_FLAGS_RELEASE` | CMake appends `CMAKE_CXX_FLAGS_RELEASE` after `CMAKE_CXX_FLAGS` and cl-style options follow "last flag wins". clang-cl maps `/O2` to its `-O3`. `/O3` is not used: clang-cl ignores it with "argument unused" (checked with `clang --driver-mode=cl -###`), and without another `/O` flag the code would be built at `-O0`. `/GS-` drops the stack-buffer checks. `/MD`: the C runtime of every Python extension. |
 | Native tuning only on request (`NATIVE=1`, `-Native`) | See "Target CPU" below. |
 
-### The extension (fast_sddp's code, the binding)
+### The extension (<samp>fast_sddp</samp>'s code, the binding)
 
 | Choice | Why |
 |---|---|
 | `-O3`; clang-cl `/O2 /Ob3 /Oi /Ot /Oy /GS-` | Same reasons as for Coin-OR. `-O2` and `-O3` measured the same on the M1; `-O3` stays (no loss, the conventional release level). |
-| LTO of fast_sddp's sources on (`FSDDP_LTO=1`): `-flto=thin` (clang), `-flto=auto` (GCC), `-flto=thin` with `lld-link` (clang-cl), `/GL` + `/LTCG` (MSVC) | No measurable gain on the M1 (our code is under 10 % of the time), no loss, and safe; it lets the compiler inline across our translation units. setuptools adds `/GL` and `/LTCG` on Windows; they are removed for clang-cl, whose LTO objects only `lld-link` can link. Without `lld-link` next to clang-cl a developer build continues without LTO (the wheels stop). The C++ Makefile keeps LTO off by default (`LTO=1` switches it on). |
+| LTO of <samp>fast_sddp</samp>'s sources on (`FSDDP_LTO=1`): `-flto=thin` (clang), `-flto=auto` (GCC), `-flto=thin` with `lld-link` (clang-cl), `/GL` + `/LTCG` (MSVC) | No measurable gain on the M1 (our code is under 10 % of the time), no loss, and safe; it lets the compiler inline across our translation units. setuptools adds `/GL` and `/LTCG` on Windows; they are removed for clang-cl, whose LTO objects only `lld-link` can link. Without `lld-link` next to clang-cl a developer build continues without LTO (the wheels stop). The C++ Makefile keeps LTO off by default (`LTO=1` switches it on). |
 | `-fvisibility=hidden -fvisibility-inlines-hidden` | Only `PyInit__fast_sddp` needs to be visible; hidden functions can be inlined and called directly. |
-| Linux: version script exporting only `PyInit__fast_sddp`, `-Wl,--exclude-libs,ALL` | Every other symbol of the module (fast_sddp, Coin-OR, and with the mimalloc opt-in mimalloc and the static C++ runtime) is local: calls bind inside the module, nothing in the module can be interposed by Python or another extension (for example one that bundles another Clp), and nothing of ours leaks out. This is stronger than `-Bsymbolic-functions`, which binds internal calls locally but still exports every symbol. CI checks the export list. |
-| A pybind11 registry of the module's own, on every platform: `PYBIND11_BUILD_ABI="_fast_sddp"` (setup.py and CMakeLists.txt for every translation unit, a fallback `#define` in `python/src/_fast_sddp.cpp`) | pybind11 modules whose internals key matches share one registry of C++ containers in the interpreter, and each module allocates and frees its nodes with its own `operator new`/`delete`. If those differ (another allocator, another C++ runtime), one module frees memory of another. pybind11 builds the key from the internals version, compiler, standard library and `PYBIND11_BUILD_ABI`; overriding the last makes the key unique: `__pybind11_internals_v12_system_fast_sddp__` on macOS with pybind11 3.1 (checked in the built module with `strings`), where matplotlib 3.11's extensions use `__pybind11_internals_v12_system_libcpp_abi1__`. fast_sddp passes no C++ objects to other pybind11 modules, so nothing is lost. |
+| Linux: version script exporting only `PyInit__fast_sddp`, `-Wl,--exclude-libs,ALL` | Every other symbol of the module (<samp>fast_sddp</samp>, Coin-OR, and with the mimalloc opt-in mimalloc and the static C++ runtime) is local: calls bind inside the module, nothing in the module can be interposed by Python or another extension (for example one that bundles another Clp), and nothing of ours leaks out. This is stronger than `-Bsymbolic-functions`, which binds internal calls locally but still exports every symbol. CI checks the export list. |
+| A pybind11 registry of the module's own, on every platform: `PYBIND11_BUILD_ABI="_fast_sddp"` (setup.py and CMakeLists.txt for every translation unit, a fallback `#define` in `python/src/_fast_sddp.cpp`) | pybind11 modules whose internals key matches share one registry of C++ containers in the interpreter, and each module allocates and frees its nodes with its own `operator new`/`delete`. If those differ (another allocator, another C++ runtime), one module frees memory of another. pybind11 builds the key from the internals version, compiler, standard library and `PYBIND11_BUILD_ABI`; overriding the last makes the key unique: `__pybind11_internals_v12_system_fast_sddp__` on macOS with pybind11 3.1 (checked in the built module with `strings`), where matplotlib 3.11's extensions use `__pybind11_internals_v12_system_libcpp_abi1__`. <samp>fast_sddp</samp> passes no C++ objects to other pybind11 modules, so nothing is lost. |
 | Windows: clang-cl through setuptools (`FSDDP_WIN_COMPILER`) | The compiler object of setuptools is pointed at clang-cl (and `lld-link` for LTO); Visual Studio's own clang is preferred because its version matches the Microsoft C++ library headers. Developer builds fall back to MSVC with a warning; the wheels set `FSDDP_WIN_COMPILER=clang-cl`, with which a missing clang-cl (or `lld-link`) stops the build. |
 
 ### mimalloc
@@ -587,10 +589,11 @@ default) crashed the interpreter (segmentation fault, exit status 139) on
 `import matplotlib.pyplot; import fast_sddp` with matplotlib 3.11.2; the other order and older
 matplotlib (3.10, pybind11 internals v11) worked. The crash report showed `mi_free` called from
 `pybind11::detail::generic_type::initialize` during the module's initialization: matplotlib 3.11's
-extensions and fast_sddp used the same pybind11 internals key (`v12_system_libcpp_abi1`), hence one
-shared registry; matplotlib had allocated its containers with the system allocator, fast_sddp's
-`operator delete` (mimalloc's, defined privately in the module by `mimalloc.o`) freed one of them
-with `mi_free`, which does not check that a pointer is its own. Two changes follow:
+extensions and <samp>fast_sddp</samp> used the same pybind11 internals key
+(`v12_system_libcpp_abi1`), hence one shared registry; matplotlib had allocated its containers with
+the system allocator, <samp>fast_sddp</samp>'s `operator delete` (mimalloc's, defined privately in
+the module by `mimalloc.o`) freed one of them with `mi_free`, which does not check that a pointer is
+its own. Two changes follow:
 
 * The module now always has its own pybind11 registry (section "The extension" above). With it,
   the opt-in macOS mimalloc build passes the import-order test (`tests/python/test_import_order.py`).

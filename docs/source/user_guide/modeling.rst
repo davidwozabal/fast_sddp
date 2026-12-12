@@ -36,7 +36,7 @@ The symbols:
    row says that the decisions of stage :math:`t` depend only on it (nonanticipativity).
 
 Every coefficient, right-hand side and bound may depend on :math:`\xi_t`. A constraint of stage
-:math:`t` may also use decisions of an earlier stage than :math:`t-1`. fast_sddp then carries
+:math:`t` may also use decisions of an earlier stage than :math:`t-1`. :tt:`fast_sddp` then carries
 them through the stages in between as part of the state, the *resources* that SDDP values.
 
 .. code-block:: python

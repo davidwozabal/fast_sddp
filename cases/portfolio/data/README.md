@@ -21,8 +21,14 @@ S&P 500 index and the CBOE 10-year Treasury yield index; that suggests, but does
 Yahoo Finance as the source of the prices.
 
 This README and `.gitattributes` (which keeps git from changing the line endings of the copies)
-belong to fast_sddp. The tutorial `docs/source/tutorials/portfolio.ipynb` reads the files from
-this folder, or from the folder named by the environment variable `FAST_SDDP_PORTFOLIO_DATA`.
+belong to <samp>fast_sddp</samp>. The tutorial `docs/source/tutorials/portfolio.ipynb` reads the
+files from this folder, or from the folder named by the environment variable
+`FAST_SDDP_PORTFOLIO_DATA`.
+
+The problem that uses these data is specified, with its mathematical formulation, on the page
+[Portfolio](https://davidwozabal.github.io/fast_sddp/examples/portfolio.html) of the documentation. The
+[portfolio tutorial](https://davidwozabal.github.io/fast_sddp/tutorials/portfolio.html) treats the same model in depth.
+[../../README.md](../../README.md) lists the formulation pages of all test problems of the paper.
 
 ## Files
 

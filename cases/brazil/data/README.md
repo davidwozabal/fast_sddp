@@ -16,7 +16,10 @@ stochastic programming package of Lingquan Ding, Shabbir Ahmed and Alexander Sha
   224(2), 2013, 375-391, whose inflow data were provided by the Brazilian system operator ONS.
 
 This README and `.gitattributes` (which keeps git from changing the line endings of the copies)
-belong to fast_sddp.
+belong to <samp>fast_sddp</samp>.
+
+The problem that uses these data is specified, with its mathematical formulation, on the page
+[The Brazilian hydro-thermal system](https://davidwozabal.github.io/fast_sddp/examples/brazil.html) of the documentation.
 
 ## Files
 

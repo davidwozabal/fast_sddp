@@ -10,7 +10,7 @@ uncertainty, with Gurobi from pip.
 | `run_msppy.py` | one run: build, `SDDP.solve` for the iteration count, first-stage decisions, evaluation on the 2000 common lattice paths, result JSON `msppy[_cvarfix]_t<threads>_<tag>.json` |
 | `run.sh` | entry point used by the drivers (`MSPPY_PYTHON`, `FIT=1` by default) |
 | `check.sh` | the correctness pass (tag `check`, 2 processes) |
-| `compare.py` | MSPPy check results against fast_sddp's |
+| `compare.py` | MSPPy check results against <samp>fast_sddp</samp>'s |
 | `measure_fix.py` | `CVAR_FIX=1`: MSPPy's `Expectation_AVaR` with the CVaR tail chosen by sort position (MSPPy puts every child tied with the value at risk into the tail, which gives invalid cuts when child values tie); `TIE_COUNT=1` counts the cut computations the fix changes |
 | `compat.py` | MSPPy's `StochasticModel.addConstr` with the one gurobipy call changed for gurobipy 12 and later (the pip versions whose bundled size-limited license is still valid) |
 | `LICENSE.msppy` | MSPPy's license |

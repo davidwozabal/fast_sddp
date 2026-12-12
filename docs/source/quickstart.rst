@@ -2,7 +2,7 @@ Quick start
 ===========
 
 This page solves a complete example: a retailer plans purchases over twelve months under random
-demand. The script is ``docs/source/examples/quickstart.py`` in the repository. With fast_sddp
+demand. The script is ``docs/source/examples/quickstart.py`` in the repository. With :tt:`fast_sddp`
 installed (``python3 -m pip install .``), run it from the repository root:
 
 .. code-block:: bash

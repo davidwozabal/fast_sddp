@@ -18,8 +18,8 @@ only the files that these scripts read.
 4. Other programs ran during some of the runs. The `provenance` of every result file records the
    load averages at the start and the end of the run. A load above the run's own threads can make
    its times longer. It does not change its bounds, iterations, LP solves or policy values.
-5. The commit in the `provenance` of a file refers to the development history of fast_sddp,
-   which is not public.
+5. The commit in the `provenance` of a file refers to the development history of
+   <samp>fast_sddp</samp>, which is not public.
 
 ## Files
 
@@ -48,7 +48,7 @@ only the files that these scripts read.
 | `budget<s>_s1` | training for s seconds (`TIME_LIMIT`). SDDP.jl's risk-neutral ones on the Brazilian cases are taken from its `policy_s1` runs (`harness/sddpjl_budget_from_policy.py`, the field `derived_from`) |
 | `pilot300_nsim<n>`, `budget3600_nsim400` | StOpt for 300 s with n forward paths, and for one hour with 400 |
 | `policy_s1`, `policy_s1_nsim<n>` | training paused at two checkpoints (`CHECKPOINTS`), where the policy is evaluated on the 2,000 common paths |
-| `abl_<setting>_s<seed>` | fast_sddp with one option changed (`harness/ablation.sh`) |
+| `abl_<setting>_s<seed>` | <samp>fast_sddp</samp> with one option changed (`harness/ablation.sh`) |
 | `b10_cv1_gap<g>_s<seed>` | the convergence check with the control variate, tolerance g %, one file per rule (`harness/run_rules.py`) |
 | `b12_cv0_gap<g>_s<seed>`, `b12p1_cv0_gap1_s<seed>` | the classic convergence check, the same way. `b12p1_` is Brazil 120 at 1 %, with a training run of its own |
 | `b11_fixed_s<seed>`, `b11_budget3600_s1`, `mem_s1` | runs whose peak memory footprint `/usr/bin/time -l` measured, in the field `driver` |

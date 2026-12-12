@@ -1,7 +1,7 @@
 User guide
 ==========
 
-A fast_sddp model has three parts:
+A :tt:`fast_sddp` model has three parts:
 
 1. a :class:`~fast_sddp.DecisionProblem`: decision variables per stage, linear constraints and a
    linear objective, whose coefficients may depend on named random data;

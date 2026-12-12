@@ -84,6 +84,7 @@ import glob
 import hashlib
 import os
 import platform
+import re
 import shlex
 import shutil
 import subprocess
@@ -1087,7 +1088,29 @@ ext = Extension(
     language="c++",
 )
 
+# --- the project description on PyPI ---
+REPOSITORY = "https://github.com/davidwozabal/fast_sddp"
+
+
+def pypi_readme():
+    """README.md with its links into the repository made absolute.
+
+    In the repository the links are relative, so that they work in every copy of it. PyPI shows
+    the text outside the repository: there a link to a file points to that file on the main
+    branch on GitHub, and an image to its raw file. The <samp> tags around the name of the
+    library (typewriter font on GitHub) are removed, since PyPI does not render them."""
+    with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+        text = f.read()
+    text = re.sub(r"</?samp>", "", text)
+    relative = r"(?!https?://|#|mailto:)"
+    raw = REPOSITORY.replace("github.com", "raw.githubusercontent.com") + "/main/"
+    text = re.sub(r'(<img\b[^>]*\bsrc=")%s([^"]+")' % relative, r"\g<1>%s\g<2>" % raw, text)
+    text = re.sub(r"(\]\()%s([^)\s]+\))" % relative, r"\g<1>%s/blob/main/\g<2>" % REPOSITORY, text)
+    return text
+
+
 # setuptools' own build products go to build/py: an sdist leaves out everything under the build
 # base, and build/ also holds the Coin-OR pin and build scripts that the sdist needs (MANIFEST.in).
 setup(ext_modules=[ext], cmdclass={"build_ext": BuildExt},
+      long_description=pypi_readme(), long_description_content_type="text/markdown",
       options={"build": {"build_base": os.path.join("build", "py")}})

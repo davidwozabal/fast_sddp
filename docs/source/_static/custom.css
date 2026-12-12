@@ -77,3 +77,16 @@ table.docutils td {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* The name of the library in typewriter font: the font of code, the color of the surrounding text,
+   no background and no border. span.tt is the role :tt: of the reStructuredText pages (conf.py),
+   samp its counterpart in the notebooks. */
+span.tt,
+samp {
+  font-family: var(--font-stack--monospace);
+  font-size: var(--font-size--small--2);
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+}
