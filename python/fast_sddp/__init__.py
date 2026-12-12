@@ -72,7 +72,7 @@ from .lattice import __all__ as _l
 from .model import __all__ as _m
 from .optimizer import __all__ as _o
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 # A library must not configure logging; the NullHandler suppresses "no handler" warnings until the
 # application configures the "fast_sddp" logger (or the root logger).
