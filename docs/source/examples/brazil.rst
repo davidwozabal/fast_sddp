@@ -395,8 +395,8 @@ stage 0 is fixed (table of the regions), and all inflow enters the reservoir. In
 inflow of SE is the random coefficient :func:`rand("inflow_SE") <fast_sddp.rand>`, the state
 variable of the inflow process with that name, and likewise for the other regions.
 
-The multistage problem
-----------------------
+The multi-stage problem
+-----------------------
 
 The problem minimizes the expected discounted cost over the :math:`T` stages:
 

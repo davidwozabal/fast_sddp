@@ -1,7 +1,7 @@
 :tt:`fast_sddp`
 ===============
 
-:tt:`fast_sddp` solves multistage stochastic linear programs with stochastic dual dynamic programming
+:tt:`fast_sddp` solves multi-stage stochastic linear programs with stochastic dual dynamic programming
 (SDDP) on scenario lattices (also called Markov-chain SDDP). The random data of the problem follow a
 Markov process, for example an autoregressive model of prices or inflows.
 

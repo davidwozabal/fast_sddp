@@ -1,4 +1,4 @@
-"""Quick start: a multistage inventory problem solved with fast_sddp.
+"""Quick start: a multi-stage inventory problem solved with fast_sddp.
 
 Every month a retailer buys goods at price c, sells up to the random demand D
 at price p and carries unsold goods to the next month at holding cost h per

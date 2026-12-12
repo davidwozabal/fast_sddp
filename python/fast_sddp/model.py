@@ -1482,7 +1482,7 @@ class Constraint:
 # ======================================================================================= problem
 
 class DecisionProblem:
-    """A multistage decision problem.
+    """A multi-stage decision problem.
 
     Decision variables are added with add_variable() or add_variables(); constraints are created by
     comparing expressions with <=, >= or ==; the objective is given per variable (obj=...) or as an

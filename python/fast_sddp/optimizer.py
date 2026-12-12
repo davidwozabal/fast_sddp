@@ -136,7 +136,7 @@ def _run_interruptible(target, on_interrupt, reraise=False):
 class DynamicOptimizer:
     """SDDP on a scenario lattice.
 
-    Stochastic dual dynamic programming for a multistage :class:`~fast_sddp.DecisionProblem` whose
+    Stochastic dual dynamic programming for a multi-stage :class:`~fast_sddp.DecisionProblem` whose
     random coefficients follow a Markov process discretized by a :class:`~fast_sddp.Lattice`. Every
     lattice node of stages ``0 .. T-2`` carries a piecewise-linear approximation (a set of
     *cuts*) of the expected future objective as a function of the resources (state variables)
@@ -3110,7 +3110,7 @@ class Policy:
     def get_first_stage_solution(self, state=None):
         """Stage-0 solution at the given state (default: the root node, or the most probable root).
 
-        The here-and-now decision of the multistage problem: with the default state, the stage-0
+        The here-and-now decision of the multi-stage problem: with the default state, the stage-0
         decisions of :attr:`Solution.decisions` are what the trained policy recommends today.
 
         Parameters
@@ -4143,7 +4143,7 @@ class Averager:
     """Benchmarks that replace the random future by its expectation: the expected-value problem
     (:meth:`~Averager.solve`) and the rolling-horizon lookahead policy (:attr:`~Averager.policy`).
 
-    Both solve deterministic multistage LPs ("horizon LPs") in the compiled core, without value
+    Both solve deterministic multi-stage LPs ("horizon LPs") in the compiled core, without value
     functions:
 
     1. The *expected-value* (EV) problem is one LP over all stages with every random coefficient

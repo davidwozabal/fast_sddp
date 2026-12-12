@@ -3,7 +3,7 @@ Modeling decision problems
 
 .. currentmodule:: fast_sddp
 
-A :class:`DecisionProblem` is a multistage linear program: decision variables are attached to
+A :class:`DecisionProblem` is a multi-stage linear program: decision variables are attached to
 stages ``t = 0, 1, ..., T-1``, constraints are linear, and every coefficient may depend on random
 data. The problem is written once for all stages, usually in a loop over ``t``.
 

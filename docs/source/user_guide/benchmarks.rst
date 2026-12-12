@@ -20,7 +20,7 @@ them without value functions:
   every path solved with the whole path known in advance (:meth:`Clairvoyant.simulate`,
   :meth:`Clairvoyant.simulate_paths`).
 
-Both solve deterministic multistage LPs ("horizon LPs") in the compiled core, in parallel over
+Both solve deterministic multi-stage LPs ("horizon LPs") in the compiled core, in parallel over
 paths, and return :class:`Simulation` objects like :meth:`Policy.simulate`:
 
 .. code-block:: python
@@ -48,7 +48,7 @@ including a :class:`TimeSeriesSample`.
 The three problems
 ------------------
 
-All three are deterministic linear programs made from the multistage problem of :doc:`modeling`,
+All three are deterministic linear programs made from the multi-stage problem of :doc:`modeling`,
 written here for a maximization as there. For a stage :math:`s`, decisions :math:`x_{s-1}` of the
 previous stage and data :math:`\zeta = (\zeta_s, \ldots, \zeta_{T-1})` in place of the random
 data, let :math:`P_s(x_{s-1}, \zeta)` be the optimal value of
